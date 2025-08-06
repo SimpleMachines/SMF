@@ -688,7 +688,9 @@ abstract class Table
 
 		// Does it exist?
 		if (class_exists($fully_qualified_class_name)) {
-			return new $fully_qualified_class_name();
+			$table = new $fully_qualified_class_name();
+
+			return $table instanceof Table ? $table : null;
 		}
 
 		// Failed to reverse-engineer the class name, so loop through them all
