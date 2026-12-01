@@ -39,7 +39,7 @@ jobs:
     - name: crowdin-action
       # This prevents all the forks from attempting to run the interface...
       if: env.CROWDIN_API_TOKEN != null
-      uses: crowdin/github-action@959dc74ac104447731cba99a016f85d0ae719788 #3.5.0
+      uses: crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a #3.6.0
       with:
         # Push sources (the english files) to CrowdIn; do not push translations (non-english) in either direction
         upload_sources: true
