@@ -88,6 +88,6 @@ jobs:
 
     - name: Check PHP syntax errors
       if: ${{ matrix.php != 8 }}
-      uses: overtrue/phplint@722f95a6c8924b9e0cfcbdd1e49bb8c31c858a77 #9.8.0
+      uses: overtrue/phplint@47af9f81a55d48ca1123c589b5f12c9b2d4766d6 #9.8.3
       with:
         options: --exclude .git --exclude vendor
