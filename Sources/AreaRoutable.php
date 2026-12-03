@@ -18,6 +18,4 @@ namespace SMF;
 /**
  * Marks actions whose route includes an area before the optional sub-action.
  */
-interface AreaRoutable extends Routable
-{
-}
+interface AreaRoutable extends Routable {}
