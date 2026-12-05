@@ -75,13 +75,6 @@ function RemindPick()
 	if (empty($where))
 		fatal_lang_error('username_no_exist', false);
 
-	// Make sure we are not being slammed
-	// Don't call this if you're coming from the "Choose a reminder type" page - otherwise you'll likely get an error
-	if (!isset($_POST['reminder_type']) || !in_array($_POST['reminder_type'], array('email', 'secret')))
-	{
-		spamProtection('remind');
-	}
-
 	// Find the user!
 	$request = $smcFunc['db_query']('', '
 		SELECT id_member, real_name, member_name, email_address, is_activated, validation_code, lngfile, secret_question
@@ -103,7 +96,10 @@ function RemindPick()
 			$where_params
 		);
 		if ($smcFunc['db_num_rows']($request) == 0)
+		{
+			spamProtection('remind');
 			fatal_lang_error('no_user_with_email', false);
+		}
 	}
 
 	$row = $smcFunc['db_fetch_assoc']($request);
@@ -112,6 +108,8 @@ function RemindPick()
 	// If the user isn't activated/approved, give them some feedback on what to do next.
 	if ($row['is_activated'] != 1)
 	{
+		spamProtection('remind');
+
 		// Awaiting approval...
 		if (trim($row['validation_code']) == '')
 			fatal_error(sprintf($txt['registration_not_approved'], $scripturl . '?action=activate;user=' . $_POST['user']), false);
@@ -122,11 +120,17 @@ function RemindPick()
 	// You can't get emailed if you have no email address.
 	$row['email_address'] = trim($row['email_address']);
 	if ($row['email_address'] == '')
+	{
+		spamProtection('remind');
+
 		fatal_error($txt['no_reminder_email'] . '<br>' . $txt['send_email_to'] . ' <a href="mailto:' . $webmaster_email . '">' . $txt['webmaster'] . '</a> ' . $txt['to_ask_password']);
+	}
 
 	// If they have no secret question then they can only get emailed the item, or they are requesting the email, send them an email.
 	if (empty($row['secret_question']) || (isset($_POST['reminder_type']) && $_POST['reminder_type'] == 'email'))
 	{
+		spamProtection('remind');
+
 		// Randomly generate a new password, with only alpha numeric characters that is a max length of 10 chars.
 		require_once($sourcedir . '/Subs-Members.php');
 		$password = generateValidationCode();
@@ -339,6 +343,7 @@ function SecretAnswer2()
 
 	checkSession();
 	validateToken('remind-sai');
+	spamProtection('remind');
 
 	// Hacker?  How did you get this far without an email or username?
 	if (empty($_REQUEST['uid']))
