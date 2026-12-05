@@ -4541,7 +4541,7 @@ function setMemoryLimit($needed, $in_use = false)
  */
 function memoryReturnBytes($val)
 {
-	if (is_integer($val))
+	if (is_int($val))
 		return $val < 0 ? PHP_INT_MAX : $val;
 
 	// Separate the number from the designator
