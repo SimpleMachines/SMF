@@ -290,6 +290,9 @@ function checkSvgContents($fileName)
 		'/\bon\w+\s*=\s*["\']/i',
 		'/<(\S*:)?(set|animate(Motion|Transform)?)\b[^>]*\battributeName\s*=\s*(["\'])\s*(on\w+|(\S*:)?href)\\1/i',
 
+		// to attribute is only used by set and andimate tags, which we don't allow
+		'/\bto\s*=\s*["\']/i',
+
 		// No XML Events allowed, since they execute scripts.
 		'~\bhttp://www\.w3\.org/2001/xml-events\b~i',
 
@@ -316,6 +319,8 @@ function checkSvgContents($fileName)
 	while (!feof($fp))
 	{
 		$cur_chunk = fread($fp, 8192);
+		$test_chunk = html_entity_decode($prev_chunk . $cur_chunk);
+
 		if ($cur_chunk === false || strpos($cur_chunk, "\0") !== false)
 		{
 			fclose($fp);
@@ -324,7 +329,7 @@ function checkSvgContents($fileName)
 
 		foreach ($patterns as $pattern)
 		{
-			if (preg_match($pattern, $prev_chunk . $cur_chunk))
+			if (preg_match($pattern, $test_chunk))
 			{
 				fclose($fp);
 				return false;
