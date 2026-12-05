@@ -118,16 +118,12 @@ class Reminder implements ActionInterface, Routable
 		SecurityToken::validate('remind');
 		SecurityToken::create('remind');
 
-		// Make sure we are not being slammed
-		// Don't call this if you're coming from the "Choose a reminder type" page - otherwise you'll likely get an error
-		if (!\in_array($_POST['reminder_type'] ?? null, ['email', 'secret'])) {
-			Security::spamProtection('remind');
-		}
-
 		$this->loadMember();
 
 		// If the user isn't activated/approved, give them some feedback on what to do next.
 		if ($this->member->is_activated % User::BANNED != User::ACTIVATED) {
+			Security::spamProtection('remind');
+
 			// Awaiting approval...
 			if (trim($this->member->validation_code) == '') {
 				ErrorHandler::fatal(Lang::getTxt('registration_not_approved', ['url' => Config::$scripturl . '?action=activate;user=' . $_POST['user']], file: 'Profile'), false);
@@ -140,11 +136,14 @@ class Reminder implements ActionInterface, Routable
 		$this->member->email = trim($this->member->email);
 
 		if ($this->member->email == '') {
+			Security::spamProtection('remind');
 			ErrorHandler::fatal(Lang::getTxt('no_reminder_email', file: 'Profile') . '<br>' . Lang::getTxt('send_email_to_webmaster', ['webmaster_email' => Config::$webmaster_email], file: 'Profile'));
 		}
 
 		// If they have no secret question then they can only get emailed the item, or they are requesting the email, send them an email.
 		if (empty($this->member->secret_question) || (isset($_POST['reminder_type']) && $_POST['reminder_type'] == 'email')) {
+			Security::spamProtection('remind');
+
 			// Randomly generate a validation code with a max length of 10 chars.
 			$code = Security::generateValidationCode();
 
@@ -319,6 +318,7 @@ class Reminder implements ActionInterface, Routable
 	{
 		User::$me->checkSession();
 		SecurityToken::validate('remind-sai');
+		Security::spamProtection('remind');
 
 		// Hacker?  How did you get this far without an email or username?
 		if (empty($_REQUEST['uid'])) {
