@@ -53,17 +53,15 @@ jobs:
         php-version: ${{ matrix.php }}
         coverage: none
 
-    - name: Cache Composer packages
-      id: composer-cache
-      uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf #4.2.2
-      with:
-        path: vendor
-        key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
-        restore-keys: ${{ runner.os }}-php-
+    - name: Setup problem matchers for PHP
+      run: echo "::add-matcher::${{ runner.tool_cache }}/php.json"
 
-    - name: Install dependencies
-      if: steps.composer-cache.outputs.cache-hit != 'true'
-      run: composer install --prefer-dist --no-progress --ansi
-
-    - name: Lint PHP files
-      run: vendor/bin/phplint -w --exclude .git --exclude vendor --ansi .
+    - name: Check PHP syntax
+      run: |
+        shopt -s globstar nullglob
+        for file in **/*.php; do
+          case "$file" in
+            .git/*|vendor/*) continue ;;
+          esac
+          php -l "$file" || exit $?
+        done
