@@ -169,9 +169,7 @@ class ClassReferenceTest extends TestCase
 				$fqcn = $prefix . implode('\\', $parts);
 				$names[$fqcn] = true;
 
-				// The namespaces along the way are names too. ActionRouter asks
-				// whether its own class sits under 'SMF\Actions', which is a
-				// namespace and never a class.
+				// Include the enclosing namespaces along with the class names.
 				while (($at = strrpos($fqcn, '\\')) !== false) {
 					$fqcn = substr($fqcn, 0, $at);
 					$names[$fqcn] = true;
