@@ -306,7 +306,23 @@ sceditor.command.set(
 
 sceditor.command.set(
 	'maximize', {
-		shortcut: ''
+		shortcut: '',
+		exec: function (caller)
+		{		
+			if (this.editorMainWrapper.style.height == '') {
+				this.height(this.editorMainWrapper.offsetHeight, this.editorMainWrapper.offsetHeight);
+			}
+			this.maximize(!this.maximize());
+			this.focus();
+		},
+		txtExec: function (caller)
+		{		
+			if (this.editorMainWrapper.style.height == '') {
+				this.height(this.editorMainWrapper.offsetHeight, this.editorMainWrapper.offsetHeight);
+			}
+			this.maximize(!this.maximize());
+			this.focus();
+		}
 	}
 );
 
@@ -1016,5 +1032,41 @@ sceditor.formats.bbcode.set(
 				return content;
 		},
 		html: '<div class="videocontainer"><div><iframe frameborder="0" src="https://www.youtube-nocookie.com/embed/{0}?wmode=opaque" data-youtube-id="{0}" loading="lazy" allowfullscreen></iframe></div></div>'
+	}
+);
+
+sceditor.formats.bbcode.set(
+	'nobbc', {
+		tags: {
+			span: {
+				class: 'nobbc',
+			},
+			div: {
+				class: 'nobbc',
+			},
+		},
+		format: function (element, content) {
+			if (!content.includes('[nobbc]')) {
+				content = '[nobbc]' + content;
+			}
+
+			if (!content.includes('[/nobbc]')) {
+				content = content + '[/nobbc]';
+			}
+
+			return content;
+		},
+		html: function (token, attrs, content) {
+			let tag;
+
+			if (content.includes("\n")) {
+				tag = 'div';
+			} else {
+				tag = 'span';
+			}
+
+			return '<' + tag + ' class="nobbc">[nobbc]' + content + '[/nobbc]</' + tag + '>';
+		},
+		allowedChildren: ['#']
 	}
 );

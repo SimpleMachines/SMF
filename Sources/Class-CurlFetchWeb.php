@@ -4,10 +4,10 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2022 Simple Machines and individual contributors
+ * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.0
+ * @version 2.1.8
  */
 
 if (!defined('SMF'))
@@ -77,8 +77,8 @@ class curl_fetch_web_data
 		CURLOPT_TIMEOUT			=> 90, // A page should load in this amount of time
 		CURLOPT_MAXREDIRS		=> 5, // stop after this many redirects
 		CURLOPT_ENCODING		=> 'gzip,deflate', // accept gzip and decode it
-		CURLOPT_SSL_VERIFYPEER	=> 0, // stop cURL from verifying the peer's certificate
-		CURLOPT_SSL_VERIFYHOST	=> 0, // stop cURL from verifying the peer's host
+		CURLOPT_SSL_VERIFYPEER	=> 1, // Verify the peer's certificate
+		CURLOPT_SSL_VERIFYHOST	=> 2, // Verify the peer's host
 		CURLOPT_POST			=> 0, // no post data unless its passed
 	);
 
@@ -144,6 +144,14 @@ class curl_fetch_web_data
 	 */
 	public function get_url_data($url, $post_data = array())
 	{
+		global $txt;
+
+		if (!is_fetch_safe($url, ['http', 'https'])) {
+			loadLanguage('Errors');
+			trigger_error($txt['fetch_web_data_bad_url'], E_USER_NOTICE);
+			return $this;
+		}
+
 		// POSTing some data perhaps?
 		if (!empty($post_data) && is_array($post_data))
 			$this->post_data = $this->build_post_data($post_data);
@@ -168,11 +176,37 @@ class curl_fetch_web_data
 	 */
 	private function curl_request($url, $redirect = false)
 	{
+		global $txt;
+
 		// we do have a url I hope
 		if ($url == '')
 			return false;
 		else
 			$this->options[CURLOPT_URL] = $url;
+
+		$parsedurl = parse_iri($url);
+
+		// Pin the connection to an address that we already vetted. The URL
+		// keeps its host name, so SNI, the Host header and the certificate
+		// check all still see the real name; curl just isn't allowed to ask
+		// the resolver a second time and get a different answer.
+		if (filter_var(trim($parsedurl['host'], '[]'), FILTER_VALIDATE_IP) === false)
+		{
+			$ips = get_ips_for_url($url);
+
+			// Listing several addresses in one entry needs curl 7.59.0.
+			if (version_compare(curl_version()['version'], '7.59.0', '<'))
+			{
+				$ips = \array_slice($ips, 0, 1);
+			}
+
+			if ($ips !== [])
+			{
+				$port = !empty($parsedurl['port']) ? $parsedurl['port'] : ($parsedurl['scheme'] === 'https' ? 443 : 80);
+
+				$this->options[CURLOPT_RESOLVE] = array($parsedurl['host'] . ':' . $port . ':' . implode(',', $ips));
+			}
+		}
 
 		// if we have not already been redirected, set it up so we can if needed
 		if (!$redirect)
@@ -188,14 +222,27 @@ class curl_fetch_web_data
 
 		// Get what was returned
 		$curl_info = curl_getinfo($cr);
-		$curl_content = curl_multi_getcontent($cr);
+
+		// Double check that we connected to the expected IP.
+		if ($curl_info['primary_ip'] !== '' && !url_resolves_to($url, trim($curl_info['primary_ip'], '[]')))
+		{
+			loadLanguage('Errors');
+			$this->response[$this->current_redirect]['success'] = false;
+			trigger_error($txt['fetch_web_data_bad_url'], E_USER_NOTICE);
+			return;
+		}
+
 		$url = $curl_info['url']; // Last effective URL
 		$http_code = $curl_info['http_code']; // Last HTTP code
+
+		$curl_content = curl_multi_getcontent($cr);
 		$body = (!curl_error($cr)) ? substr($curl_content, $curl_info['header_size']) : false;
 		$error = (curl_error($cr)) ? curl_error($cr) : false;
 
 		// close this request
-		curl_close($cr);
+		if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+			curl_close($cr);
+		}
 
 		// store this 'loops' data, someone may want all of these :O
 		$this->response[] = array(
@@ -245,7 +292,7 @@ class curl_fetch_web_data
 	 *  - called as ->result('body') to just return the page source of the result
 	 *
 	 * @param string $area Used to return an area such as body, header, error
-	 * @return string The response
+	 * @return ?string The response
 	 */
 	public function result($area = '')
 	{
@@ -253,9 +300,9 @@ class curl_fetch_web_data
 
 		// just return a specifed area or the entire result?
 		if ($area == '')
-			return $this->response[$max_result];
+			return isset($this->response[$max_result]) ? $this->response[$max_result] : null;
 		else
-			return isset($this->response[$max_result][$area]) ? $this->response[$max_result][$area] : $this->response[$max_result];
+			return isset($this->response[$max_result][$area]) ? $this->response[$max_result][$area] : (isset($this->response[$max_result]) ? $this->response[$max_result] : null);
 	}
 
 	/**

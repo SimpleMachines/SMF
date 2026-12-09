@@ -7,10 +7,10 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2025 Simple Machines and individual contributors
+ * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.7
+ * @version 2.1.8
  */
 
 if (!defined('SMF'))
@@ -355,6 +355,9 @@ function smf_db_query($identifier, $db_string, $db_values = array(), $connection
 		),
 		'random_mail' => array(
 			'~ORDER BY RAND\(\)~' => 'ORDER BY RANDOM()',
+		),
+		'ban_like' => array(
+			'/\bLIKE\b/' => 'ILIKE',
 		),
 	);
 
@@ -830,7 +833,10 @@ function smf_db_error_backtrace($error_message, $log_message = '', $error_type =
 		exit;
 	}
 	elseif ($error_type)
-		trigger_error($error_message . ($line !== null ? '<em>(' . basename($file) . '-' . $line . ')</em>' : ''), $error_type);
+	{
+		// Throw here as PHP 8.4 deprecated using trigger_error with E_USER_ERROR
+		throw new Exception($error_message . ($line !== null ? '<em>(' . basename($file) . '-' . $line . ')</em>' : ''), $error_type);
+	}
 	else
 		trigger_error($error_message . ($line !== null ? '<em>(' . basename($file) . '-' . $line . ')</em>' : ''));
 }

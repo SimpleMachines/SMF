@@ -325,6 +325,7 @@ function scheduled_daily_digest()
 	$members = array();
 	$langs = array();
 	$notify = array();
+	$boards = array();
 	while ($row = $smcFunc['db_fetch_assoc']($request))
 	{
 		if (!isset($members[$row['id_member']]))
@@ -349,6 +350,42 @@ function scheduled_daily_digest()
 
 	if (empty($boards))
 		return true;
+
+	// The preferred way...
+	require_once($sourcedir . '/Subs-Notify.php');
+	$prefs = getNotifyPrefs(
+		array_keys($members),
+		array_merge(
+			array('msg_notify_type', 'msg_notify_pref', 'board_notify', 'topic_notify'),
+			array_map(function($id) { return 'board_notify_' . $id; }, array_keys(isset($notify['boards']) ? $notify['boards'] : array())),
+			array_map(function($id) { return 'topic_notify_' . $id; }, array_keys(isset($notify['topics']) ? $notify['topics'] : array()))
+		),
+		true
+	);
+
+	// Watching a board or a topic is not on its own a request to be emailed
+	// about it: the alert and the email are separate bits of the same
+	// preference (0x02 is the email bit), and a member can ask for one without
+	// the other. A digest is an email, so members who only wanted an alert do
+	// not belong in the lists that decide who is told about what.
+	foreach (array('boards' => 'board', 'topics' => 'topic') as $key => $type)
+	{
+		if (empty($notify[$key]))
+			continue;
+
+		foreach ($notify[$key] as $id => $watchers)
+		{
+			$notify[$key][$id] = array_values(array_filter($watchers, function($mid) use ($prefs, $type, $id)
+			{
+				// A per board or per topic preference of zero means nothing was
+				// chosen for that one in particular, so the member's general
+				// preference decides.
+				$pref = !empty($prefs[$mid][$type . '_notify_' . $id]) ? $prefs[$mid][$type . '_notify_' . $id] : (!empty($prefs[$mid][$type . '_notify']) ? $prefs[$mid][$type . '_notify'] : 0);
+
+				return ($pref & 0x02) != 0;
+			}));
+		}
+	}
 
 	// Just get the board names.
 	$request = $smcFunc['db_query']('', '
@@ -422,9 +459,9 @@ function scheduled_daily_digest()
 		}
 
 		$types[$row['note_type']][$row['id_board']]['lines'][$row['id_topic']]['members'] = array();
-		if (!empty($notify['topics'][$row['id_topic']]))
+		if (!empty($notify['topics'][$row['id_topic']]) && ($row['note_type'] == 'reply'))
 			$types[$row['note_type']][$row['id_board']]['lines'][$row['id_topic']]['members'] = array_merge($types[$row['note_type']][$row['id_board']]['lines'][$row['id_topic']]['members'], $notify['topics'][$row['id_topic']]);
-		if (!empty($notify['boards'][$row['id_board']]))
+		if (!empty($notify['boards'][$row['id_board']]) && ($row['note_type'] == 'topic'))
 			$types[$row['note_type']][$row['id_board']]['lines'][$row['id_topic']]['members'] = array_merge($types[$row['note_type']][$row['id_board']]['lines'][$row['id_topic']]['members'], $notify['boards'][$row['id_board']]);
 	}
 	$smcFunc['db_free_result']($request);
@@ -462,10 +499,6 @@ function scheduled_daily_digest()
 		call_integration_hook('integrate_daily_digest_lang', array(&$langtxt, $lang));
 	}
 
-	// The preferred way...
-	require_once($sourcedir . '/Subs-Notify.php');
-	$prefs = getNotifyPrefs(array_keys($members), array('msg_notify_type', 'msg_notify_pref'), true);
-
 	// Right - send out the silly things - this will take quite some space!
 	$members_sent = array();
 	foreach ($members as $mid => $member)
@@ -474,8 +507,13 @@ function scheduled_daily_digest()
 		$notify_types = !empty($prefs[$mid]['msg_notify_type']) ? $prefs[$mid]['msg_notify_type'] : 1;
 
 		// Did they not elect to choose this?
-		if ($frequency < 3 || $frequency == 4 && !$is_weekly || $frequency == 3 && $is_weekly || $notify_types == 4)
+		if (($frequency < 3) || (($frequency == 4) && !$is_weekly) || (($frequency == 3) && $is_weekly) || ($notify_types == 4))
 			continue;
+
+		// Write to this member in their own language. $langs was collected from
+		// the same lngfile values as $members, so there are strings here for
+		// every member, including those whose lngfile is empty.
+		$lang = $member['lang'];
 
 		// Right character set!
 		$context['character_set'] = empty($modSettings['global_character_set']) ? $langtxt[$lang]['char_set'] : $modSettings['global_character_set'];
@@ -486,6 +524,16 @@ function scheduled_daily_digest()
 			'body' => $member['name'] . ',' . "\n\n" . $langtxt[$lang]['intro'] . "\n" . $scripturl . '?action=profile;area=notification;u=' . $member['id'] . "\n",
 			'email' => $member['email'],
 		);
+
+		// What the mail says before anything specific to this member has been
+		// added to it. Whether it still says only this at the end is how we
+		// know there was nothing to tell them about.
+		$greeting_only = $email['body'];
+
+		// Each section below sets this when it writes its heading, and a
+		// section is skipped rather than entered when there is nothing of that
+		// kind, so it needs a value that is this member's own.
+		$titled = false;
 
 		// All new topics?
 		if (isset($types['topic']))
@@ -554,8 +602,14 @@ function scheduled_daily_digest()
 		if ($titled)
 			$email['body'] .= "\n";
 
+		// Watching something is not the same as there being anything to report
+		// about it. A greeting and an unsubscribe link on their own tell the
+		// member nothing.
+		if ($email['body'] === $greeting_only)
+			continue;
+
 		// Then just say our goodbyes!
-		$email['body'] .= "\n\n" . sprintf($txt['regards_team'], $context['forum_name']);
+		$email['body'] .= "\n\n" . $langtxt[$lang]['bye'];
 
 		// Send it - low priority!
 		sendmail($email['email'], $email['subject'], $email['body'], null, 'digest', false, 4);

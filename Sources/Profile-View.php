@@ -5,10 +5,10 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2025 Simple Machines and individual contributors
+ * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.5
+ * @version 2.1.8
  */
 
 if (!defined('SMF'))
@@ -25,7 +25,7 @@ function summary($memID)
 
 	// Attempt to load the member's profile data.
 	if (!loadMemberContext($memID) || !isset($memberContext[$memID]))
-		fatal_lang_error('not_a_user', false, 404);
+		fatal_lang_error('not_a_user', false, array(), 404);
 
 	// Set up the stuff and load the user.
 	$context += array(
@@ -682,12 +682,12 @@ function showAlerts($memID)
 		 * the value for $alert['target_href'].
 		 */
 
+		// Mark the alert as read while we're at it.
+		alert_mark($memID, $alert_id, 1);
+
 		// In case it failed to determine this alert's link
 		if (empty($alert['target_href']))
 			redirectexit('action=profile;area=showalerts');
-
-		// Mark the alert as read while we're at it.
-		alert_mark($memID, $alert_id, 1);
 
 		// Take the user to the content
 		redirectexit($alert['target_href']);

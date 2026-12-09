@@ -7,10 +7,10 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2025 Simple Machines and individual contributors
+ * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.7
+ * @version 2.1.8
  */
 
 if (!defined('SMF'))
@@ -1764,6 +1764,12 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 							$params['{display}'] = 'link';
 					}
 
+					foreach(['alt', 'width', 'height'] as $k) {
+						if (isset($params[$k])) {
+							$params[$k] = $smcFunc['htmlspecialchars']($params[$k], ENT_QUOTES);
+						}
+					}
+
 					// Embedded file.
 					if ($params['{display}'] == 'embed')
 					{
@@ -2085,7 +2091,7 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 					'height' => array('optional' => true, 'value' => ' height="$1"', 'match' => '(\d+)'),
 				),
 				'content' => '$1',
-				'validate' => function(&$tag, &$data, $disabled, $params)
+				'validate' => function(&$tag, &$data, $disabled, $params) use ($smcFunc)
 				{
 					$url = iri_to_url(strtr(trim($data), array('<br>' => '', ' ' => '%20')));
 
@@ -2094,8 +2100,8 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 					else
 						$url = get_proxied_url($url);
 
-					$alt = !empty($params['{alt}']) ? ' alt="' . $params['{alt}']. '"' : ' alt=""';
-					$title = !empty($params['{title}']) ? ' title="' . $params['{title}']. '"' : '';
+					$alt = !empty($params['{alt}']) ? ' alt="' . $smcFunc['htmlspecialchars']($params['{alt}'], ENT_QUOTES). '"' : ' alt=""';
+					$title = !empty($params['{title}']) ? ' title="' . $smcFunc['htmlspecialchars']($params['{title}'], ENT_QUOTES). '"' : '';
 
 					$data = isset($disabled[$tag['tag']]) ? $url : '<img src="' . $url . '"' . $alt . $title . $params['{width}'] . $params['{height}'] . ' class="bbc_img' . (!empty($params['{width}']) || !empty($params['{height}']) ? ' resized' : '') . '" loading="lazy">';
 				},
@@ -2485,6 +2491,7 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 
 		// Let mods add new BBC without hassle.
 		call_integration_hook('integrate_bbc_codes', array(&$codes, &$no_autolink_tags));
+		$no_autolink_tags = array_flip($no_autolink_tags);
 
 		// This is mainly for the bbc manager, so it's easy to add tags above.  Custom BBC should be added above this line.
 		if ($message === false)
@@ -2738,8 +2745,14 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 				if (!empty($open_tags))
 				{
 					foreach ($open_tags as $open_tag)
-						if (in_array($open_tag['tag'], $no_autolink_tags))
+					{
+						if (isset($no_autolink_tags[$open_tag['tag']]))
+						{
 							$no_autolink_area = true;
+
+							break;
+						}
+					}
 				}
 
 				// Don't go backwards.
@@ -3135,7 +3148,7 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 
 									$flags = defined('FILTER_FLAG_EMAIL_UNICODE') ? FILTER_FLAG_EMAIL_UNICODE : null;
 
-									if (!$can_validate || filter_var($parsedurl['path'], FILTER_VALIDATE_EMAIL, $flags) !== false)
+									if (!$can_validate || (filter_var($parsedurl['path'], FILTER_VALIDATE_EMAIL, $flags) !== false && filter_var($parsedurl['path'], FILTER_SANITIZE_EMAIL) === $parsedurl['path']))
 										return '[email=' . str_replace('mailto:', '', $url) . ']' . $url . '[/email]';
 									else
 										return $url;
@@ -3216,9 +3229,18 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 				continue;
 
 			$look_for = strtolower(substr($message, $pos + 2, $pos2 - $pos - 2));
+			$look_for_is_open = false;
 
-			// A closing tag that doesn't match any open tags? Skip it.
-			if (!in_array($look_for, array_map(function($code) { return $code['tag']; }, $open_tags)))
+			foreach ($open_tags as $open_tag)
+			{
+				if ($open_tag['tag'] === $look_for)
+				{
+					$look_for_is_open = true;
+					break;
+				}
+			}
+
+			if (!$look_for_is_open)
 				continue;
 
 			$to_close = array();
@@ -3884,7 +3906,7 @@ function parsesmileys(&$message)
 	static $smileyPregSearch = null, $smileyPregReplacements = array();
 
 	// No smiley set at all?!
-	if ($user_info['smiley_set'] == 'none' || trim($message) == '')
+	if (empty($user_info['smiley_set']) || $user_info['smiley_set'] == 'none' || trim($message) == '')
 		return;
 
 	// Maybe a mod wants to implement an alternative method (e.g. emojis instead of images)
@@ -4034,7 +4056,7 @@ function get_proxied_url($url)
 		return $url;
 
 	// Don't proxy URLs whose hosts are private or reserved IP addresses
-	if (filter_var($parsedurl['host'], FILTER_VALIDATE_IP) !== false && filter_var($parsedurl['host'], FILTER_VALIDATE_IP, FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_NO_PRIV_RANGE) === false)
+	if (filter_var(trim($parsedurl['host'], '[]'), FILTER_VALIDATE_IP) !== false && filter_var(trim($parsedurl['host'], '[]'), FILTER_VALIDATE_IP, FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_NO_PRIV_RANGE) === false)
 		return $url;
 
 	// Don't proxy URLs with domains that aren't part of public DNS
@@ -4229,6 +4251,10 @@ function url_image_size($url)
 	// Make sure it is a proper URL.
 	$url = str_replace(' ', '%20', $url);
 
+	if (!is_fetch_safe($url)) {
+		return false;
+	}
+
 	// Can we pull this from the cache... please please?
 	if (($temp = cache_get_data('url_image_size-' . md5($url), 240)) !== null)
 		return $temp;
@@ -4255,6 +4281,18 @@ function url_image_size($url)
 		// Successful?  Continue...
 		if ($fp != false)
 		{
+			// Double check that we connected to the expected IP and port.
+			// If the connection was successful, name will be "<IP address>:<port>"
+			$socket_name = @stream_socket_get_name($fp, true);
+
+			if (!is_string($socket_name) || substr($socket_name, -3) !== ':80' || !is_fetch_safe('http://' . $socket_name))
+			{
+				fclose($fp);
+				loadLanguage('Errors');
+				trigger_error($txt['fetch_web_data_bad_url'], E_USER_NOTICE);
+				return false;
+			}
+
 			// Send the HEAD request (since we don't have to worry about chunked, HTTP/1.1 is fine here.)
 			fwrite($fp, 'HEAD /' . $match[2] . ' HTTP/1.1' . "\r\n" . 'Host: ' . $match[1] . "\r\n" . 'user-agent: '. SMF_USER_AGENT . "\r\n" . 'Connection: close' . "\r\n\r\n");
 
@@ -4503,12 +4541,12 @@ function setMemoryLimit($needed, $in_use = false)
  */
 function memoryReturnBytes($val)
 {
-	if (is_integer($val))
-		return $val;
+	if (is_int($val))
+		return $val < 0 ? PHP_INT_MAX : $val;
 
 	// Separate the number from the designator
 	$val = trim($val);
-	$num = intval(substr($val, 0, strlen($val) - 1));
+	$num = (int) $val;
 	$last = strtolower(substr($val, -1));
 
 	// convert to bytes
@@ -4521,7 +4559,7 @@ function memoryReturnBytes($val)
 		case 'k':
 			$num *= 1024;
 	}
-	return $num;
+	return $num < 0 ? PHP_INT_MAX : $num;
 }
 
 /**
@@ -6124,6 +6162,8 @@ function fetch_web_data($url, $post_data = '', $keep_alive = false, $redirection
 	global $webmaster_email, $sourcedir, $txt;
 	static $keep_alive_dom = null, $keep_alive_fp = null;
 
+	$url = iri_to_url(normalize_iri($url));
+
 	// SSRF guard: refuse loopback/private/link-local/reserved targets and
 	// non-fetchable schemes before any connection is attempted.
 	if (!is_fetch_safe($url))
@@ -6133,7 +6173,7 @@ function fetch_web_data($url, $post_data = '', $keep_alive = false, $redirection
 		return false;
 	}
 
-	preg_match('~^(http|ftp)(s)?://([^/:]+)(:(\d+))?(.+)$~', iri_to_url($url), $match);
+	preg_match('~^(http|ftp)(s)?://([^/:]+)(:(\d+))?(.+)$~', $url, $match);
 
 	// No scheme? No data for you!
 	if (empty($match[1]))
@@ -6157,6 +6197,18 @@ function fetch_web_data($url, $post_data = '', $keep_alive = false, $redirection
 		$fp = @fsockopen($ftp->pasv['ip'], $ftp->pasv['port'], $err, $err, 5);
 		if (!$fp)
 			return false;
+
+		// Double check that we connected to the expected IP and port.
+		// If the connection was successful, name will be "<IP address>:<port>"
+		$socket_name = @stream_socket_get_name($fp, true);
+
+		if (!\is_string($socket_name) || !str_ends_with($socket_name, ':' . $ftp->pasv['port']) || $ftp->pasv['ip'] !== substr($socket_name, 0, -\strlen(':' . $ftp->pasv['port'])) || !url_resolves_to($url, $ftp->pasv['ip']))
+		{
+			fclose($fp);
+			loadLanguage('Errors');
+			trigger_error($txt['fetch_web_data_bad_url'], E_USER_NOTICE);
+			return false;
+		}
 
 		// The server should now say something in acknowledgement.
 		$ftp->check_response(150);
@@ -6184,6 +6236,18 @@ function fetch_web_data($url, $post_data = '', $keep_alive = false, $redirection
 		}
 		if (!empty($fp))
 		{
+			// Double check that we connected to the expected IP and port.
+			// If the connection was successful, name will be "<IP address>:<port>"
+			$socket_name = @stream_socket_get_name($fp, true);
+
+			if (!is_string($socket_name) || substr($socket_name, ($match[2] ? -4 : -3)) !== ($match[2] ? ':443' : ':80') || !url_resolves_to($url, substr($socket_name, 0, ($match[2] ? -4 : -3))))
+			{
+				fclose($fp);
+				loadLanguage('Errors');
+				trigger_error($txt['fetch_web_data_bad_url'], E_USER_NOTICE);
+				return false;
+			}
+
 			if ($keep_alive)
 			{
 				$keep_alive_dom = $match[3];
@@ -6302,7 +6366,7 @@ function fetch_web_data($url, $post_data = '', $keep_alive = false, $redirection
 }
 
 /**
- * Decides whether a URL is safe to fetch from the server.
+ * Checks whether a URL is safe to fetch from the server.
  *
  * Rejects URLs whose scheme is not in the fetchable set, and URLs whose
  * host resolves (or is) a non-global IP address: loopback, private,
@@ -6316,47 +6380,98 @@ function fetch_web_data($url, $post_data = '', $keep_alive = false, $redirection
  */
 function is_fetch_safe($url)
 {
-	static $safe_hosts = array();
+	if (!is_string($url))
+		return false;
 
 	$parsedurl = parse_iri(iri_to_url($url));
 
-	if (empty($parsedurl['scheme']) || !in_array($parsedurl['scheme'], array('http', 'https', 'ftp', 'ftps')) || empty($parsedurl['host']) || preg_match('/\b(?' . '>example|local(?' . '>host)?|onion|test|alt|in(?' . '>ternal|valid))$/', $parsedurl['host']))
-		return false;
-
-	// Avoid unnecessary repetition.
-	if (isset($safe_hosts[$parsedurl['host']]))
-		return $safe_hosts[$parsedurl['host']];
-
-	// Resolve the host to its address(es). A literal IP resolves to itself.
-	$ips = array();
-
-	if (filter_var($parsedurl['host'], FILTER_VALIDATE_IP) !== false)
+	if (empty($parsedurl['scheme']) || !\in_array($parsedurl['scheme'], array('http', 'https', 'ftp', 'ftps')) || empty($parsedurl['host']) || preg_match('/\b(?' . '>example|local(?' . '>host)?|onion|test|alt|in(?' . '>ternal|valid))$/', $parsedurl['host']))
 	{
-		$ips[] = $parsedurl['host'];
+		$is_safe = false;
 	}
 	else
 	{
-		$records = @dns_get_record($parsedurl['host'], DNS_A | DNS_AAAA);
+		$ips = get_ips_for_url($url);
+
+		$is_safe = $ips !== array() && $ips === array_filter(
+			$ips,
+			function ($ip)
+			{
+				return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_NO_PRIV_RANGE);
+			}
+		);
+	}
+
+	return $is_safe;
+}
+
+/**
+ * Looks up the IP address(es) that the given URL's host resolves to.
+ *
+ * @param string $url The URL
+ * @return array The IP address(es).
+ */
+function get_ips_for_url($url)
+{
+	static $ips = array();
+
+	if (!is_string($url))
+		return [];
+
+	$host = parse_url(iri_to_url($url), PHP_URL_HOST);
+
+	if (isset($ips[$host])) {
+		return $ips[$host];
+	}
+
+	$ips[$host] = array();
+
+	// Resolve the host to its address(es). A literal IP resolves to itself.
+	if (filter_var(trim($host, '[]'), FILTER_VALIDATE_IP) !== false)
+	{
+		$ips[$host][] = trim($host, '[]');
+	}
+	else
+	{
+		$records = @dns_get_record($host, DNS_A | DNS_AAAA);
 
 		foreach ((array) $records as $record)
 		{
 			if (!empty($record['ip']))
-				$ips[] = $record['ip'];
+				$ips[$host][] = $record['ip'];
 
 			if (!empty($record['ipv6']))
-				$ips[] = $record['ipv6'];
+				$ips[$host][] = $record['ipv6'];
 		}
 	}
 
-	$safe_hosts[$parsedurl['host']] = !empty($ips) && $ips === array_filter(
-		$ips,
-		function ($ip)
-		{
-			return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_NO_PRIV_RANGE);
-		}
-	);
+	return $ips[$host];
+}
 
-	return $safe_hosts[$parsedurl['host']];
+/**
+ * Checks whether the given URL resolves to the given IP address.
+ *
+ * If the URL resolves to multiple IP addresses, this function returns true
+ * if any of those IP addresses are the given one.
+ *
+ * @param string $url The URL
+ * @param string $ip The IP address.
+ * @return bool Whether this URL resolves to the given IP address.
+ */
+function url_resolves_to($url, $ip)
+{
+	if (!is_string($url) || !is_string($ip))
+		return false;
+
+	$ip = trim($ip, '[]');
+
+	foreach (get_ips_for_url($url) as $known_ip)
+	{
+		if ($ip == $known_ip)
+			return true;
+	}
+
+	return false;
 }
 
 /**
@@ -6798,6 +6913,10 @@ function smf_list_timezones($when = 'now')
 		if (isset($zones[$tzkey]['metazone']) && isset($tzid_metazones[$tzid]))
 			$tzkey = serialize(array_merge($tzinfo, array('metazone' => $tzid_metazones[$tzid])));
 
+		// Get the geographical info for this tzid
+		$tzgeo = timezone_location_get($tz);
+		$longitudes[$tzkey] = $tzgeo['longitude'];
+
 		// Don't overwrite our preferred tzids
 		if (empty($zones[$tzkey]['tzid']))
 		{
@@ -6812,7 +6931,6 @@ function smf_list_timezones($when = 'now')
 				$zones[$tzkey]['metazone'] = $tzid_metazones[$tzid];
 			else
 			{
-				$tzgeo = timezone_location_get($tz);
 				$country_tzids = get_sorted_tzids_for_country($tzgeo['country_code']);
 
 				if (count($country_tzids) === 1)
@@ -6867,7 +6985,7 @@ function smf_list_timezones($when = 'now')
 	}
 
 	// Sort by current offset, then standard offset, then DST type, then label.
-	array_multisort($offsets, SORT_DESC, SORT_NUMERIC, $std_offsets, SORT_DESC, SORT_NUMERIC, $dst_types, SORT_ASC, $labels, SORT_ASC, $zones);
+	array_multisort($offsets, SORT_DESC, SORT_NUMERIC, $std_offsets, SORT_DESC, SORT_NUMERIC, $longitudes, SORT_DESC, $labels, SORT_ASC, $zones);
 
 	// Build the final array of formatted values
 	$priority_timezones = array();
@@ -7132,8 +7250,17 @@ function _safe_unserialize($str)
 
 	// The substrings 'O' and 'C' are used to serialize objects.
 	// If they are not present, then there are none in the serialized data.
-	if (strpos($str, 'O:') === false && strpos($str, 'C:') === false)
-		return unserialize($str, ['allowed_classes' => false]);
+	if (strpos($str, 'O:') === false && strpos($str, 'C:') === false) {
+		// PHP changed how we supress warnings, but unserialize does not handle throwables.
+		try {
+			$old_error_reporting = error_reporting(0);
+			return @unserialize($str, ['allowed_classes' => false]);
+		} catch (\Throwable $e) {
+			return false;
+		} finally {
+			error_reporting($old_error_reporting);
+		}
+	}
 
 	$stack = array();
 	$expected = array();

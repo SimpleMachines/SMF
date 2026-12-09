@@ -6,10 +6,10 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2022 Simple Machines and individual contributors
+ * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.0
+ * @version 2.1.8
  */
 
 if (!defined('SMF'))
@@ -145,7 +145,7 @@ function RemindPick()
 		sendmail($row['email_address'], $emaildata['subject'], $emaildata['body'], null, 'reminder', $emaildata['is_html'], 1);
 
 		// Set the password in the database.
-		updateMemberData($row['id_member'], array('validation_code' => substr(md5($password), 0, 10)) . '|' . time());
+		updateMemberData($row['id_member'], array('validation_code' => substr(md5($password), 0, 10) . '|' . time()));
 
 		// Set up the template.
 		$context['sub_template'] = 'sent';
@@ -237,7 +237,7 @@ function setPassword2()
 		fatal_lang_error('invalid_userid', false);
 
 	list ($code, $username, $email, $flood_value) = $smcFunc['db_fetch_row']($request);
-	list ($realCode, $issuedTime) = explode('|', $realCode);
+	list ($realCode, $issuedTime) = explode('|', $code);
 	$issuedTime = empty($issuedTime) ? 0 : (int) $issuedTime;
 	$smcFunc['db_free_result']($request);
 

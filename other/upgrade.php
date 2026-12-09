@@ -8,11 +8,11 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.7
+ * @version 2.1.8
  */
 
 // Version information...
-define('SMF_VERSION', '2.1.7');
+define('SMF_VERSION', '2.1.8');
 define('SMF_FULL_VERSION', 'SMF ' . SMF_VERSION);
 define('SMF_SOFTWARE_YEAR', '2026');
 define('SMF_LANG_VERSION', '2.1.5');
@@ -1462,35 +1462,26 @@ function UpgradeOptions()
 		if (empty($modSettings['sm_stats_key']))
 		{
 			// Attempt to register the site etc.
-			$fp = @fsockopen('www.simplemachines.org', 443, $errno, $errstr);
-			if (!$fp)
-				$fp = @fsockopen('www.simplemachines.org', 80, $errno, $errstr);
-			if ($fp)
-			{
-				$out = 'GET /smf/stats/register_stats.php?site=' . base64_encode($boardurl) . ' HTTP/1.1' . "\r\n";
-				$out .= 'Host: www.simplemachines.org' . "\r\n";
-				$out .= 'Connection: Close' . "\r\n\r\n";
-				fwrite($fp, $out);
+			$data = fetch_web_data('https://www.simplemachines.org/smf/stats/register_stats.php?site=' . base64_encode($boardurl));
 
-				$return_data = '';
-				while (!feof($fp))
-					$return_data .= fgets($fp, 128);
+			// Try one more time, this time without https.
+			if (empty($data)) {
+				$data = fetch_web_data('http://www.simplemachines.org/smf/stats/collect_stats.php?site=' . base64_encode($boardurl));
+			}
 
-				fclose($fp);
+			// Get the unique site ID.
+			preg_match('~SITE-ID:\s(\w{10})~', $data, $ID);
 
-				// Get the unique site ID.
-				preg_match('~SITE-ID:\s(\w{10})~', $return_data, $ID);
-
-				if (!empty($ID[1]))
-					$smcFunc['db_insert']('replace',
-						$db_prefix . 'settings',
-						array('variable' => 'string', 'value' => 'string'),
-						array(
-							array('sm_stats_key', $ID[1]),
-							array('enable_sm_stats', 1),
-						),
-						array('variable')
-					);
+			if (!empty($ID[1])) {
+				$smcFunc['db_insert']('replace',
+					$db_prefix . 'settings',
+					array('variable' => 'string', 'value' => 'string'),
+					array(
+						array('sm_stats_key', $ID[1]),
+						array('enable_sm_stats', 1),
+					),
+					array('variable')
+				);
 			}
 		}
 		else
@@ -3095,7 +3086,7 @@ function ConvertUtf8()
 			'cambodian' => 'UTF-8',
 			'chinese_simplified' => 'gbk',
 			'chinese_traditional' => 'big5',
-			'croation' => 'ISO-8859-2',
+			'croatian' => 'ISO-8859-2',
 			'czech' => 'ISO-8859-2',
 			'czech_informal' => 'ISO-8859-2',
 			'english_pirate' => 'UTF-8',
@@ -3135,6 +3126,7 @@ function ConvertUtf8()
 			'turkish' => 'ISO-8859-9',
 			'turkmen' => 'ISO-8859-9',
 			'ukranian' => 'windows-1251',
+			'ukrainian' => 'windows-1251',
 			'urdu' => 'UTF-8',
 			'uzbek_cyrillic' => 'ISO-8859-5',
 			'uzbek_latin' => 'ISO-8859-5',
@@ -3143,7 +3135,7 @@ function ConvertUtf8()
 		);
 
 		// Default to ISO-8859-1 unless we detected another supported charset
-		$upcontext['charset_detected'] = (isset($lang_charsets[$language]) && isset($charsets[strtr(strtolower($upcontext['charset_detected'] ?? $txt['lang_character_set']), array('utf' => 'UTF', 'iso' => 'ISO'))])) ? $lang_charsets[$language] : 'ISO-8859-1';
+		$upcontext['charset_detected'] = (isset($lang_charsets[$language]) && isset($charsets[$lang_charsets[$language]])) ? $lang_charsets[$language] : 'ISO-8859-1';
 
 		$upcontext['charset_list'] = array_keys($charsets);
 
@@ -3325,7 +3317,7 @@ function ConvertUtf8()
 						list($charset) = explode('_', $collation);
 
 						// Build structure of columns to operate on organized by charset; only operate on columns not yet utf8
-						if ($charset != 'utf8')
+						if (!in_array($charset, array('utf8', 'utf8mb3', 'utf8mb4')))
 						{
 							if (!isset($table_charsets[$charset]))
 								$table_charsets[$charset] = array();

@@ -12,10 +12,10 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2025 Simple Machines and individual contributors
+ * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.5
+ * @version 2.1.8
  */
 
 if (!defined('SMF'))
@@ -148,6 +148,11 @@ function createThumbnail($source, $max_width, $max_height)
 	else
 		$success = resizeImageFile($source, $destName, $max_width, $max_height);
 
+	// Well this failed.
+	if (!file_exists($destName)) {
+		return false;
+	}
+
 	// Okay, we're done with the temporary stuff.
 	$destName = substr($destName, 0, -4);
 
@@ -156,7 +161,6 @@ function createThumbnail($source, $max_width, $max_height)
 	else
 	{
 		@unlink($destName . '.tmp');
-		@touch($destName);
 		return false;
 	}
 }
@@ -249,6 +253,34 @@ function checkSvgContents($fileName)
 	if (!$fp)
 		fatal_lang_error('attach_timeout');
 
+	// The patterns below match UTF-8 and ASCII bytes. UTF-16 and UTF-32
+	// encode ASCII characters with NUL bytes, so the markup would not match.
+	$head = fread($fp, 8192);
+	if ($head === false || strpos($head, "\0") !== false)
+	{
+		fclose($fp);
+		return false;
+	}
+
+	// XML defaults to UTF-8. Reject a declaration that names another encoding,
+	// because the patterns cannot see markup encoded another way.
+	if (preg_match('/^(?:\xEF\xBB\xBF)?\s*<\?xml\s[^>]*\bencoding\s*=\s*(["\'])([^"\']+)\1/i', $head, $matches)
+		&& !in_array(trim(strtolower($matches[2])), array('utf-8', 'us-ascii', 'ascii')))
+	{
+		fclose($fp);
+		return false;
+	}
+
+	// A declaration that does not end in the first chunk could hide its
+	// encoding attribute from the check above.
+	if (preg_match('/^(?:\xEF\xBB\xBF)?\s*<\?xml\s/i', $head) && strpos($head, '?>') === false)
+	{
+		fclose($fp);
+		return false;
+	}
+
+	rewind($fp);
+
 	$patterns = array(
 		// No external or embedded scripts allowed.
 		'/<(\S*:)?script\b/i',
@@ -284,6 +316,11 @@ function checkSvgContents($fileName)
 	while (!feof($fp))
 	{
 		$cur_chunk = fread($fp, 8192);
+		if ($cur_chunk === false || strpos($cur_chunk, "\0") !== false)
+		{
+			fclose($fp);
+			return false;
+		}
 
 		foreach ($patterns as $pattern)
 		{
@@ -1243,7 +1280,9 @@ function showCodeImage($code)
 	}
 
 	// Bail out.
-	imagedestroy($code_image);
+	if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+		imagedestroy($code_image);
+	}
 	die();
 }
 
