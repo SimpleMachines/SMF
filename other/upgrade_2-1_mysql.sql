@@ -3989,7 +3989,7 @@ if ($smcFunc['db_num_rows']($request) > 0)
 	$records = 0;
 	$chunks = 1;
 	$request = $smcFunc['db_query']('',
-		'SELECT COUNT(*) FROM {db_prefix}messages_21upgr_copy',
+		'SELECT MAX(id_msg) FROM {db_prefix}messages_21upgr_copy',
 		array(),
 	);
 	list ($records) = $smcFunc['db_fetch_row']($request);
