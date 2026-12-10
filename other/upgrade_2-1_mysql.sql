@@ -119,7 +119,7 @@ $request = $smcFunc['db_query']('', '
 	)
 );
 
-$_SESSION['dropping_index'] = false;
+$upcontext['user']['dropping_index'] = false;
 
 // If there's a fulltext index, we need to drop it first...
 if ($request !== false || $smcFunc['db_num_rows']($request) != 0)
@@ -136,7 +136,7 @@ if ($request !== false || $smcFunc['db_num_rows']($request) != 0)
 // Drop it and make a note...
 if (!empty($upgrtmp['fulltext_index']))
 {
-	$_SESSION['dropping_index'] = true;
+	$upcontext['user']['dropping_index'] = true;
 
 	$smcFunc['db_query']('', '
 		ALTER TABLE {db_prefix}messages

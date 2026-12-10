@@ -3423,7 +3423,7 @@ function ConvertUtf8()
 		require_once($sourcedir . '/Subs-Admin.php');
 		updateSettingsFile(array('db_character_set' => 'utf8'));
 
-		if (!empty($_SESSION['dropping_index']) && $command_line)
+		if (!empty($upcontext['user']['dropping_index']) && $command_line)
 		{
 			echo "\n" . '', $txt['upgrade_fulltext_error'], '';
 			flush();
@@ -5119,7 +5119,7 @@ function template_upgrade_complete()
 					</p>';
 
 	// If we dropped their index, let's let them know
-	if (!empty($_SESSION['dropping_index']))
+	if (!empty($upcontext['user']['dropping_index']))
 		echo '
 					<p id="indexmsg">', $txt['upgrade_fulltext_error'], '</p>';
 }
