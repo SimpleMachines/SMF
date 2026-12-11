@@ -17,11 +17,12 @@ namespace SMF\Subscriptions\PayPal;
 
 use SMF\Config;
 use SMF\Lang;
+use SMF\Subscriptions\DisplayInterface;
 
 /**
  * Class for returning available form data for this gateway
  */
-class Display
+class Display implements DisplayInterface
 {
 	/*******************
 	 * Public properties
@@ -35,6 +36,14 @@ class Display
 	/****************
 	 * Public methods
 	 ****************/
+
+	/**
+	 * Returns the name of this payment gateway.
+	 */
+	public function getTitle(): string
+	{
+		return $this->title;
+	}
 
 	/**
 	 * Return the admin settings for this gateway
