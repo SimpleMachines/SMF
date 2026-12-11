@@ -533,7 +533,7 @@ class Alert implements \ArrayAccess
 
 			if ($update_count) {
 				User::load($this->member, dataset: UserDataset::None);
-				User::$loaded[$this->member]->alerts = self::count($this->member);
+				User::$loaded[$this->member]->alerts = self::count($this->member, true);
 				User::$loaded[$this->member]->save();
 			}
 		}
@@ -569,7 +569,7 @@ class Alert implements \ArrayAccess
 			// Has the is_read value changed since we loaded this alert?
 			if ($update_count && $this->is_read !== $this->initial_is_read) {
 				User::load($this->member, dataset: UserDataset::None);
-				User::$loaded[$this->member]->alerts = self::count($this->member);
+				User::$loaded[$this->member]->alerts = self::count($this->member, true);
 				User::$loaded[$this->member]->save();
 			}
 		}
@@ -736,7 +736,7 @@ class Alert implements \ArrayAccess
 		$members = User::load($members, dataset: UserDataset::None);
 
 		foreach ($members as $member) {
-			$member->alerts = self::count($member->id);
+			$member->alerts = self::count($member->id, true);
 		}
 
 		User::saveBatch($members);
@@ -1065,7 +1065,7 @@ class Alert implements \ArrayAccess
 		$members = User::load($members, dataset: UserDataset::None);
 
 		foreach ($members as $member) {
-			$member->alerts = self::count($member->id);
+			$member->alerts = self::count($member->id, true);
 		}
 
 		User::saveBatch($members);
@@ -1111,7 +1111,7 @@ class Alert implements \ArrayAccess
 			$members = User::load($members, dataset: UserDataset::None);
 
 			foreach ($members as $member) {
-				$member->alerts = $read ? 0 : self::count($member->id);
+				$member->alerts = $read ? 0 : self::count($member->id, true);
 			}
 
 			User::saveBatch($members);
@@ -1174,7 +1174,7 @@ class Alert implements \ArrayAccess
 		Db::$db->query(
 			'DELETE FROM {db_prefix}user_alerts
 			WHERE id_alert IN ({array_int:ids})
-				AND id_member IN ({array_int:members}',
+				AND id_member IN ({array_int:members})',
 			[
 				'members' => $members,
 				'ids' => $ids,
@@ -1189,7 +1189,7 @@ class Alert implements \ArrayAccess
 		$members = User::load($members, dataset: UserDataset::None);
 
 		foreach ($members as $member) {
-			$member->alerts = self::count($member->id);
+			$member->alerts = self::count($member->id, true);
 		}
 
 		User::saveBatch($members);

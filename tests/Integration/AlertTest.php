@@ -25,6 +25,9 @@ use SMF\Db\DatabaseApi as Db;
  */
 #[CoversMethod(Alert::class, 'createBatch')]
 #[CoversMethod(Alert::class, 'count')]
+#[CoversMethod(Alert::class, 'mark')]
+#[CoversMethod(Alert::class, 'markAll')]
+#[CoversMethod(Alert::class, 'delete')]
 class AlertTest extends IntegrationTestCase
 {
 	/****************
@@ -178,9 +181,100 @@ class AlertTest extends IntegrationTestCase
 		$this->assertNoErrorsLogged();
 	}
 
+	/**
+	 * Marking an alert read or unread changes the badge, not the history.
+	 */
+	public function testMemberCounterTracksUnreadAlerts(): void
+	{
+		$member = $this->makeMember();
+		$this->insertAlertsForCount($member, 3, 2);
+		$ids = array_keys(Alert::loadForMember($member, false, 3));
+
+		try {
+			$this->assertCount(3, $ids);
+			Alert::mark($member, $ids[0], true);
+			$this->assertSame(2, $this->storedUnreadCount($member));
+			$this->assertSame(5, Alert::count($member));
+
+			Alert::mark($member, $ids[0], false);
+			$this->assertSame(3, $this->storedUnreadCount($member));
+
+			Alert::markAll($member, true);
+			$this->assertSame(0, $this->storedUnreadCount($member));
+			$this->assertSame(5, Alert::count($member));
+
+			Alert::markAll($member, false);
+			$this->assertSame(5, $this->storedUnreadCount($member));
+			$this->assertNoErrorsLogged();
+		} finally {
+			Alert::$loaded = array_filter(Alert::$loaded, static fn(Alert $alert): bool => $alert->member !== $member);
+		}
+	}
+
+	/**
+	 * Creating a new alert must not include older read alerts in the badge.
+	 */
+	public function testNewAlertDoesNotCountReadHistory(): void
+	{
+		$member = $this->makeMember();
+		$this->insertAlertsForCount($member, 2, 4);
+
+		try {
+			Alert::createBatch([$this->memberAlert($member)]);
+			$this->assertSame(3, $this->storedUnreadCount($member));
+			$this->assertSame(7, Alert::count($member));
+			$this->assertNoErrorsLogged();
+		} finally {
+			Alert::$loaded = array_filter(Alert::$loaded, static fn(Alert $alert): bool => $alert->member !== $member);
+		}
+	}
+
+	/**
+	 * Deleting a read alert leaves the unread count unchanged.
+	 */
+	public function testDeletingReadAndUnreadAlertsUpdatesCounter(): void
+	{
+		$member = $this->makeMember();
+		$this->insertAlertsForCount($member, 2, 1);
+		$alerts = Alert::loadForMember($member, true, 3);
+
+		try {
+			$this->assertCount(3, $alerts);
+			foreach ($alerts as $alert) {
+				if ($alert->is_read > 0) {
+					Alert::delete($alert->id, $member);
+					break;
+				}
+			}
+			$this->assertSame(2, $this->storedUnreadCount($member));
+			$this->assertSame(2, Alert::count($member));
+
+			$unread = Alert::loadForMember($member, false, 2);
+			$this->assertCount(2, $unread);
+			Alert::delete((int) array_key_first($unread), $member);
+			$this->assertSame(1, $this->storedUnreadCount($member));
+			$this->assertSame(1, Alert::count($member));
+			$this->assertNoErrorsLogged();
+		} finally {
+			Alert::$loaded = array_filter(Alert::$loaded, static fn(Alert $alert): bool => $alert->member !== $member);
+		}
+	}
+
 	/******************
 	 * Internal methods
 	 ******************/
+
+	/**
+	 * Read the persisted badge value, not the alert count method under test.
+	 */
+	private function storedUnreadCount(int $member): int
+	{
+		return (int) $this->queryRow(
+			'SELECT alerts FROM {db_prefix}members WHERE id_member = {int:member}',
+			['member' => $member],
+		)['alerts'];
+	}
+
 
 	/**
 	 * Seed the database without calling createBatch(), which itself counts
