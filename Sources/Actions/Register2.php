@@ -164,6 +164,11 @@ class Register2 extends Register
 			}
 		}
 
+		// Ignore malformed or empty browser time zone values.
+		if (isset($_POST['timezone']) && (!\is_string($_POST['timezone']) || $_POST['timezone'] === '')) {
+			unset($_POST['timezone']);
+		}
+
 		array_walk_recursive(
 			$_POST,
 			function (&$value, $key) {
@@ -270,11 +275,6 @@ class Register2 extends Register
 
 		// Allow mods to add special handling for any extra registration vars.
 		IntegrationHook::call('integrate_extra_register_vars', [&$this->possible_strings, &$this->possible_ints, &$this->possible_floats, &$this->possible_bools]);
-
-		// Ignore malformed or empty browser time zone values.
-		if (isset($_POST['timezone']) && (!\is_string($_POST['timezone']) || $_POST['timezone'] === '')) {
-			unset($_POST['timezone']);
-		}
 
 		// Include the additional options that might have been filled in.
 		foreach ($this->possible_strings as $var) {
