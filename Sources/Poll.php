@@ -147,6 +147,11 @@ class Poll implements \ArrayAccess
 	public array $choices = [];
 
 	/**
+	 * @var array Choices queued for deletion when an authorized edit is saved.
+	 */
+	protected array $removed_choices = [];
+
+	/**
 	 * @var int
 	 *
 	 * Total number of votes cast in this poll.
@@ -578,11 +583,8 @@ class Poll implements \ArrayAccess
 			$choice->label = $options[$id];
 		}
 
-		// Remove obsolete choice rows and their votes before an ID can be
-		// reused. PollChoice::delete() scopes both deletes to this poll.
-		foreach ($removed as $choice) {
-			$choice->delete();
-		}
+		// Defer the database changes until save() has checked edit permission.
+		$this->removed_choices = $removed;
 
 		$this->choices = $kept;
 
@@ -666,6 +668,12 @@ class Poll implements \ArrayAccess
 			if (!self::checkEditPermission($this)) {
 				return;
 			}
+
+			// Remove obsolete rows and vote logs before saving replacement choices.
+			foreach ($this->removed_choices as $choice) {
+				$choice->delete();
+			}
+			$this->removed_choices = [];
 
 			$set = [
 				'question = {string:question}',
