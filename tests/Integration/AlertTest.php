@@ -17,12 +17,14 @@ namespace SMF\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\CoversMethod;
 use SMF\Alert;
+use SMF\Config;
 use SMF\Db\DatabaseApi as Db;
 
 /**
  * Alert::createBatch(), which every notification task saves its alerts with.
  */
 #[CoversMethod(Alert::class, 'createBatch')]
+#[CoversMethod(Alert::class, 'count')]
 class AlertTest extends IntegrationTestCase
 {
 	/****************
@@ -107,9 +109,102 @@ class AlertTest extends IntegrationTestCase
 		$this->assertNoErrorsLogged();
 	}
 
+	/**
+	 * The count must not depend on the configured page size or cache contents.
+	 */
+	public function testCountsAreIndependentOfPageSizeAndCache(): void
+	{
+		$member = $this->makeMember();
+		$other = $this->makeMember();
+		Config::$modSettings['alerts_per_page'] = 2;
+		$this->insertAlertsForCount($member, 5, 3);
+		$this->insertAlertsForCount($other, 2, 1);
+
+		$cache = Alert::$loaded;
+
+		try {
+			$this->assertSame(8, Alert::count($member));
+			$this->assertSame(5, Alert::count($member, true));
+			$this->assertSame(3, Alert::count($other));
+			$this->assertSame(2, Alert::count($other, true));
+			$this->assertSame($cache, Alert::$loaded);
+
+			Alert::loadForMember($member, true, 2);
+			$cache = Alert::$loaded;
+			$this->assertSame(8, Alert::count($member));
+			$this->assertSame(5, Alert::count($member, true));
+			$this->assertSame($cache, Alert::$loaded);
+			$this->assertNoErrorsLogged();
+		} finally {
+			Alert::$loaded = array_filter(Alert::$loaded, static fn(Alert $alert): bool => !\in_array($alert->member, [$member, $other], true));
+		}
+	}
+
+	/**
+	 * More alerts than the old hard limit must still be counted.
+	 */
+	public function testCountsBeyondOneThousandAlerts(): void
+	{
+		$member = $this->makeMember();
+		Config::$modSettings['alerts_per_page'] = 25;
+		$this->insertAlertsForCount($member, 1001, 4);
+
+		$this->assertSame(1005, Alert::count($member));
+		$this->assertSame(1001, Alert::count($member, true));
+		$this->assertNoErrorsLogged();
+	}
+
+	/**
+	 * An alert about a deleted message must not contribute to either count.
+	 */
+	public function testInvisibleAlertsAreNotCounted(): void
+	{
+		$member = $this->makeMember();
+		Config::$modSettings['alerts_per_page'] = 1;
+		$this->insertAlertsForCount($member, 3, 1);
+
+		$missing = (int) $this->queryRow('SELECT MAX(id_msg) AS max_id FROM {db_prefix}messages')['max_id'] + 1;
+
+		Db::$db->insert(
+			'insert',
+			'{db_prefix}user_alerts',
+			['alert_time' => 'int', 'id_member' => 'int', 'content_type' => 'string', 'content_id' => 'int', 'content_action' => 'string', 'is_read' => 'int', 'extra' => 'string'],
+			[[time(), $member, 'msg', $missing, 'quote', 0, '{}']],
+			['id_alert'],
+		);
+
+		$this->assertSame(4, Alert::count($member));
+		$this->assertSame(3, Alert::count($member, true));
+		$this->assertNoErrorsLogged();
+	}
+
 	/******************
 	 * Internal methods
 	 ******************/
+
+	/**
+	 * Seed the database without calling createBatch(), which itself counts
+	 * alerts and would prime the cache before testing the count.
+	 */
+	private function insertAlertsForCount(int $member, int $unread, int $read): void
+	{
+		$rows = [];
+
+		for ($i = 0; $i < $unread + $read; $i++) {
+			$rows[] = [time(), $member, $member, '', 'member', $member, 'register_standard', $i < $unread ? 0 : time(), '{}'];
+		}
+
+		foreach (array_chunk($rows, 100) as $batch) {
+			Db::$db->insert(
+				'insert',
+				'{db_prefix}user_alerts',
+				['alert_time' => 'int', 'id_member' => 'int', 'id_member_started' => 'int', 'member_name' => 'string', 'content_type' => 'string', 'content_id' => 'int', 'content_action' => 'string', 'is_read' => 'int', 'extra' => 'string'],
+				$batch,
+				['id_alert'],
+			);
+		}
+	}
+
 
 	/**
 	 * An alert about the member themselves, which needs no visibility check.
