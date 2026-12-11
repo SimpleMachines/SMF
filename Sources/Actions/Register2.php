@@ -271,6 +271,11 @@ class Register2 extends Register
 		// Allow mods to add special handling for any extra registration vars.
 		IntegrationHook::call('integrate_extra_register_vars', [&$this->possible_strings, &$this->possible_ints, &$this->possible_floats, &$this->possible_bools]);
 
+		// Ignore malformed or empty browser time zone values.
+		if (isset($_POST['timezone']) && (!\is_string($_POST['timezone']) || $_POST['timezone'] === '')) {
+			unset($_POST['timezone']);
+		}
+
 		// Include the additional options that might have been filled in.
 		foreach ($this->possible_strings as $var) {
 			if (isset($_POST[$var])) {
@@ -699,8 +704,8 @@ class Register2 extends Register
 		// Verify that timezone is correct, if provided.
 		if (
 			!empty($reg_options['extra_register_vars'])
-			&& !empty($reg_options['extra_register_vars']['timezone'])
-			&& !\array_key_exists($reg_options['extra_register_vars']['timezone'], TimeZone::list(flat: true))
+			&& \array_key_exists('timezone', $reg_options['extra_register_vars'])
+			&& (!\is_string($reg_options['extra_register_vars']['timezone']) || !\array_key_exists($reg_options['extra_register_vars']['timezone'], TimeZone::list(flat: true)))
 		) {
 			unset($reg_options['extra_register_vars']['timezone']);
 		}
