@@ -1073,11 +1073,11 @@ class Utils
 			}
 		}
 
-		// Build a radix tree directly from the input strings (snake_case version)
+		// Build a radix tree directly from the input strings.
 		$trie = [];
 
 		foreach ($strings as $string) {
-			$node =& $trie;
+			$node = &$trie;
 			$remaining = $string;
 
 			while ($remaining !== '') {
@@ -1113,7 +1113,7 @@ class Utils
 						unset($node[$edge]);
 
 						$node[$prefix] = [$edge_remainder => $child];
-						$child =& $node[$prefix];
+						$child = &$node[$prefix];
 					}
 
 					if ($string_remainder === '') {
@@ -1121,7 +1121,7 @@ class Utils
 						$child[''] = '';
 						$remaining = '';
 					} else {
-						$node =& $child;
+						$node = &$child;
 						$remaining = $string_remainder;
 					}
 
