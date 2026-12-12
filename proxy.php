@@ -80,6 +80,7 @@ class ProxyServer
 
 		require_once(dirname(__FILE__) . '/Settings.php');
 		require_once($sourcedir . '/Subs.php');
+		require_once($sourcedir . '/Subs-Graphics.php');
 
 		// Ensure we don't trip over disabled internal functions
 		if (version_compare(PHP_VERSION, '8.0.0', '>='))
@@ -287,7 +288,7 @@ class ProxyServer
 		$this->cachedtime = time();
 		$this->cachedtype = $mime_type;
 		$this->cachedsize = $size;
-		$this->cachedbody = base64_encode($image);
+		$this->cachedbody = $mime_type !='image/svg+xml' || $this->isSafeSvg($image) ? base64_encode($image) : '';
 
 		// Cache it for later
 		return file_put_contents($dest, json_encode(array(
@@ -308,6 +309,81 @@ class ProxyServer
 	{
 		header('Location: ' . un_htmlspecialchars($request), false, 301);
 		exit;
+	}
+
+	/**
+	 * A helper function to determine if the svg data is safe.
+	 * This is similar to Subs-Graphics checkSvgContents, but works on a string and not buffer.
+	 *
+	 * @access private
+	 * @param string $$image
+ 	 * @return bool Whether the image appears to be safe.
+	 */
+	private function isSafeSvg($image)
+	{
+		// The patterns below match UTF-8 and ASCII bytes. UTF-16 and UTF-32
+		// encode ASCII characters with NUL bytes, so the markup would not match.
+		if ($image === false || strpos($image, "\0") !== false)
+		{
+			return false;
+		}
+
+		// XML defaults to UTF-8. Reject a declaration that names another encoding,
+		// because the patterns cannot see markup encoded another way.
+		if (preg_match('/^(?:\xEF\xBB\xBF)?\s*<\?xml\s[^>]*\bencoding\s*=\s*(["\'])([^"\']+)\1/i', $image, $matches)
+			&& !in_array(trim(strtolower($matches[2])), array('utf-8', 'us-ascii', 'ascii')))
+		{
+			return false;
+		}
+
+		// A declaration that does not end in the first chunk could hide its
+		// encoding attribute from the check above.
+		if (preg_match('/^(?:\xEF\xBB\xBF)?\s*<\?xml\s/i', $image) && strpos($image, '?>') === false)
+		{
+			return false;
+		}
+
+		$patterns = array(
+			// No external or embedded scripts allowed.
+			'/<(\S*:)?script\b/i',
+			'/\b(\S:)?href\s*=\s*["\']\s*javascript(:|&#58;)/i',
+
+			// No SVG event attributes allowed, since they execute scripts.
+			'/\bon\w+\s*=\s*["\']/i',
+			'/<(\S*:)?(set|animate(Motion|Transform)?)\b[^>]*\battributeName\s*=\s*(["\'])\s*(on\w+|(\S*:)?href)\\1/i',
+
+			// No XML Events allowed, since they execute scripts.
+			'~\bhttp://www\.w3\.org/2001/xml-events\b~i',
+
+			// No data URIs allowed, since they contain arbitrary data.
+			'/\b(\S*:)?href\s*=\s*["\']\s*data(:|&#58;)/i',
+
+			// No foreignObjects allowed, since they allow embedded HTML.
+			'/<(\S*:)?foreignObject\b/i',
+
+			// No custom entities allowed, since they can be used for entity
+			// recursion attacks.
+			'/<!ENTITY\b/',
+
+			// Embedded external images can't have custom cross-origin rules.
+			'/<\b(\S*:)?image\b[^>]*\bcrossorigin\s*=/i',
+
+			// No embedded PHP tags allowed.
+			// Harmless if the SVG is just the src of an img element, but very bad
+			// if the SVG is embedded inline into the HTML document.
+			'/<[?](php|=|\s)/i',
+		);
+
+		$image = html_entity_decode($image);
+		foreach ($patterns as $pattern)
+		{
+			if (preg_match($pattern, $image))
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
