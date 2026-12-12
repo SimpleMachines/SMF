@@ -300,8 +300,9 @@ class ProxyServer
 		$mime_type = Utils::getMimeType($image);
 
 		// SVG needs a little extra care
-		if ($ext == 'svg' && in_array($mime_type, ['text/plain', 'text/xml']) && strpos($image, '<svg') !== false && strpos($image, '</svg>') !== false)
+		if ($ext == 'svg' && \in_array($mime_type, ['text/plain', 'text/xml']) && strpos($image, '<svg') !== false && strpos($image, '</svg>') !== false) {
 			$mime_type = 'image/svg+xml';
+		}
 
 		// Make sure the url is returning an image
 		if (!str_starts_with($mime_type, 'image/')) {
@@ -319,7 +320,7 @@ class ProxyServer
 		$this->cachedtime = time();
 		$this->cachedtype = $mime_type;
 		$this->cachedsize = $size;
-		$this->cachedbody = $mime_type !='image/svg+xml' || Svg::isContentsSafe($image) ? base64_encode($image) : '';
+		$this->cachedbody = $mime_type != 'image/svg+xml' || Svg::isContentsSafe($image) ? base64_encode($image) : '';
 
 		// Cache it for later
 		return file_put_contents($dest, json_encode([
