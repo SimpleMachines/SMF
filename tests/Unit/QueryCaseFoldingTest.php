@@ -76,15 +76,14 @@ class QueryCaseFoldingTest extends TestCase
 	 * The one in Admin/Bans.php compares email_address_ci against the email
 	 * pattern of a ban, and both are stored casefolded.
 	 *
-	 * Everything else here is unresolved: see #9593 for SearchApi.php. Lowering
-	 * a count is the point of the list, so a change that fixes one of them
+	 * Everything else here is unresolved. Lowering a count is the point of
+	 * the list, so a change that fixes one of them
 	 * belongs in the same commit as its new number.
 	 */
 	public const BASELINE = [
 		'Sources/Actions/Admin/Bans.php' => 1,
 		'Sources/Actions/Admin/Subscriptions.php' => 1,
 		'Sources/Actions/Profile/Summary.php' => 2,
-		'Sources/Search/SearchApi.php' => 3,
 		'Sources/Security.php' => 2,
 	];
 
