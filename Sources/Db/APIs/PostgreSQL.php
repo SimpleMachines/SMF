@@ -1218,7 +1218,7 @@ class PostgreSQL extends DatabaseApi implements DatabaseApiInterface
 		$request = $this->query(
 			'SELECT tablename
 			FROM pg_tables
-			WHERE schemaname = {string:schema_public}' . ($filter == false ? '' : '
+			WHERE schemaname = {string:schema_public}' . (!\is_string($filter) ? '' : '
 				AND tablename LIKE {string:filter}') . '
 			ORDER BY tablename',
 			[
@@ -1233,6 +1233,34 @@ class PostgreSQL extends DatabaseApi implements DatabaseApiInterface
 		$this->free_result($request);
 
 		return $tables;
+	}
+
+	/**
+	 *
+	 */
+	public function list_views(string|bool $db = false, string|bool $filter = false): array
+	{
+		$views = [];
+
+		$request = $this->query(
+			'SELECT viewname
+			FROM pg_views
+			WHERE schemaname = {string:schema_public}' . (!\is_string($filter) ? '' : '
+				AND viewname LIKE {string:filter}') . '
+			ORDER BY viewname',
+			[
+				'schema_public' => 'public',
+				'filter' => $filter,
+			],
+		);
+
+		while ($row = $this->fetch_row($request)) {
+			$views[] = $row[0];
+		}
+
+		$this->free_result($request);
+
+		return $views;
 	}
 
 	/**
@@ -1865,6 +1893,31 @@ class PostgreSQL extends DatabaseApi implements DatabaseApiInterface
 		}
 
 		unset($this->index_cache[$parsed_table_name]);
+
+		return $result !== false;
+	}
+
+	/**
+	 *
+	 */
+	public function create_view(string $view_name, string $select, array $db_values = []): bool
+	{
+		$result = Db::$db->query(
+			'CREATE OR REPLACE VIEW ' . str_replace('{db_prefix}', $this->prefix, $view_name) . ' AS (
+				' . $select . '
+			)',
+			$db_values,
+		);
+
+		return $result !== false;
+	}
+
+	/**
+	 *
+	 */
+	public function drop_view(string $view_name): bool
+	{
+		$result = Db::$db->query('DROP VIEW IF EXISTS ' . str_replace('{db_prefix}', $this->prefix, $view_name));
 
 		return $result !== false;
 	}
