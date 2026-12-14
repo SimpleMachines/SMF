@@ -108,6 +108,8 @@ abstract class BackgroundTask
 	/**
 	 * Determines whether it is safe to execute this task.
 	 *
+	 * A queued task that cannot execute yet is retained for a later attempt.
+	 *
 	 * @return bool Whether it is safe to execute the task.
 	 */
 	public function canExecute(): bool
