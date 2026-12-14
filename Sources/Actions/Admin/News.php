@@ -426,8 +426,8 @@ class News implements ActionInterface
 		if (!empty(Utils::$context['preview'])) {
 			Utils::$context['recipients']['members'] = !empty($_POST['members']) ? explode(',', $_POST['members']) : [];
 			Utils::$context['recipients']['exclude_members'] = !empty($_POST['exclude_members']) ? explode(',', $_POST['exclude_members']) : [];
-			Utils::$context['recipients']['groups'] = !empty($_POST['groups']) ? explode(',', $_POST['groups']) : [];
-			Utils::$context['recipients']['exclude_groups'] = !empty($_POST['exclude_groups']) ? explode(',', $_POST['exclude_groups']) : [];
+			Utils::$context['recipients']['groups'] = isset($_POST['groups']) && $_POST['groups'] !== '' ? explode(',', $_POST['groups']) : [];
+			Utils::$context['recipients']['exclude_groups'] = isset($_POST['exclude_groups']) && $_POST['exclude_groups'] !== '' ? explode(',', $_POST['exclude_groups']) : [];
 			Utils::$context['recipients']['emails'] = !empty($_POST['emails']) ? explode(';', $_POST['emails']) : [];
 			Utils::$context['email_force'] = !empty($_POST['email_force']) ? 1 : 0;
 			Utils::$context['total_emails'] = !empty($_POST['total_emails']) ? (int) $_POST['total_emails'] : 0;
@@ -693,7 +693,9 @@ class News implements ActionInterface
 				foreach ($_POST['groups'] as $group => $dummy) {
 					Utils::$context['recipients']['groups'][] = (int) $group;
 				}
-			} else {
+			}
+			// An empty hidden input means no groups, not the regular members group (0).
+			elseif ($_POST['groups'] !== '') {
 				$groups = explode(',', $_POST['groups']);
 
 				foreach ($groups as $group) {
