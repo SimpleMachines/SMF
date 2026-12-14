@@ -25,6 +25,7 @@ use SMF\EmailAddress;
 use SMF\IP;
 use SMF\Lang;
 use SMF\Logging;
+use SMF\Maintenance\InstallProgress;
 use SMF\Maintenance\Maintenance;
 use SMF\Maintenance\Step;
 use SMF\Sapi;
@@ -258,9 +259,11 @@ class Install extends ToolsBase implements ToolsInterface
 	 */
 	public function welcome(): bool
 	{
-		// Done the submission? From the command line contbutt is passed with every
-		// run, so there it cannot mean the checks below were seen and passed.
-		if (isset($_POST['contbutt']) && !Sapi::isCLI()) {
+		// Only a submitted welcome page whose checks passed can advance.
+		// CLI installs must run the checks even when contbutt was supplied.
+		if (isset($_POST['contbutt']) && !Sapi::isCLI() && InstallProgress::getStep() === 0) {
+			InstallProgress::saveStep(null);
+
 			// Does the admin want debug info?
 			$this->debug = isset($_POST['debug']);
 
@@ -304,6 +307,9 @@ class Install extends ToolsBase implements ToolsInterface
 		if (!\function_exists('session_start')) {
 			Maintenance::$errors[] = Lang::getTxt('error_session_missing', file: 'Maintenance');
 			$this->logProgress(Lang::getTxt('error_session_missing', file: 'Maintenance'));
+		} elseif (!Sapi::isCLI() && session_status() !== PHP_SESSION_ACTIVE) {
+			Maintenance::$errors[] = Lang::getTxt('error_session_start', file: 'Maintenance');
+			$this->logProgress(Lang::getTxt('error_session_start', file: 'Maintenance'));
 		}
 
 		// Make sure they uploaded all the files.
@@ -362,7 +368,7 @@ class Install extends ToolsBase implements ToolsInterface
 			$this->logProgress(Lang::getTxt('install_no_https', file: 'Maintenance'));
 		}
 
-		if (empty(Maintenance::$errors)) {
+		if (empty(Maintenance::$errors) && empty(Maintenance::$fatal_error)) {
 			Utils::$context['continue'] = true;
 		}
 
