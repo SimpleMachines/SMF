@@ -1567,6 +1567,24 @@ class Themes implements ActionInterface
 			'/languages/en_US/ThemeStrings.php',
 		];
 
+		// A lightweight copy can inherit secondary stylesheets and scripts.
+		// Keep index.css and the images it references, as well as images used
+		// directly by templates and JavaScript.
+		if (($_POST['inherit_assets'] ?? '') === '1') {
+			$to_copy = array_values(array_diff($to_copy, [
+				'/css/admin.css',
+				'/css/calendar.css',
+				'/css/calendar.rtl.css',
+				'/css/responsive.css',
+				'/css/rtl.css',
+				'/scripts/theme.js',
+			]));
+
+			// Keep the directories available for future overrides.
+			$to_copy[] = '/css/index.php';
+			$to_copy[] = '/scripts/index.php';
+		}
+
 		foreach ($to_copy as $file) {
 			copy(Theme::$current->settings['default_theme_dir'] . $file, Utils::$context['to_install']['theme_dir'] . $file);
 			Utils::makeWritable(Utils::$context['to_install']['theme_dir'] . $file, '0777');

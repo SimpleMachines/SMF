@@ -28,6 +28,7 @@ $txt['theme_install_error'] = 'That theme directory does not exist, or does not 
 $txt['theme_install_write_error'] = 'The Themes directory must be writable to continue.';
 $txt['theme_install_go'] = 'Install';
 $txt['theme_install_new'] = 'Create a copy of Default named';
+$txt['theme_install_inherit_assets'] = 'Inherit secondary stylesheets and scripts from the default theme (lightweight copy)';
 $txt['theme_install_new_confirm'] = 'Are you sure you want to install this new theme?';
 $txt['theme_install_writable'] = 'Warning - you cannot create or install a new theme as your themes directory is not currently writable.';
 $txt['theme_installed'] = 'Installed successfully';
