@@ -68,15 +68,14 @@ class ShowAlerts implements ActionInterface
 		}
 
 		// Prepare the pagination vars.
-		$maxIndex = !empty(Config::$modSettings['alerts_per_page']) && (int) Config::$modSettings['alerts_per_page'] < 1000 ? min((int) Config::$modSettings['alerts_per_page'], 1000) : 25;
+		$maxIndex = !empty(Config::$modSettings['alerts_per_page']) && (int) Config::$modSettings['alerts_per_page'] > 0 && (int) Config::$modSettings['alerts_per_page'] < 1000 ? min((int) Config::$modSettings['alerts_per_page'], 1000) : 25;
+		// The history lists read as well as unread alerts, unlike the badge.
+		$total_alerts = Alert::count(User::$me->id);
 		Utils::$context['start'] = (int) ($_REQUEST['start'] ?? 0);
 
 		// Fix invalid 'start' offsets.
-		if (Utils::$context['start'] > User::$me->alerts) {
-			Utils::$context['start'] = User::$me->alerts - (User::$me->alerts % $maxIndex);
-		} else {
-			Utils::$context['start'] = Utils::$context['start'] - (Utils::$context['start'] % $maxIndex);
-		}
+		$last_start = intdiv(max(0, $total_alerts - 1), $maxIndex) * $maxIndex;
+		Utils::$context['start'] = min($last_start, intdiv(max(0, Utils::$context['start']), $maxIndex) * $maxIndex);
 
 		// If the supplied start value was invalid, redirect to the correct one.
 		if (($_REQUEST['start'] ?? 0) != Utils::$context['start']) {
@@ -92,7 +91,7 @@ class ShowAlerts implements ActionInterface
 		Utils::$context['showCheckboxes'] = !empty(Theme::$current->options['display_quick_mod']) && Theme::$current->options['display_quick_mod'] == 1;
 
 		// Create the pagination.
-		Utils::$context['pagination'] = new PageIndex(Config::$scripturl . '?action=profile;area=showalerts;u=' . User::$me->id, Utils::$context['start'], User::$me->alerts, $maxIndex, false);
+		Utils::$context['pagination'] = new PageIndex(Config::$scripturl . '?action=profile;area=showalerts;u=' . User::$me->id, Utils::$context['start'], $total_alerts, $maxIndex, false);
 
 		// Set some JavaScript for checking all alerts at once.
 		if (Utils::$context['showCheckboxes']) {
