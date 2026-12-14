@@ -504,9 +504,9 @@ class MySQL extends DatabaseApi implements DatabaseApiInterface
 				break;
 		}
 
-		if (!$with_returning || $method != 'ignore') {
+		if (!$with_returning || $method !== InsertType::Ignore) {
 			// Do the insert.
-			$this->query(
+			$request = $this->query(
 				$queryTitle . ' INTO ' . $table . '(`' . implode('`, `', $indexed_columns) . '`)
 				VALUES
 					' . implode(',
@@ -517,16 +517,15 @@ class MySQL extends DatabaseApi implements DatabaseApiInterface
 				],
 				$connection,
 			);
+
+			if ($request === false) {
+				return null;
+			}
 		}
-		// Special way for ignore method with returning
+		// IGNORE may have skipped a row. Resolve each requested ID separately.
 		else {
-			$count = \count($insertRows);
-			$ai = 0;
-
-			for ($i = 0; $i < $count; $i++) {
-				$old_id = $this->insert_id($table);
-
-				$this->query(
+			foreach (array_values($data) as $i => $data_row) {
+				$request = $this->query(
 					$queryTitle . ' INTO ' . $table . '(`' . implode('`, `', $indexed_columns) . '`)
 					VALUES
 						' . $insertRows[$i],
@@ -536,61 +535,39 @@ class MySQL extends DatabaseApi implements DatabaseApiInterface
 					],
 					$connection,
 				);
-				$new_id = $this->insert_id($table);
+				$id = null;
 
-				// the inserted value was new
-				if ($old_id != $new_id) {
-					$ai = $new_id;
-				}
-				// the inserted value already exists we need to find the pk
-				else {
-					$where_string = [];
-
-					foreach ($columns as $column_name => $type) {
-						if (str_contains($type, 'string-')) {
-							$where_string[] = $column_name . ' = ' . \sprintf('SUBSTRING({string:%1$s}, 1, ' . substr($type, 7) . ')', $column_name);
-						} else {
-							$where_string[] = $column_name . ' = ' . \sprintf('{%1$s:%2$s}', $type, $column_name);
-						}
+				if ($request !== false) {
+					if ($this->affected_rows($connection) > 0) {
+						$id = $this->insert_id($table, $keys[0], $connection);
 					}
 
-					$where_string = implode(' AND ', $where_string);
-
-					$request = $this->query(
-						'SELECT ' . $keys[0] . '
-						FROM ' . $table . '
-						WHERE ' . $where_string . '
-						LIMIT 1',
-						array_combine($indexed_columns, $data[$i]),
-					);
-
-					if ($request !== false && $this->num_rows($request) == 1) {
-						$row = $this->fetch_assoc($request);
-						$ai = (int) $row[$keys[0]];
+					if (empty($id)) {
+						$id = $this->getExistingInsertId($table, $columns, $data_row, $keys[0], $connection);
 					}
 				}
 
-				switch ($returnmode) {
-					case ReturnMode::MultiRow:
-						$return_var[] = $ai;
-						break;
-
-					default:
-						$return_var = $ai;
-						break;
+				if ($returnmode === ReturnMode::MultiRow) {
+					if ($id !== null) {
+						$return_var[] = $id;
+					}
+				} else {
+					$return_var = $id;
 				}
 			}
+
+			return $return_var === [] ? null : $return_var;
 		}
 
 		if ($with_returning) {
 			if ($returnmode === ReturnMode::SingleRow && empty($return_var)) {
-				$return_var = $this->insert_id($table, $keys[0]) + \count($insertRows) - 1;
+				$return_var = $this->insert_id($table, $keys[0], $connection) + \count($insertRows) - 1;
 			} elseif ($returnmode === ReturnMode::MultiRow && empty($return_var)) {
 				$return_var = [];
 
 				$count = \count($insertRows);
 
-				$start = $this->insert_id($table, $keys[0]);
+				$start = $this->insert_id($table, $keys[0], $connection);
 
 				for ($i = 0; $i < $count; $i++) {
 					$return_var[] = $start + $i;
