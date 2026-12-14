@@ -577,6 +577,50 @@ abstract class DatabaseApi
 	 ******************/
 
 	/**
+	 * Finds the ID of an existing row that matches the values of an ignored insert.
+	 *
+	 * @param string $table The table name, with the prefix already expanded.
+	 * @param array $columns Column names and their database types.
+	 * @param array $row The values for the row that was not inserted.
+	 * @param string $key The numeric ID column to return.
+	 * @param object $connection The connection used for the insert.
+	 * @return ?int The matching row's ID, or null if no ID can be resolved.
+	 */
+	protected function getExistingInsertId(string $table, array $columns, array $row, string $key, object $connection): ?int
+	{
+		$values = array_combine(array_keys($columns), $row);
+		$conditions = [];
+
+		foreach ($columns as $column => $type) {
+			if ($values[$column] === null) {
+				$conditions[] = $column . ' IS NULL';
+			} elseif (str_contains($type, 'string-')) {
+				$conditions[] = $column . ' = ' . \sprintf('SUBSTRING({string:%1$s}, 1, ' . substr($type, 7) . ')', $column);
+			} else {
+				$conditions[] = $column . ' = ' . \sprintf('{%1$s:%2$s}', $type, $column);
+			}
+		}
+
+		$request = $this->query(
+			'SELECT ' . $key . '
+			FROM ' . $table . '
+			WHERE ' . implode(' AND ', $conditions) . '
+			LIMIT 1',
+			$values,
+			$connection,
+		);
+
+		if ($request === false) {
+			return null;
+		}
+
+		$result = $this->fetch_row($request);
+		$this->free_result($request);
+
+		return isset($result[0]) && is_numeric($result[0]) ? (int) $result[0] : null;
+	}
+
+	/**
 	 * Appends the correct prefix to the reserved tables' names.
 	 */
 	protected function prefixReservedTables(): void
