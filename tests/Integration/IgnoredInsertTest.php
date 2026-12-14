@@ -78,7 +78,16 @@ final class IgnoredInsertTest extends IntegrationTestCase
 			$this->assertSame($first, $insert([['apple', 'a', null]]));
 			$this->assertSame($first, $insert([['apple', 'a', null]], method: 'ignore'));
 
+			if ($postgres) {
+				$this->assertSame(0, Db::$db->affected_rows());
+			}
+
 			$ids = $insert([['apple', 'a', null], ['pear', 'p', 'fruit'], ['apple', 'a', null]], ReturnMode::MultiRow);
+
+			if ($postgres) {
+				$this->assertSame(1, Db::$db->affected_rows());
+			}
+
 			$pear = (int) $this->queryRow('SELECT id FROM ' . $table . ' WHERE word = {string:word}', ['word' => 'pear'])['id'];
 			$this->assertGreaterThan(0, $pear);
 			$this->assertNotSame($first, $pear);
