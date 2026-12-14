@@ -2488,7 +2488,20 @@ class Group implements \ArrayAccess
 	 */
 	protected static function formatIcons(self $group): string
 	{
-		return !empty($group->icon_count) && !empty($group->icon_image) && isset(Theme::$current->settings) ? str_repeat('<img src="' . Theme::$current->settings['images_url'] . '/membericons/' . $group->icon_image . '" alt="*">', $group->icon_count) : '';
+		if (empty($group->icon_count) || empty($group->icon_image) || !isset(Theme::$current->settings)) {
+			return '';
+		}
+
+		$settings = Theme::$current->settings;
+		$icon = '/membericons/' . $group->icon_image;
+		$images_url = $settings['images_url'];
+
+		// Prefer the current theme's icon, falling back to the default theme if necessary.
+		if ($settings['theme_dir'] != $settings['default_theme_dir'] && !is_file($settings['theme_dir'] . '/images' . $icon) && is_file($settings['default_theme_dir'] . '/images' . $icon)) {
+			$images_url = $settings['default_images_url'];
+		}
+
+		return str_repeat('<img src="' . $images_url . $icon . '" alt="*">', $group->icon_count);
 	}
 
 	/**
