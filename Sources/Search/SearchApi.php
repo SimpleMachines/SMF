@@ -1380,15 +1380,17 @@ abstract class SearchApi implements SearchApiInterface
 			if (empty($possible_users)) {
 				$this->userQuery = '';
 			} else {
-				// Create a list of database-escaped search names.
-				$realNameMatches = [];
+				// Fold both sides of each comparison on case-sensitive databases.
+				$member_matches = $guest_matches = [];
 
 				foreach ($possible_users as $possible_user) {
-					$realNameMatches[] = Db::$db->quote(
-						'{string:possible_user}',
-						[
-							'possible_user' => $possible_user,
-						],
+					$member_matches[] = Db::$db->quote(
+						'{column_ci:real_name} LIKE {string_ci:possible_user}',
+						['possible_user' => $possible_user],
+					);
+					$guest_matches[] = Db::$db->quote(
+						'{column_ci:m.poster_name} LIKE {string_ci:possible_user}',
+						['possible_user' => $possible_user],
 					);
 				}
 
@@ -1398,7 +1400,7 @@ abstract class SearchApi implements SearchApiInterface
 					FROM {db_prefix}members
 					WHERE {raw:match_possible_users}',
 					[
-						'match_possible_users' => 'real_name LIKE ' . implode(' OR real_name LIKE ', $realNameMatches),
+						'match_possible_users' => implode(' OR ', $member_matches),
 					],
 				);
 
@@ -1410,7 +1412,7 @@ abstract class SearchApi implements SearchApiInterface
 						'm.id_member = {int:id_member_guest} AND ({raw:match_possible_guest_names})',
 						[
 							'id_member_guest' => 0,
-							'match_possible_guest_names' => 'm.poster_name LIKE ' . implode(' OR m.poster_name LIKE ', $realNameMatches),
+							'match_possible_guest_names' => implode(' OR ', $guest_matches),
 						],
 					);
 				} else {
@@ -1425,7 +1427,7 @@ abstract class SearchApi implements SearchApiInterface
 						[
 							'matched_members' => $this->memberlist,
 							'id_member_guest' => 0,
-							'match_possible_guest_names' => 'm.poster_name LIKE ' . implode(' OR m.poster_name LIKE ', $realNameMatches),
+							'match_possible_guest_names' => implode(' OR ', $guest_matches),
 						],
 					);
 				}
