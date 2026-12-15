@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace SMF\Tests\Integration\Http;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use SMF\Actions\Notify;
 use SMF\Db\DatabaseApi as Db;
 use SMF\Db\InsertType;
@@ -89,9 +90,76 @@ class NewsletterUnsubscribeTest extends HttpTestCase
 		$this->assertNoErrorsLogged('sending a newsletter and unsubscribing from it logged something.' . "\n");
 	}
 
+	/**
+	 * Explicit query-string modes should update the email preference and
+	 * report the resulting state without a typed-property error.
+	 */
+	#[DataProvider('explicitModes')]
+	public function testExplicitAnnouncementModes(string $mode, int $expected): void
+	{
+		$this->makeSubscribedMember();
+		Notify::setNotifyPrefs($this->member_id, ['announcements' => Notify::PREF_EMAIL]);
+
+		$response = new HttpClient()->get($this->explicitModeLink($mode));
+
+		$this->assertSame(200, $response->status);
+		$this->assertSame($expected, $this->announcementsPref());
+		$this->assertStringContainsString(
+			$expected === Notify::PREF_EMAIL ? 'has been subscribed to forum newsletters' : 'has been unsubscribed from forum newsletters',
+			$response->text(),
+		);
+		$this->assertNoErrorsLogged();
+	}
+
+	public static function explicitModes(): iterable
+	{
+		yield 'ignore' => ['0', Notify::PREF_NONE];
+		yield 'none' => ['1', Notify::PREF_NONE];
+		yield 'alert only' => ['2', Notify::PREF_NONE];
+		yield 'both' => ['3', Notify::PREF_EMAIL];
+		yield 'no email' => ['-2', Notify::PREF_NONE];
+		yield 'no alert' => ['-1', Notify::PREF_EMAIL];
+	}
+
+	/**
+	 * Invalid modes should not silently change an existing preference.
+	 */
+	#[DataProvider('invalidModes')]
+	public function testInvalidAnnouncementModesAreRejected(string $parameter): void
+	{
+		$this->makeSubscribedMember();
+		Notify::setNotifyPrefs($this->member_id, ['announcements' => Notify::PREF_EMAIL]);
+
+		$response = new HttpClient()->get($this->explicitModeLink('0', $parameter));
+
+		$this->assertSame(400, $response->status);
+		$this->assertSame(Notify::PREF_EMAIL, $this->announcementsPref());
+		$this->assertNoErrorsLogged();
+	}
+
+	public static function invalidModes(): iterable
+	{
+		yield 'empty' => ['mode='];
+		yield 'non-numeric' => ['mode=invalid'];
+		yield 'out of range' => ['mode=99'];
+		yield 'negative out of range' => ['mode=-3'];
+		yield 'array' => ['mode%5B%5D=3'];
+	}
+
 	/******************
 	 * Internal methods
 	 ******************/
+
+	/**
+	 * Builds an authenticated link without sending an actual newsletter.
+	 */
+	private function explicitModeLink(string $mode, ?string $parameter = null): string
+	{
+		return '?action=notifyannouncements;u=' . $this->member_id
+			. ';token=' . Notify::createUnsubscribeToken($this->member_id, $this->email, 'announcements')
+			. ';' . ($parameter ?? 'mode=' . rawurlencode($mode));
+	}
+
 
 	protected function setUp(): void
 	{
