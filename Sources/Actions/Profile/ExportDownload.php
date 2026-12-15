@@ -90,8 +90,6 @@ class ExportDownload implements ActionInterface
 	 */
 	public function execute(): void
 	{
-		$formats = Export::getFormats();
-
 		// No access in strict maintenance mode.
 		if (!empty(Config::$maintenance) && Config::$maintenance == 2) {
 			Utils::sendHttpStatus(404);
@@ -99,8 +97,12 @@ class ExportDownload implements ActionInterface
 			exit;
 		}
 
-		// We can't give them anything without these.
-		if (empty($_GET['t']) || empty($_GET['format']) || !isset($formats[$_GET['format']])) {
+		// Validate the request before using its format to build any paths.
+		$formats = Export::getFormats();
+		$format = $_GET['format'] ?? null;
+		$token = $_GET['t'] ?? null;
+
+		if (!\is_string($token) || $token === '' || !\is_string($format) || !isset($formats[$format])) {
 			Utils::sendHttpStatus(400);
 
 			exit;
@@ -108,14 +110,31 @@ class ExportDownload implements ActionInterface
 
 		// Make sure they gave the correct authentication token.
 		// We use these tokens so the user can download without logging in, as required by the GDPR.
-		if (!hash_equals($this->dltoken, $_GET['t'])) {
+		$secret = Config::getAuthSecret();
+		$this->idhash = hash_hmac('sha1', (string) Utils::$context['id_member'], $secret);
+		$this->dltoken = hash_hmac('sha1', $this->idhash, $secret);
+
+		if (!hash_equals($this->dltoken, $token)) {
 			Utils::sendHttpStatus(403);
 
 			exit;
 		}
 
+		// An export directory may not have been configured yet.
+		if (empty(Config::$modSettings['export_dir'])) {
+			Utils::sendHttpStatus(404);
+
+			exit;
+		}
+
+		$this->export_dir_slash = Config::$modSettings['export_dir'] . DIRECTORY_SEPARATOR;
+		$this->part = isset($_GET['part']) ? (int) $_GET['part'] : 1;
+		$this->extension = $formats[$format]['extension'];
+		$this->path = $this->export_dir_slash . $this->part . '_' . $this->idhash . '.' . $this->extension;
+		$this->progressfile = $this->export_dir_slash . $this->idhash . '.' . $this->extension . '.progress.json';
+
 		// Obviously we can't give what we don't have.
-		if (empty(Config::$modSettings['export_dir']) || !file_exists($this->path)) {
+		if (!file_exists($this->path)) {
 			Utils::sendHttpStatus(404);
 
 			exit;
@@ -126,7 +145,7 @@ class ExportDownload implements ActionInterface
 			'filename' => $this->buildFilename(),
 			'mtime' => filemtime($this->path),
 			'size' => filesize($this->path),
-			'mime_type' => $formats[$_GET['format']]['mime'],
+			'mime_type' => $formats[$format]['mime'],
 		];
 
 		$file['etag'] = md5(implode(' ', [$file['filename'], $file['size'], $file['mtime']]));
@@ -163,26 +182,6 @@ class ExportDownload implements ActionInterface
 	/******************
 	 * Internal methods
 	 ******************/
-
-	/**
-	 * Constructor. Protected to force instantiation via self::load().
-	 */
-	protected function __construct()
-	{
-		$formats = Export::getFormats();
-
-		$this->export_dir_slash = Config::$modSettings['export_dir'] . DIRECTORY_SEPARATOR;
-
-		$this->idhash = hash_hmac('sha1', (string) Utils::$context['id_member'], Config::getAuthSecret());
-		$this->dltoken = hash_hmac('sha1', $this->idhash, Config::getAuthSecret());
-
-		$this->part = isset($_GET['part']) ? (int) $_GET['part'] : 1;
-		$this->extension = $formats[$_GET['format']]['extension'];
-
-		$this->path = $this->export_dir_slash . $this->part . '_' . $this->idhash . '.' . $this->extension;
-
-		$this->progressfile = $this->export_dir_slash . $this->idhash . '.' . $this->extension . '.progress.json';
-	}
 
 	/**
 	 * Figure out the filename we'll tell the browser.
