@@ -135,25 +135,11 @@ class PollEdit2 implements ActionInterface, Routable
 			'hide_results' => $_POST['poll_hide'],
 			'change_vote' => $_POST['poll_change_vote'],
 			'guest_vote' => $_POST['poll_guest_vote'],
-			'choices' => [],
 		];
 
 		$poll->set($props);
 
-		foreach (array_values($_POST['options']) as $id => $label) {
-			$id = (int) $id;
-
-			if (isset($poll->choices[$id])) {
-				$poll->choices[$id]->label = $label;
-			} else {
-				$poll->addChoice([
-					'id' => $id,
-					'poll' => $poll->id,
-					'label' => $label,
-					'votes' => 0,
-				]);
-			}
-		}
+		$poll->applyChoiceEdits($_POST['options']);
 
 		// Shall I reset the vote count, sir?
 		if (isset($_POST['resetVoteCount'])) {
