@@ -8,7 +8,7 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  *
  * This is an internal development file. It should NOT be included in any SMF
  * distribution packages.
