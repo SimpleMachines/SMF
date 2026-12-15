@@ -30,6 +30,8 @@ use SMF\Menu;
 use SMF\Parser;
 use SMF\Sapi;
 use SMF\SecurityToken;
+use SMF\Subscriptions\DisplayInterface;
+use SMF\Subscriptions\PaymentInterface;
 use SMF\TaskRunner;
 use SMF\Theme;
 use SMF\Time;
@@ -1430,7 +1432,8 @@ class Subscriptions implements ActionInterface
 				$setting_data = $gatewayClass->getGatewaySettings();
 
 				if (!empty($setting_data)) {
-					$config_vars[] = ['title', $gatewayClass->title, 'text_label' => (Lang::txtExists('paidsubs_gateway_title_' . $gatewayClass->title, file: 'ManagePaid+Modifications') ? Lang::getTxt('paidsubs_gateway_title_' . $gatewayClass->title, file: 'ManagePaid+Modifications') : $gatewayClass->title)];
+					$title = $gatewayClass instanceof DisplayInterface ? $gatewayClass->getTitle() : $gatewayClass->title;
+					$config_vars[] = ['title', $title, 'text_label' => (Lang::txtExists('paidsubs_gateway_title_' . $title, file: 'ManagePaid+Modifications') ? Lang::getTxt('paidsubs_gateway_title_' . $title, file: 'ManagePaid+Modifications') : $title)];
 
 					$config_vars = array_merge($config_vars, $setting_data);
 				}
@@ -2068,21 +2071,26 @@ class Subscriptions implements ActionInterface
 		$gateways = [];
 
 		// Check for autoloading payment gateways.
-		$subscriptions_dir = Config::$sourcedir . '/Subscriptions';
-
-		foreach (glob(Config::$sourcedir . '/Subscriptions/*') as $gateway_dir) {
+		foreach (glob(Config::$sourcedir . '/Subscriptions/*', GLOB_ONLYDIR) ?: [] as $gateway_dir) {
 			$gateway_dir = basename($gateway_dir);
+			$payment_class = 'SMF\\Subscriptions\\' . $gateway_dir . '\\Payment';
+			$display_class = 'SMF\\Subscriptions\\' . $gateway_dir . '\\Display';
 
-			if ($gateway_dir === 'index.php') {
+			// Only expose complete 3.x gateways implementing both contracts.
+			if (!is_subclass_of($payment_class, PaymentInterface::class) || !is_subclass_of($display_class, DisplayInterface::class)) {
+				continue;
+			}
+
+			if (!(new \ReflectionClass($payment_class))->isInstantiable() || !(new \ReflectionClass($display_class))->isInstantiable()) {
 				continue;
 			}
 
 			$gateways[] = [
 				'filename' => null,
 				'code' => strtolower($gateway_dir),
-				'valid_version' => class_exists('SMF\\Subscriptions\\' . $gateway_dir . '\\Payment') && class_exists('SMF\\Subscriptions\\' . $gateway_dir . '\\Display'),
-				'payment_class' => 'SMF\\Subscriptions\\' . $gateway_dir . '\\Payment',
-				'display_class' => 'SMF\\Subscriptions\\' . $gateway_dir . '\\Display',
+				'valid_version' => true,
+				'payment_class' => $payment_class,
+				'display_class' => $display_class,
 			];
 		}
 
@@ -2103,11 +2111,15 @@ class Subscriptions implements ActionInterface
 					if (str_contains($header, '// SMF Payment Gateway: ' . strtolower($matches[1]))) {
 						require_once Sapi::canonicalPath(Config::$sourcedir . '/' . $file);
 
+						// Legacy gateways do not need to implement the new interfaces.
+						if (!class_exists(strtolower($matches[1]) . '_payment') || !class_exists(strtolower($matches[1]) . '_display')) {
+							continue;
+						}
+
 						$gateways[] = [
 							'filename' => $file,
 							'code' => strtolower($matches[1]),
-							// Don't need anything snazzier than this yet.
-							'valid_version' => class_exists(strtolower($matches[1]) . '_payment') && class_exists(strtolower($matches[1]) . '_display'),
+							'valid_version' => true,
 							'payment_class' => strtolower($matches[1]) . '_payment',
 							'display_class' => strtolower($matches[1]) . '_display',
 						];
