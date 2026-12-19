@@ -84,7 +84,7 @@ trait ActionRouter
 	{
 		$route = [];
 
-		if (str_starts_with(self::class, 'SMF\\Actions')) {
+		if (is_a(static::class, Routable::class, true)) {
 			if (!isset($params['action'])) {
 				foreach (Forum::$actions as $action => $info) {
 					if (\is_string($info[1]) && str_starts_with($info[1], self::class)) {
@@ -124,7 +124,7 @@ trait ActionRouter
 	 *
 	 * The first element of the route path is mapped to the 'action' parameter.
 	 *
-	 * For the 'admin', 'moderate', and 'profile' actions, the second element
+	 * For actions implementing AreaRoutable, the second element
 	 * of the route is mapped to the 'area' parameter and the third element is
 	 * mapped to the 'sa' parameter.
 	 *
@@ -145,7 +145,7 @@ trait ActionRouter
 		if (isset(Forum::$actions[$route[0]])) {
 			$params['action'] = array_shift($route);
 
-			if (!empty($route) && preg_match('/^SMF\\\\Actions\\\\.*\\\\/', self::class)) {
+			if (!empty($route) && is_a(static::class, AreaRoutable::class, true)) {
 				$params['area'] = array_shift($route);
 			}
 

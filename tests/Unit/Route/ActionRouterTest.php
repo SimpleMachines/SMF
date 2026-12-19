@@ -13,26 +13,27 @@
 
 declare(strict_types=1);
 
-namespace SMF\Actions\Test;
+namespace ExampleVendor\ForumMod;
 
 use SMF\ActionRouter;
-use SMF\Routable;
+use SMF\AreaRoutable;
 
 /**
  * Test fixture for ActionRouter.
  */
-class TestActionRouter implements Routable
+class TestActionRouter implements AreaRoutable
 {
 	use ActionRouter;
 }
 
 namespace SMF\Tests\Unit\Route;
 
+use ExampleVendor\ForumMod\TestActionRouter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SMF\ActionRouter;
-use SMF\Actions\Test\TestActionRouter;
+use SMF\Routable;
 use SMF\Tests\TestCase\AbstractRouteTestCase;
 
 #[CoversClass(TestActionRouter::class)]
@@ -81,6 +82,23 @@ class ActionRouterTest extends AbstractRouteTestCase
 	public function testDoesNotParseAnUnknownAction(): void
 	{
 		$this->assertEmpty(TestActionRouter::parseRoute(['unknown-action', 'foo']));
+	}
+
+	/**
+	 * A plain routable action treats its second segment as a sub-action.
+	 *
+	 * Expected: the sub-action survives a build and parse round trip.
+	 */
+	public function testParsesSubActionWithoutAnArea(): void
+	{
+		$action = new class implements Routable {
+			use ActionRouter;
+		};
+		$params = ['action' => 'test', 'sa' => 'advanced'];
+		$result = $action::buildRoute($params);
+
+		$this->assertSame(['route' => ['test', 'advanced'], 'params' => []], $result);
+		$this->assertSame($params, $action::parseRoute($result['route']));
 	}
 
 	/***********************

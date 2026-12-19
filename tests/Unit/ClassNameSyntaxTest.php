@@ -72,10 +72,6 @@ class ClassNameSyntaxTest extends TestCase
 	 * that has not been loaded, or one that is never loaded at all.
 	 */
 	private const ALLOWED = [
-		// A namespace prefix, which is never a class.
-		'Sources/ActionRouter.php' => [
-			'SMF\\Actions',
-		],
 		// The alias class_alias() is about to create. Writing the name it is
 		// creating as a resolver would claim the alias already exists.
 		'Sources/Actions/Admin/PackageManager.php' => [

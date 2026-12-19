@@ -16,6 +16,7 @@ namespace SMF\Actions\Moderation;
 use SMF\ActionRouter;
 use SMF\Actions\Groups as ViewGroups;
 use SMF\ActionTrait;
+use SMF\AreaRoutable;
 use SMF\Config;
 use SMF\Db\DatabaseApi as Db;
 use SMF\Db\InsertType;
@@ -35,7 +36,7 @@ use SMF\Utils;
 /**
  * Shows group info and allows certain privileged members to add/remove members.
  */
-class Groups extends ViewGroups
+class Groups extends ViewGroups implements AreaRoutable
 {
 	use ActionRouter;
 	use ActionTrait;

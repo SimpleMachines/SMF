@@ -20,11 +20,11 @@ namespace SMF\Actions\Moderation;
 use SMF\ActionInterface;
 use SMF\ActionRouter;
 use SMF\ActionTrait;
+use SMF\AreaRoutable;
 use SMF\Config;
 use SMF\ErrorHandler;
 use SMF\Lang;
 use SMF\Menu;
-use SMF\Routable;
 use SMF\Sapi;
 use SMF\Theme;
 use SMF\User;
@@ -33,7 +33,7 @@ use SMF\Utils;
 /**
  * This is the Moderation Center.
  */
-class Main implements ActionInterface, Routable
+class Main implements ActionInterface, AreaRoutable
 {
 	use ActionRouter;
 	use ActionTrait;
