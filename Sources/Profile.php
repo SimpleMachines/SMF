@@ -1591,6 +1591,18 @@ class Profile extends User implements \ArrayAccess
 			);
 		}
 
+		// The profile form saves default theme options and removes per-theme
+		// overrides. Invalidate inherited cached values only after saving.
+		foreach ($this->new_options['updates'] ?? [] as [$theme_id, $option]) {
+			if ($option === 'theme_colormode') {
+				Theme::invalidateMemberColorModeCache($this->id, $theme_id);
+
+				if ($this->is_me) {
+					unset($_SESSION['theme_colormode']);
+				}
+			}
+		}
+
 		// What if this is the newest member?
 		if (Config::$modSettings['latestMember'] == $this->id) {
 			Logging::updateStats('member');
@@ -2478,6 +2490,10 @@ class Profile extends User implements \ArrayAccess
 		// These are the theme changes...
 		if (isset($_POST['options']) && \is_array($_POST['options'])) {
 			foreach ($_POST['options'] as $opt => $val) {
+				if ($opt === 'theme_colormode' && (!\in_array($val, Theme::COLOR_MODES, true) || (!empty(Theme::$current->settings['disable_user_mode']) && !User::$me->allowedTo('admin_forum')))) {
+					continue;
+				}
+
 				if (isset(self::$custom_field_definitions[$opt])) {
 					continue;
 				}
@@ -2503,6 +2519,10 @@ class Profile extends User implements \ArrayAccess
 
 		if (isset($_POST['default_options']) && \is_array($_POST['default_options'])) {
 			foreach ($_POST['default_options'] as $opt => $val) {
+				if ($opt === 'theme_colormode' && (!\in_array($val, Theme::COLOR_MODES, true) || (!empty(Theme::$current->settings['disable_user_mode']) && !User::$me->allowedTo('admin_forum')))) {
+					continue;
+				}
+
 				if (isset(self::$custom_field_definitions[$opt])) {
 					continue;
 				}

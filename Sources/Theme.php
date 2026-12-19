@@ -37,6 +37,11 @@ use SMF\WebFetch\WebFetchApi;
  */
 class Theme
 {
+	/**
+	 * Supported theme color modes.
+	 */
+	public const COLOR_MODES = ['light', 'system', 'dark'];
+
 	/*******************
 	 * Public properties
 	 *******************/
@@ -145,6 +150,32 @@ class Theme
 	/****************
 	 * Public methods
 	 ****************/
+
+	/**
+	 * Invalidates cached color mode preferences after a member changes them.
+	 *
+	 * Theme 1 options can be inherited by any other theme.
+	 */
+	public static function invalidateMemberColorModeCache(int $member, int $theme): void
+	{
+		$themes = [$theme];
+
+		if ($theme === 1) {
+			$themes = array_merge(
+				$themes,
+				array_map('intval', explode(',', Config::$modSettings['knownThemes'] ?? '')),
+				array_map('intval', explode(',', Config::$modSettings['enableThemes'] ?? '')),
+				[(int) (Config::$modSettings['theme_guests'] ?? 1)],
+				array_keys(self::$loaded),
+			);
+		}
+
+		foreach (array_unique($themes) as $id) {
+			if ($id > 0) {
+				CacheApi::put('theme_settings-' . $id . ':' . $member, null, 60);
+			}
+		}
+	}
 
 	/**
 	 * Sets a bunch of Utils::$context variables, loads templates and language
@@ -2198,34 +2229,37 @@ class Theme
 		Utils::$context['theme_colormode'] = '';
 
 		if (!empty($this->settings['has_dark_mode'])) {
-			// Theme Modes
-			$this->settings['theme_colormodes'] = ['light', 'system', 'dark'];
+			$this->settings['theme_colormodes'] = self::COLOR_MODES;
 
-			// Overriding - for previews and that ilk.
-			if (!empty($_REQUEST['mode'])) {
-				$_SESSION['theme_colormode'] = $_REQUEST['mode'];
+			$allow_user_mode = empty($this->settings['disable_user_mode']) || User::$me->allowedTo('admin_forum');
+			$requested_mode = $_REQUEST['mode'] ?? null;
 
-				// If the user is logged, save this to their profile
-				if (!User::$me->is_guest && \in_array($_SESSION['theme_colormode'], $this->settings['theme_colormodes'])) {
+			// Apply and save only an explicit, permitted choice.
+			if ($allow_user_mode && \in_array($requested_mode, self::COLOR_MODES, true)) {
+				$_SESSION['theme_colormode'] = $requested_mode;
+
+				if (!User::$me->is_guest) {
 					Db::$db->insert(
 						InsertType::Replace,
 						'{db_prefix}themes',
 						['id_theme' => 'int', 'id_member' => 'int', 'variable' => 'string-255', 'value' => 'string-65534'],
-						[[self::$current->settings['theme_id'], User::$me->id, 'theme_colormode', $_SESSION['theme_colormode']]],
+						[[$this->id, User::$me->id, 'theme_colormode', $requested_mode]],
 						['id_theme', 'id_member', 'variable'],
 					);
+
+					$this->options['theme_colormode'] = $requested_mode;
+					self::invalidateMemberColorModeCache(User::$me->id, $this->id);
 				}
 			}
 
-			// User selection?
-			if (empty($this->settings['disable_user_mode']) || User::$me->allowedTo('admin_forum')) {
-				Utils::$context['theme_colormode'] = !empty($_SESSION['theme_colormode']) && \in_array($_SESSION['theme_colormode'], $this->settings['theme_colormodes']) ? $_SESSION['theme_colormode'] : (!empty($this->options['theme_colormode']) && \in_array($this->options['theme_colormode'], $this->settings['theme_colormodes']) ? $this->options['theme_colormode'] : '');
-			}
-
-			// If no color mode, set a default
-			if (empty(Utils::$context['theme_colormode']) || !\in_array(Utils::$context['theme_colormode'], $this->settings['theme_colormodes'])) {
-				Utils::$context['theme_colormode'] = !empty($this->settings['default_colormode']) && \in_array($this->settings['default_colormode'], $this->settings['theme_colormodes']) ? $this->settings['default_colormode'] : $this->settings['theme_colormodes'][0];
-			}
+			Utils::$context['theme_colormode'] = self::resolveColorMode(
+				$requested_mode,
+				$this->options['theme_colormode'] ?? null,
+				$_SESSION['theme_colormode'] ?? null,
+				$this->settings['default_colormode'] ?? null,
+				User::$me->is_guest,
+				$allow_user_mode,
+			);
 
 			// In 'system' mode the media attribute is the whole mechanism: it is
 			// what asks the browser rather than the member. But attributes are
@@ -2237,6 +2271,23 @@ class Theme
 
 			self::loadCSSFile('dark.css', ['minimize' => !$system_mode, 'order_pos' => 2, 'attributes' => ($system_mode ? ['media' => '(prefers-color-scheme: dark)'] : [])], 'smf_dark');
 		}
+	}
+
+	/**
+	 * Chooses a valid color mode, preferring a member's saved choice over an
+	 * older session value. Guest choices continue to be session based.
+	 */
+	protected static function resolveColorMode(mixed $requested, mixed $saved, mixed $session, mixed $default, bool $is_guest, bool $allow_user_mode): string
+	{
+		if ($allow_user_mode) {
+			foreach ($is_guest ? [$requested, $session, $saved] : [$requested, $saved, $session] as $mode) {
+				if (\in_array($mode, self::COLOR_MODES, true)) {
+					return $mode;
+				}
+			}
+		}
+
+		return \in_array($default, self::COLOR_MODES, true) ? $default : self::COLOR_MODES[0];
 	}
 
 	/**
