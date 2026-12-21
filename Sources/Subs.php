@@ -2087,8 +2087,8 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 				'parameters' => array(
 					'alt' => array('optional' => true),
 					'title' => array('optional' => true),
-					'width' => array('optional' => true, 'value' => ' width="$1"', 'match' => '(\d+)'),
-					'height' => array('optional' => true, 'value' => ' height="$1"', 'match' => '(\d+)'),
+					'width' => array('optional' => true, 'value' => '$1', 'match' => '(\d+)'),
+					'height' => array('optional' => true, 'value' => '$1', 'match' => '(\d+)'),
 				),
 				'content' => '$1',
 				'validate' => function(&$tag, &$data, $disabled, $params) use ($smcFunc)
@@ -2102,8 +2102,9 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 
 					$alt = !empty($params['{alt}']) ? ' alt="' . $smcFunc['htmlspecialchars']($params['{alt}'], ENT_QUOTES). '"' : ' alt=""';
 					$title = !empty($params['{title}']) ? ' title="' . $smcFunc['htmlspecialchars']($params['{title}'], ENT_QUOTES). '"' : '';
+					$staticSize = (!empty($params['{width}']) ? ' width="' . $params['{width}'] . '"' : '') . (!empty($params['{height}']) ? ' height="' . $params['{height}'] . '"' : '');
 
-					$data = isset($disabled[$tag['tag']]) ? $url : '<img src="' . $url . '"' . $alt . $title . $params['{width}'] . $params['{height}'] . ' class="bbc_img' . (!empty($params['{width}']) || !empty($params['{height}']) ? ' resized' : '') . '" loading="lazy">';
+					$data = isset($disabled[$tag['tag']]) ? $url : '<img src="' . $url . '"' . $alt . $title . $staticSize . ' class="bbc_img' . (!empty($params['{width}']) || !empty($params['{height}']) ? ' resized' : '') . '" loading="lazy">';
 				},
 				'disabled_content' => '($1)',
 			),
