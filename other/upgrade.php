@@ -1943,6 +1943,9 @@ function DeleteUpgrade()
 		$changes['maintenance'] = 1;
 
 	// Wipe this out...
+	// But save FTS flag first...
+	if (!empty($upcontext['user']['dropping_index']))
+		$upcontext['dropping_index'] = $upcontext['user']['dropping_index'];
 	$upcontext['user'] = array();
 
 	require_once($sourcedir . '/Subs.php');
@@ -5119,7 +5122,7 @@ function template_upgrade_complete()
 					</p>';
 
 	// If we dropped their index, let's let them know
-	if (!empty($upcontext['user']['dropping_index']))
+	if (!empty($upcontext['dropping_index']))
 		echo '
 					<p id="indexmsg">', $txt['upgrade_fulltext_error'], '</p>';
 }
