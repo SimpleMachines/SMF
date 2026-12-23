@@ -4,10 +4,10 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2022 Simple Machines and individual contributors
+ * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.0
+ * @version 2.1.9
  */
 
 /**
@@ -240,7 +240,7 @@ function template_edit_group()
 						<span class="smalltext">', $txt['membergroups_edit_inherit_permissions_desc'], '</span>
 					</dt>
 					<dd>
-						<select name="group_inherit" id="group_inherit_input">
+						<select name="group_inherit" id="group_inherit_input"', !$context['group']['can_change_permissions'] ? ' readonly' : '', '>
 							<option value="-2">', $txt['membergroups_edit_inherit_permissions_no'], '</option>
 							<option value="-1"', $context['group']['inherited_from'] == -1 ? ' selected' : '', '>', $txt['membergroups_edit_inherit_permissions_from'], ': ', $txt['membergroups_guests'], '</option>
 							<option value="0"', $context['group']['inherited_from'] == 0 ? ' selected' : '', '>', $txt['membergroups_edit_inherit_permissions_from'], ': ', $txt['membergroups_members'], '</option>';
