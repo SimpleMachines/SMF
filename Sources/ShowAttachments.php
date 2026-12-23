@@ -93,7 +93,7 @@ function showAttachment()
 				SELECT
 					{string:source} AS source,
 					a.id_folder, a.filename, a.file_hash, a.fileext, a.id_attach,
-					a.id_thumb, a.attachment_type, a.mime_type, a.approved, a.id_msg,
+					a.id_thumb, a.attachment_type, a.mime_type, LEAST(a.approved, m.approved) AS approved, a.id_msg,
 					m.id_board
 				FROM {db_prefix}attachments AS a
 					LEFT JOIN {db_prefix}messages AS m ON (m.id_msg = a.id_msg)
