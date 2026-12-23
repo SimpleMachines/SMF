@@ -405,6 +405,7 @@ function ViewMemberlist()
 		if (!empty($search_params['membergroups'][2]) && (empty($search_params['membergroups'][1]) || count($context['membergroups']) != count($search_params['membergroups'][1])))
 			foreach ($search_params['membergroups'][2] as $mg)
 			{
+				$mg = (int) $mg;
 				$mg_query_parts[] = 'FIND_IN_SET({int:add_group_' . $mg . '}, mem.additional_groups) != 0';
 				$where_params['add_group_' . $mg] = $mg;
 			}
