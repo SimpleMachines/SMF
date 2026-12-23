@@ -582,6 +582,12 @@ class Membergroups implements ActionInterface
 			User::$me->checkSession();
 			SecurityToken::validate('admin-mmg');
 
+			// You must also have the ability to edit permissions to assign permissions.
+			if (!User::$me->allowedTo('manage_permissions')) {
+				@list($group_inherit) = Group::load($_POST['group_inherit']);
+				$_POST['group_inherit'] = $group_inherit->id;
+			}
+
 			// Can they really inherit from this group?
 			if ($group->id > Group::ADMIN && $group->id != Group::MOD && isset($_POST['group_inherit']) && $_POST['group_inherit'] != Group::NONE && !User::$me->allowedTo('admin_forum')) {
 				$_POST['group_inherit'] = (int) $_POST['group_inherit'];
@@ -696,6 +702,7 @@ class Membergroups implements ActionInterface
 		}
 
 		Utils::$context['group'] = $group;
+		Utils::$context['group']['can_change_permissions'] = User::$me->allowedTo('manage_permissions');
 
 		// Get a list of boards this membergroup is allowed to see.
 		Utils::$context['boards'] = [];
