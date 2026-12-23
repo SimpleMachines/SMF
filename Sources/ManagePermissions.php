@@ -10,7 +10,7 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  */
 
 if (!defined('SMF'))
@@ -607,6 +607,11 @@ function SetQuickGroups()
 	{
 		// Unpack two variables that were transported.
 		list ($permissionType, $permission) = explode('/', $_POST['permissions']);
+
+		// Puppy-dog eyes don't work on me.
+		if ($permission === 'admin_forum' && !allowedTo('admin_forum')) {
+			fatal_lang_error('no_access', false);
+		}
 
 		// Check whether our input is within expected range.
 		if (!in_array($_POST['add_remove'], array('add', 'clear', 'deny')) || !in_array($permissionType, array('membergroup', 'board')))
