@@ -1086,6 +1086,11 @@ class Permission implements \ArrayAccess
 			$this->can_assign = User::$me->allowedTo(array_merge(['manage_permissions'], $this->assigner_prerequisites));
 		}
 
+		// Puppy-dog eyes don't work on me.
+		if ($this->name === 'admin_forum' && !User::$me->allowedTo('admin_forum')) {
+			return false;
+		}
+
 		return $this->can_assign;
 	}
 
