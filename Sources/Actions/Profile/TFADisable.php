@@ -74,6 +74,11 @@ class TFADisable implements ActionInterface
 				ErrorHandler::fatalLang('cannot_disable_tfa2', false);
 			}
 		}
+
+		// Can't disable TFA for an admin if your not an admin.
+		if (!Profile::$member->is_me && !User::$me->allowedTo('admin_forum') && (Profile::$member->group_id == 1 || \in_array(1, Profile::$member->additional_groups))) {
+			fatal_lang_error('cannot_disable_tfa', false);
+		}
 	}
 
 	/******************
