@@ -10,7 +10,7 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  */
 
 if (!defined('SMF'))
@@ -588,7 +588,7 @@ function list_getNumSmileySets()
  */
 function AddSmiley()
 {
-	global $modSettings, $context, $txt, $boarddir, $smcFunc;
+	global $modSettings, $context, $txt, $boarddir, $smcFunc, $sourcedir;
 
 	// Get a list of all known smiley sets.
 	$context['smileys_dir'] = empty($modSettings['smileys_dir']) ? $boarddir . '/Smileys' : $modSettings['smileys_dir'];
@@ -673,6 +673,13 @@ function AddSmiley()
 			// Make sure they aren't trying to upload a nasty file - for their own good here!
 			if (in_array(strtolower($destName), $disabledFiles))
 				fatal_lang_error('smileys_upload_error_illegal', false);
+
+			// It has to be a good image.
+			require_once($sourcedir . '/Subs-Graphics.php');
+			$mime_valid = check_mime_type($_FILES['uploadSmiley']['tmp_name'], 'image/', true, $mime_type);
+			if (!$mime_valid || ($mime_type === 'image/svg+xml' && checkSvgContents($_FILES['uploadSmiley']['tmp_name']) === false)) {
+				fatal_lang_error('smileys_upload_error_illegal', false);
+			}
 
 			// Check if the file already exists... and if not move it to EVERY smiley set directory.
 			$smileyLocation = null;
@@ -1714,13 +1721,13 @@ function InstallSmileySet()
 
 	if (isset($_REQUEST['set_gz']))
 	{
+		$url = urldecode($_REQUEST['set_gz']);
 		$base_name = strtr(basename($_REQUEST['set_gz']), ':/', '-_');
 		$name = $smcFunc['htmlspecialchars'](strtok(basename($_REQUEST['set_gz']), '.'));
 		$context['filename'] = $base_name;
 
 		// Check that the smiley is from simplemachines.org, for now... maybe add mirroring later.
-		// @ TODO: Our current xml files serve http links.  Allowing both for now until we serve https.
-		if (preg_match('~^https?://[\w_\-]+\.simplemachines\.org/~', $_REQUEST['set_gz']) == 0 || strpos($_REQUEST['set_gz'], 'dlattach') !== false)
+		if (preg_match('~^https://[\w_\-]+\.simplemachines\.org/~', $url) == 0 || strpos($url, 'dlattach') !== false)
 			fatal_lang_error('not_on_simplemachines', false);
 
 		$destination = $packagesdir . '/' . $base_name;
