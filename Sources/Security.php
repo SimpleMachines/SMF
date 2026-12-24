@@ -793,8 +793,9 @@ class Security
 		);
 
 		// Add a new entry, deleting the old if necessary.
+		// Do not use InsertType::Replace here as MYSQLI_CLIENT_FOUND_ROWS will report a false result.
 		Db::$db->insert(
-			InsertType::Replace,
+			InsertType::Ignore,
 			'{db_prefix}log_floodcontrol',
 			[
 				'ip' => 'inet',
