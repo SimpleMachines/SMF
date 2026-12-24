@@ -844,6 +844,32 @@ class Security
 		bool $was_correct = false,
 		bool $tfa = false,
 	): void {
+		if (!self::checkPasswordFlood($id_member, $password_flood_value, $was_correct, $tfa)) {
+			ErrorHandler::fatalLang('login_threshold_brute_fail', 'login', [$member_name]);
+		}
+	}
+
+	/**
+	 * Records a password attempt and checks whether the flood threshold was exceeded.
+	 *
+	 * This performs the same cookie/session cleanup and flood bookkeeping as
+	 * validatePasswordFlood(), but lets the caller render the lockout error
+	 * after initializing the user context.
+	 *
+	 * @param int $id_member The ID of the member.
+	 * @param bool|string $password_flood_value False if no flood value exists,
+	 *    otherwise a string containing the timestamp and number of attempts.
+	 * @param bool $was_correct Whether the password was correct.
+	 * @param bool $tfa Whether we are validating two-factor authentication.
+	 * @return bool False if the flood threshold was exceeded; the caller must
+	 *    display the lockout error. True otherwise (not an authentication result).
+	 */
+	public static function checkPasswordFlood(
+		int $id_member,
+		bool|string $password_flood_value = false,
+		bool $was_correct = false,
+		bool $tfa = false,
+	): bool {
 		// As this is only brute protection, we allow 5 attempts every 10 seconds.
 
 		// Destroy any session or cookie data about this member, as they validated wrong.
@@ -891,13 +917,15 @@ class Security
 
 		// Broken the law?
 		if ($number_tries > 5) {
-			ErrorHandler::fatalLang('login_threshold_brute_fail', 'login', [$member_name]);
+			return false;
 		}
 
 		// Otherwise set the members data. If they correct on their first attempt then we actually clear it, otherwise we set it!
 		$member = current(User::load($id_member, dataset: UserDataset::None));
 		$member->passwd_flood = $was_correct && $number_tries == 1 ? '' : $time_stamp . '|' . $number_tries;
 		$member->save();
+
+		return true;
 	}
 
 	/**
