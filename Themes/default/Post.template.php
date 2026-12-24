@@ -806,12 +806,12 @@ function template_quotefast()
 	{
 		// Lucky for us, Internet Explorer has an "innerText" feature which basically converts entities <--> text. Use it if possible ;)
 		echo '
-			var quote = \'', $context['quote']['text'], '\';
+			var quote = ', $context['quote']['text'], ';
 			var stage = \'createElement\' in document ? document.createElement("DIV") : document.getElementById("temporary_posting_area");
 
 			if (\'DOMParser\' in window && !(\'opera\' in window))
 			{
-				var xmldoc = new DOMParser().parseFromString("<temp>" + \'', $context['quote']['mozilla'], '\'.replace(/\n/g, "_SMF-BREAK_").replace(/\t/g, "_SMF-TAB_") + "</temp>", "text/xml");
+				var xmldoc = new DOMParser().parseFromString("<temp>" + ', $context['quote']['mozilla'], '.replace(/\n/g, "_SMF-BREAK_").replace(/\t/g, "_SMF-TAB_") + "</temp>", "text/xml");
 				quote = xmldoc.childNodes[0].textContent.replace(/_SMF-BREAK_/g, "\n").replace(/_SMF-TAB_/g, "\t");
 			}
 			else if (\'innerText\' in stage)
