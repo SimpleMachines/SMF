@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * Template for showing recent posts
  */
+if (!function_exists('template_recent')) {
 function template_recent()
 {
 	echo '
@@ -64,10 +65,12 @@ function template_recent()
 		</div>
 	</div><!-- #recent -->';
 }
+}
 
 /**
  * Template for showing unread posts
  */
+if (!function_exists('template_unread')) {
 function template_unread()
 {
 	// User action pop on mobile screen (or actually small screen), this uses responsive css does not check mobile device.
@@ -253,10 +256,12 @@ function template_unread()
 		template_topic_legend();
 	}
 }
+}
 
 /**
  * Template for showing unread replies (eg new replies to topics you've posted in)
  */
+if (!function_exists('template_replies')) {
 function template_replies()
 {
 	// User action pop on mobile screen (or actually small screen), this uses responsive css does not check mobile device.
@@ -434,4 +439,5 @@ function template_replies()
 	if (empty(Utils::$context['no_topic_listing'])) {
 		template_topic_legend();
 	}
+}
 }

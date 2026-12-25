@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * This is for stuff above the menu in the personal messages section
  */
+if (!function_exists('template_pm_above')) {
 function template_pm_above()
 {
 	echo '
@@ -46,19 +47,23 @@ function template_pm_above()
 		</div>';
 	}
 }
+}
 
 /**
  * Just the end of the index bar, nothing special.
  */
+if (!function_exists('template_pm_below')) {
 function template_pm_below()
 {
 	echo '
 	</div><!-- #personal_messages -->';
 }
+}
 
 /**
  * Displays a popup with information about your personal messages
  */
+if (!function_exists('template_pm_popup')) {
 function template_pm_popup()
 {
 	// Unlike almost every other template, this is designed to be included into the HTML directly via $().load()
@@ -100,10 +105,12 @@ function template_pm_popup()
 	echo '
 		</div><!-- #pm_unread -->';
 }
+}
 
 /**
  * Shows a particular folder (eg inbox or outbox), all the PMs in it, etc.
  */
+if (!function_exists('template_folder')) {
 function template_folder()
 {
 	// The every helpful javascript!
@@ -263,12 +270,14 @@ function template_folder()
 			<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 		</form>';
 }
+}
 
 /**
  * Template for displaying a single personal message.
  *
  * @param array $message An array of information about the message to display.
  */
+if (!function_exists('template_single_pm')) {
 function template_single_pm($message)
 {
 	echo '
@@ -624,10 +633,12 @@ function template_single_pm($message)
 		</div><!-- .post_wrapper -->
 	</div><!-- .windowbg -->';
 }
+}
 
 /**
  * Just list all the personal message subjects - to make templates easier.
  */
+if (!function_exists('template_subject_list')) {
 function template_subject_list()
 {
 	echo '
@@ -745,10 +756,12 @@ function template_subject_list()
 		</div><!-- .floatright -->
 	</div><!-- .pagesection -->';
 }
+}
 
 /**
  * The form for the PM search feature
  */
+if (!function_exists('template_search')) {
 function template_search()
 {
 	if (!empty(Utils::$context['search_errors'])) {
@@ -898,10 +911,12 @@ function template_search()
 	echo '
 	</form>';
 }
+}
 
 /**
  * Displays results from a PM search
  */
+if (!function_exists('template_search_results')) {
 function template_search_results()
 {
 	echo '
@@ -968,10 +983,12 @@ function template_search_results()
 		</div>';
 
 }
+}
 
 /**
  * The form for sending a new PM
  */
+if (!function_exists('template_send')) {
 function template_send()
 {
 	// Show which messages were sent successfully and which failed.
@@ -1336,10 +1353,12 @@ function template_send()
 	echo '
 		</script>';
 }
+}
 
 /**
  * This template asks the user whether they wish to empty out their folder/messages.
  */
+if (!function_exists('template_ask_delete')) {
 function template_ask_delete()
 {
 	echo '
@@ -1354,10 +1373,12 @@ function template_ask_delete()
 			<strong><a href="', Config::$scripturl, '?action=pm;sa=removeall2;f=', Utils::$context['folder'], ';', Utils::$context['current_label_id'] != -1 ? ';l=' . Utils::$context['current_label_id'] : '', ';', Utils::$context['session_var'], '=', Utils::$context['session_id'], '">', Lang::getTxt('yes', file: 'General'), '</a> - <a href="javascript:history.go(-1);">', Lang::getTxt('no', file: 'General'), '</a></strong>
 		</div>';
 }
+}
 
 /**
  * This template asks the user what messages they want to prune.
  */
+if (!function_exists('template_prune')) {
 function template_prune()
 {
 	echo '
@@ -1379,10 +1400,12 @@ function template_prune()
 			</form>
 		</div>';
 }
+}
 
 /**
  * Here we allow the user to setup labels, remove labels and change rules for labels (i.e, do quite a bit)
  */
+if (!function_exists('template_labels')) {
 function template_labels()
 {
 	echo '
@@ -1466,10 +1489,12 @@ function template_labels()
 	</form>
 	<br>';
 }
+}
 
 /**
  * Template for reporting a personal message.
  */
+if (!function_exists('template_report_message')) {
 function template_report_message()
 {
 	echo '
@@ -1520,10 +1545,12 @@ function template_report_message()
 		<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 	</form>';
 }
+}
 
 /**
  * Little template just to say "Yep, it's been submitted"
  */
+if (!function_exists('template_report_message_complete')) {
 function template_report_message_complete()
 {
 	echo '
@@ -1535,10 +1562,12 @@ function template_report_message_complete()
 			<a href="', Config::$scripturl, '?action=pm;l=', Utils::$context['current_label_id'], '">', Lang::getTxt('pm_report_return', file: 'PersonalMessage'), '</a>
 		</div>';
 }
+}
 
 /**
  * Manage rules.
  */
+if (!function_exists('template_rules')) {
 function template_rules()
 {
 	echo '
@@ -1611,10 +1640,12 @@ function template_rules()
 	</form>';
 
 }
+}
 
 /**
  * Template for adding/editing a rule.
  */
+if (!function_exists('template_add_rule')) {
 function template_add_rule()
 {
 	echo '
@@ -1943,10 +1974,12 @@ function template_add_rule()
 	echo '
 		</script>';
 }
+}
 
 /**
  * Template for showing all of a user's PM drafts.
  */
+if (!function_exists('template_showPMDrafts')) {
 function template_showPMDrafts()
 {
 	echo '
@@ -2011,4 +2044,5 @@ function template_showPMDrafts()
 			<div class="pagelinks">', Utils::$context['page_index'], '</div>
 		</div>';
 	}
+}
 }

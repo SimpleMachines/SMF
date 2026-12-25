@@ -21,6 +21,7 @@ use SMF\Utils;
 /**
  * This shows the newsfader
  */
+if (!function_exists('template_newsfader')) {
 function template_newsfader()
 {
 	// Show the news fader?  (assuming there are things to show...)
@@ -45,13 +46,17 @@ function template_newsfader()
 		</script>';
 	}
 }
+}
 
 /**
  * This actually displays the board index
  */
+if (!function_exists('template_boardindex')) {
 function template_boardindex()
 {
+	// The boards and the info center share one wrapper, so the info center can sit beside them.
 	echo '
+	<div class="bi_layout">
 	<div id="boardindex_table" class="boardindex_table">';
 
 	/* Each category in categories is made up of:
@@ -100,6 +105,7 @@ function template_boardindex()
 	</div>';
 	}
 }
+}
 
 /**
  * Outputs a list of boards, each one drawn by the template_bi_* helpers below.
@@ -115,6 +121,7 @@ function template_boardindex()
  *
  * @param array $boards The boards to draw, in the order they go in.
  */
+if (!function_exists('template_bi_board_list')) {
 function template_bi_board_list(array $boards): void
 {
 	foreach ($boards as $board) {
@@ -150,16 +157,19 @@ function template_bi_board_list(array $boards): void
 				</div><!-- #board_[id] -->';
 	}
 }
+}
 
 /**
  * Outputs the board icon for a standard board.
  *
  * @param array $board Current board information.
  */
+if (!function_exists('template_bi_board_icon')) {
 function template_bi_board_icon($board)
 {
 	echo '
 		<a href="', (User::$me->is_guest ? $board['href'] : Config::$scripturl . '?action=unread;board=' . $board['id'] . '.0;children'), '" class="board_', $board['board_class'], '"', !empty($board['board_tooltip']) ? ' title="' . $board['board_tooltip'] . '"' : '', '></a>';
+}
 }
 
 /**
@@ -167,10 +177,12 @@ function template_bi_board_icon($board)
  *
  * @param array $board Current board information.
  */
+if (!function_exists('template_bi_redirect_icon')) {
 function template_bi_redirect_icon($board)
 {
 	echo '
 		<a href="', $board['href'], '" class="board_', $board['board_class'], '"', !empty($board['board_tooltip']) ? ' title="' . $board['board_tooltip'] . '"' : '', '></a>';
+}
 }
 
 /**
@@ -178,6 +190,7 @@ function template_bi_redirect_icon($board)
  *
  * @param array $board Current board information.
  */
+if (!function_exists('template_bi_board_info')) {
 function template_bi_board_info($board)
 {
 	echo '
@@ -200,18 +213,21 @@ function template_bi_board_info($board)
 		<p class="moderators">', Lang::getTxt('moderators_list', ['num' => count($board['link_moderators']), 'list' => Lang::sentenceList($board['link_moderators'])], file: 'General'), '</p>';
 	}
 }
+}
 
 /**
  * Outputs the board stats for a standard board.
  *
  * @param array $board Current board information.
  */
+if (!function_exists('template_bi_board_stats')) {
 function template_bi_board_stats($board)
 {
 	echo '
 		<p>
-			', Lang::getTxt('number_of_posts', [$board->posts], file: 'General'), '<br>', Lang::getTxt('number_of_topics', [$board->topics], file: 'General'), '
+			', Lang::getTxt('number_of_posts', [$board->posts], file: 'General'), ' <br>', Lang::getTxt('number_of_topics', [$board->topics], file: 'General'), '
 		</p>';
+}
 }
 
 /**
@@ -219,12 +235,14 @@ function template_bi_board_stats($board)
  *
  * @param array $board Current board information.
  */
+if (!function_exists('template_bi_redirect_stats')) {
 function template_bi_redirect_stats($board)
 {
 	echo '
 		<p>
 			', Lang::getTxt('number_of_redirects', [$board->posts], file: 'General'), '
 		</p>';
+}
 }
 
 /**
@@ -233,12 +251,15 @@ function template_bi_redirect_stats($board)
  *
  * @param array $board Current board information.
  */
+if (!function_exists('template_bi_board_lastpost')) {
 function template_bi_board_lastpost($board)
 {
 	if (!empty($board['last_post']['id'])) {
-		echo '
+		echo !empty($board['last_post']['member']['avatar']) ? '
+			' . $board['last_post']['member']['avatar']['image'] : '', '
 			<p>', $board['last_post']['last_post_message'], '</p>';
 	}
+}
 }
 
 /**
@@ -246,6 +267,7 @@ function template_bi_board_lastpost($board)
  *
  * @param array $board Current board information.
  */
+if (!function_exists('template_bi_board_children')) {
 function template_bi_board_children($board)
 {
 	// Show the "Child Boards: ". (there's a link_children but we're going to bold the new ones...)
@@ -286,21 +308,26 @@ function template_bi_board_children($board)
 			</div>';
 	}
 }
+}
 
 /**
  * Displays the info center
  */
+if (!function_exists('template_info_center')) {
 function template_info_center()
 {
 	if (empty(Utils::$context['info_center'])) {
+		echo '
+	</div><!-- .bi_layout -->';
+
 		return;
 	}
 
 	// Here's where the "Info Center" starts...
 	echo '
-	<div class="roundframe" id="info_center">
-		<div class="title_bar">
-			<h3 class="titlebg">
+	<div id="info_center">
+		<div class="cat_bar">
+			<h3 class="catbg">
 				<a href="#" id="upshrink_link">', Lang::getTxt('info_center_title', ['forum_name' => Utils::$context['forum_name_html_safe']], file: 'General'), '</a>
 			</h3>
 			<span class="toggle_up" id="upshrink_ic" title="', Lang::getTxt('hide_infocenter', file: 'General'), '" style="display: none;"></span>
@@ -309,12 +336,20 @@ function template_info_center()
 
 	foreach (Utils::$context['info_center'] as $block) {
 		$func = 'template_ic_block_' . $block['tpl'];
+
+		echo '
+			<section class="ic_block ic_', $block['tpl'], '">';
+
 		$func();
+
+		echo '
+			</section>';
 	}
 
 	echo '
 		</div><!-- #upshrink_stats -->
-	</div><!-- #info_center -->';
+	</div><!-- #info_center -->
+	</div><!-- .bi_layout -->';
 
 	// Info center collapse object.
 	echo '
@@ -352,10 +387,12 @@ function template_info_center()
 		});
 	</script>';
 }
+}
 
 /**
  * The recent posts section of the info center
  */
+if (!function_exists('template_ic_block_recent')) {
 function template_ic_block_recent()
 {
 	// This is the "Recent Posts" bar.
@@ -378,36 +415,31 @@ function template_ic_block_recent()
 	// Show lots of posts.
 	elseif (!empty(Utils::$context['latest_posts'])) {
 		echo '
-				<table id="ic_recentposts">
-					<tr class="windowbg">
-						<th class="recentpost">', Lang::getTxt('message', file: 'General'), '</th>
-						<th class="recentposter">', Lang::getTxt('author', file: 'General'), '</th>
-						<th class="recentboard">', Lang::getTxt('board', file: 'General'), '</th>
-						<th class="recenttime">', Lang::getTxt('date', file: 'General'), '</th>
-					</tr>';
+				<ul id="ic_recentposts">';
 
 		/* Each post in latest_posts has:
 			board (with an id, name, and link.), topic (the topic's id.), member (with id, name, and link.),
 			subject, short_subject (shortened with...), time, link, and href. */
 		foreach (Utils::$context['latest_posts'] as $post) {
 			echo '
-					<tr class="windowbg">
-						<td class="recentpost"><strong>', $post['link'], '</strong></td>
-						<td class="recentposter">', $post['member']['link'], '</td>
-						<td class="recentboard">', $post['board']['link'], '</td>
-						<td class="recenttime">', $post['time'], '</td>
-					</tr>';
+					<li>
+						', $post['link'], '
+						<span>', $post['member']['link'], ', ', $post['time'], '</span>
+					</li>';
 		}
+
 		echo '
-				</table>';
+				</ul>';
 	}
 	echo '
 			</div><!-- #recent_posts_content -->';
+}
 }
 
 /**
  * The calendar section of the info center
  */
+if (!function_exists('template_ic_block_calendar')) {
 function template_ic_block_calendar()
 {
 	// Show information about events, birthdays, and holidays on the calendar.
@@ -465,10 +497,12 @@ function template_ic_block_calendar()
 			</p>';
 	}
 }
+}
 
 /**
  * The stats section of the info center
  */
+if (!function_exists('template_ic_block_stats')) {
 function template_ic_block_stats()
 {
 	// Show statistical style information...
@@ -484,10 +518,12 @@ function template_ic_block_stats()
 				<a href="', Config::$scripturl, '?action=recent">', Lang::getTxt('recent_view', file: 'General'), '</a>
 			</p>';
 }
+}
 
 /**
  * The who's online section of the info center
  */
+if (!function_exists('template_ic_block_online')) {
 function template_ic_block_online()
 {
 	// "Users online" - in order of activity.
@@ -540,4 +576,5 @@ function template_ic_block_online()
 
 	echo '
 			</p>';
+}
 }

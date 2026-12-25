@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * The form that asks how you want to split things
  */
+if (!function_exists('template_ask')) {
 function template_ask()
 {
 	echo '
@@ -53,10 +54,12 @@ function template_ask()
 		</form>
 	</div><!-- #split_topics -->';
 }
+}
 
 /**
  * A simple confirmation that things were split as expected, with links to the current board and the old and new topics.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	echo '
@@ -80,10 +83,12 @@ function template_main()
 		</div><!-- .windowbg -->
 	</div><!-- #split_topics -->';
 }
+}
 
 /**
  * The form for selecting which posts to split.
  */
+if (!function_exists('template_select')) {
 function template_select()
 {
 	echo '
@@ -219,4 +224,5 @@ function template_select()
 			}
 		}
 	</script>';
+}
 }

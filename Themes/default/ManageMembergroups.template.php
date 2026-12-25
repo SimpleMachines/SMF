@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * The main page listing all the groups.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	template_show_list('regular_membergroups_list');
@@ -27,10 +28,12 @@ function template_main()
 
 	template_show_list('post_count_membergroups_list');
 }
+}
 
 /**
  * Add a new membergroup.
  */
+if (!function_exists('template_new_group')) {
 function template_new_group()
 {
 	echo '
@@ -162,10 +165,12 @@ function template_new_group()
 			<input type="hidden" name="', Utils::$context['admin-mmg_token_var'], '" value="', Utils::$context['admin-mmg_token'], '">
 		</form>';
 }
+}
 
 /**
  * Edit an existing membergroup.
  */
+if (!function_exists('template_edit_group')) {
 function template_edit_group()
 {
 	echo '
@@ -450,12 +455,14 @@ function template_edit_group()
 	</script>';
 	}
 }
+}
 
 /**
  * The template for determining which boards a group has access to.
  *
  * @param bool $collapse Whether to collapse the list by default
  */
+if (!function_exists('template_add_edit_group_boards_list')) {
 function template_add_edit_group_boards_list($collapse = true, $form_id = 'new_group')
 {
 	echo '
@@ -546,10 +553,12 @@ function template_add_edit_group_boards_list($collapse = true, $form_id = 'new_g
 							</script>';
 	}
 }
+}
 
 /**
  * Template for viewing the members of a group.
  */
+if (!function_exists('template_group_members')) {
 function template_group_members()
 {
 	echo '
@@ -732,10 +741,12 @@ function template_group_members()
 	</script>';
 	}
 }
+}
 
 /**
  * Allow the moderator to enter a reason to each user being rejected.
  */
+if (!function_exists('template_group_request_reason')) {
 function template_group_request_reason()
 {
 	// Show a welcome message to the user.
@@ -769,4 +780,5 @@ function template_group_request_reason()
 			</div><!-- .windowbg -->
 		</form>
 	</div><!-- #moderationcenter -->';
+}
 }

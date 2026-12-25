@@ -1,854 +1,895 @@
 /* Design tokens for the default theme.
-/* Loaded ahead of index.css, so anything declared here can be overridden by a
-/* variant, by dark.css, or by a rule further down that sets the property on a
-/* narrower selector.
-/*
-/* Every value here is the one the theme already used before the token existed.
-/* Adding a token is not meant to change what the forum looks like. */
+ *
+ * 1. Seeds     The handful of choices that set the look. Start here.
+ * 2. Meanings  What a colour is for: page, panel, line, ink. All made from the
+ *              seeds, with light and dark side by side.
+ * 3. Parts     One token for each piece of the page, pointing at a meaning.
+ *              These are the names SMF 3.0 already had, so mods can rely on them.
+ *
+ * MAKING A THEME
+ * Add css/theme.css to your theme and set only what you want to change. It loads
+ * after everything here, and because the default lives in cascade layers your
+ * rules win without !important or long selectors:
+ *
+ *     :root {
+ *         --brand: #4a7c59;
+ *         --radius: 4px;
+ *     }
+ *     .cat_bar .desc { display: none }
+ *
+ * Give your theme a scripts folder too, even an empty one, as SMF writes to it.
+ *
+ * To change a template, copy only the functions you want into a file of the same
+ * name and end it by loading the default one, which fills in everything else:
+ *
+ *     require_once SMF\Theme::$current->settings['default_theme_dir'] . '/BoardIndex.template.php';
+ */
+@layer smf.base, smf.look, smf.responsive, smf.rtl;
+
+@layer smf.base {
+/* The theme's own typeface, so nothing has to be fetched from another site. */
+@font-face {
+	font-family: "Figtree";
+	src: url("../webfonts/figtree-latin-ext.woff2") format("woff2");
+	font-weight: 300 900;
+	font-display: swap;
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: "Figtree";
+	src: url("../webfonts/figtree-latin.woff2") format("woff2");
+	font-weight: 300 900;
+	font-display: swap;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-	/* The two colour ramps the theme is built from. Each is nine steps derived
-	/* from one hue, so a forum can be re-tinted by changing the hue alone. The
-	/* 700 step is the base colour itself; lower numbers are lighter, higher are
-	/* darker.
-	/*
-	/* Nothing references these yet. They are here for the parts of the theme
-	/* that are still to come, so that the tokens those parts add can be written
-	/* in terms of the ramp instead of another hard-coded colour. The tokens
-	/* below still hold their own literal values and are unchanged. */
+	/** Seeds **/
+	--brand: #557ea0;
+	--accent: #ff9400;
+	--radius: 12px;
+	--curve: 14px;
+	--space: 1;
+	--width: 1240px;
+	--font: "Figtree", "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+	--font-title: var(--font);
 
-	/** Primary Color **/
-	--primary-color-hex:                              #38546B;
-	--primary-color-hue:                              207;
-	--primary-color-50:                               hsl(var(--primary-color-hue), 93%, 95%);
-	--primary-color-100:                              hsl(var(--primary-color-hue), 43%, 84%);
-	--primary-color-200:                              hsl(var(--primary-color-hue), 30%, 73%);
-	--primary-color-300:                              hsl(var(--primary-color-hue), 26%, 62%);
-	--primary-color-400:                              hsl(var(--primary-color-hue), 23%, 54%);
-	--primary-color-500:                              hsl(var(--primary-color-hue), 27%, 45%);
-	--primary-color-600:                              hsl(var(--primary-color-hue), 29%, 39%);
-	--primary-color-700:                              var(--primary-color-hex);
-	--primary-color-800:                              hsl(var(--primary-color-hue), 34%, 25%);
-	--primary-color-900:                              hsl(var(--primary-color-hue), 44%, 17%);
+	/** Meanings **/
+	color-scheme: light;
+	--page: light-dark(#fff, #0f1922);
+	--panel: light-dark(#fff, #16232f);
+	--panel-2: light-dark(#f3f7fb, #1c2c3a);
+	--panel-3: light-dark(#e3ecf4, #25394a);
+	--line: light-dark(#d5e0ea, #2b3f50);
+	--line-strong: light-dark(#afc0cf, #486074);
+	--ink: light-dark(#1b2a37, #e6eef5);
+	--ink-2: light-dark(#536576, #a3b5c4);
+	--brand-soft: color-mix(in oklab, var(--brand) 70%, var(--page));
+	--link: light-dark(color-mix(in oklab, var(--brand) 72%, #000), color-mix(in oklab, var(--brand) 42%, #fff));
+	--link-hover: light-dark(var(--brand), color-mix(in oklab, var(--brand) 20%, #fff));
+	--head: light-dark(var(--brand), color-mix(in oklab, var(--brand) 55%, #08111a));
+	--head-ink: #fff;
+	--on-brand: #fff;
+	--on-accent: #2b1700;
+	--cat: var(--brand);
+	--radius-small: calc(var(--radius) * .65);
+	--shadow: 0 10px 28px light-dark(rgba(20, 40, 60, .18), rgba(0, 0, 0, .55));
+	--board-card: 290px;
 
-	/** Secondary Color **/
-	--secondary-color-hex:                            #ff9400;
-	--secondary-color-hue:                            35;
-	--secondary-color-50:                             hsl(var(--secondary-color-hue), 100%, 94%);
-	--secondary-color-100:                            hsl(var(--secondary-color-hue), 100%, 85%);
-	--secondary-color-200:                            hsl(var(--secondary-color-hue), 100%, 75%);
-	--secondary-color-300:                            hsl(var(--secondary-color-hue), 100%, 65%);
-	--secondary-color-400:                            hsl(var(--secondary-color-hue), 100%, 57%);
-	--secondary-color-500:                            var(--secondary-color-hex);
-	--secondary-color-600:                            hsl(var(--secondary-color-hue), 99%, 49%);
-	--secondary-color-700:                            hsl(var(--secondary-color-hue), 98%, 48%);
-	--secondary-color-800:                            hsl(var(--secondary-color-hue), 98%, 47%);
-	--secondary-color-900:                            hsl(var(--secondary-color-hue), 97%, 46%);
+	/** Primary and secondary ramps, made from the seeds **/
+	--primary-color-hex: var(--brand);
+	--primary-color-hue: 207;
+	--primary-color-50: color-mix(in oklab, var(--brand) 8%, #fff);
+	--primary-color-100: color-mix(in oklab, var(--brand) 22%, #fff);
+	--primary-color-200: color-mix(in oklab, var(--brand) 38%, #fff);
+	--primary-color-300: color-mix(in oklab, var(--brand) 56%, #fff);
+	--primary-color-400: color-mix(in oklab, var(--brand) 74%, #fff);
+	--primary-color-500: color-mix(in oklab, var(--brand) 90%, #fff);
+	--primary-color-600: color-mix(in oklab, var(--brand) 92%, #000);
+	--primary-color-700: color-mix(in oklab, var(--brand) 80%, #000);
+	--primary-color-800: color-mix(in oklab, var(--brand) 62%, #000);
+	--primary-color-900: color-mix(in oklab, var(--brand) 45%, #000);
+	--secondary-color-hex: var(--accent);
+	--secondary-color-hue: 35;
+	--secondary-color-50: color-mix(in oklab, var(--accent) 10%, #fff);
+	--secondary-color-100: color-mix(in oklab, var(--accent) 25%, #fff);
+	--secondary-color-200: color-mix(in oklab, var(--accent) 45%, #fff);
+	--secondary-color-300: color-mix(in oklab, var(--accent) 62%, #fff);
+	--secondary-color-400: color-mix(in oklab, var(--accent) 80%, #fff);
+	--secondary-color-500: color-mix(in oklab, var(--accent) 100%, #000);
+	--secondary-color-600: color-mix(in oklab, var(--accent) 94%, #000);
+	--secondary-color-700: color-mix(in oklab, var(--accent) 88%, #000);
+	--secondary-color-800: color-mix(in oklab, var(--accent) 80%, #000);
+	--secondary-color-900: color-mix(in oklab, var(--accent) 72%, #000);
 
 	/** Layout **/
-	--wrapper-bg:                                     #fff;
-	--wrapper-border-color:                           #b8b8b8;
-	--wrapper-box-shadow:                             0 2px 3px rgba(0, 0, 0, 0.14);
-	--wrapper-width:                                  1200px;
+	--wrapper-bg: transparent;
+	--wrapper-border-color: transparent;
+	--wrapper-box-shadow: none;
+	--wrapper-width: var(--width);
 
 	/** Footer **/
-	--footer-bg:                                      var(--primary-color-700);
-	--footer-border-color:                            transparent;
-	--footer-border-style:                            solid;
-	--footer-border-width:                            0;
-	--footer-box-shadow:                              none;
-	--footer-color:                                   hsl(0, 0%, 96%);
-	--footer-font-size:                               0.85em;
-	--footer-height:                                  35px;
+	--footer-bg: transparent;
+	--footer-border-color: transparent;
+	--footer-border-style: solid;
+	--footer-border-width: 0;
+	--footer-box-shadow: none;
+	--footer-color: var(--ink-2);
+	--footer-font-size: .92em;
+	--footer-height: 0;
 
 	/** Footer Links **/
-	--footer-link-color:                              #fff;
-	--footer-link-color_focus:                        var(--footer-link-color_hover);
-	--footer-link-color_hover:                        #f8f8f8;
-	--footer-link-font-weight:                        400;
-	--footer-link-font-weight_focus:                  var(--footer-link-font-weight_hover);
-	--footer-link-font-weight_hover:                  var(--footer-link-font-weight);
-	--footer-link-text-decoration:                    none;
-	--footer-link-text-decoration_focus:              var(--footer-link-text-decoration_hover);
-	--footer-link-text-decoration_hover:              underline;
-	--footer-link-text-shadow:                        none;
-	--footer-link-text-shadow_focus:                  none;
-	--footer-link-text-shadow_hover:                  none;
+	--footer-link-color: var(--ink-2);
+	--footer-link-color_focus: var(--footer-link-color_hover);
+	--footer-link-color_hover: var(--link);
+	--footer-link-font-weight: 400;
+	--footer-link-font-weight_focus: var(--footer-link-font-weight_hover);
+	--footer-link-font-weight_hover: var(--footer-link-font-weight);
+	--footer-link-text-decoration: underline;
+	--footer-link-text-decoration_focus: var(--footer-link-text-decoration_hover);
+	--footer-link-text-decoration_hover: underline;
+	--footer-link-text-shadow: none;
+	--footer-link-text-shadow_focus: none;
+	--footer-link-text-shadow_hover: none;
 
 	/** Top Bar **/
-	--topsection-bg:                                  linear-gradient(#e2e9f3 0%, #fff 70%);
-	--topsection-border-color:                        #bbb;
-	--topsection-border-style:                        solid;
-	--topsection-border-width:                        0 0 1px 0;
-	--topsection-box-shadow:                          0 1px 4px rgba(0, 0, 0, 0.16);
+	--topsection-bg: var(--head);
+	--topsection-border-color: var(--line);
+	--topsection-border-style: solid;
+	--topsection-border-width: 0;
+	--topsection-box-shadow: none;
 
 	/** Main Menu **/
-	--mainmenu-bg:                                    linear-gradient(#e2e9f3 0%, #fff 70%);
-	--mainmenu-border-color:                          #bbb;
-	--mainmenu-border-style:                          solid;
-	--mainmenu-border-width:                          0 0 1px 0;
-	--mainmenu-box-shadow:                            none;
+	--mainmenu-bg: var(--head);
+	--mainmenu-border-color: var(--line);
+	--mainmenu-border-style: solid;
+	--mainmenu-border-width: 0;
+	--mainmenu-box-shadow: none;
 
 	/** Drop Menu Buttons **/
-	--dropmenu-bg_active:                             linear-gradient(#ffae14, #f5a100);
-	--dropmenu-bg_active_hover:                       orange;
-	--dropmenu-bg_hover:                              #597b9f;
-	--dropmenu-border-color:                          transparent;
-	--dropmenu-border-color_active:                   #f49a3a;
-	--dropmenu-border-color_active_hover:             #f49a3a;
-	--dropmenu-border-color_focus:                    #ddd;
-	--dropmenu-border-color_hover:                    #4a6b8c;
-	--dropmenu-border-radius:                         4px;
-	--dropmenu-border-style:                          solid;
-	--dropmenu-border-width:                          1px;
-	--dropmenu-box-shadow_active_hover:               0 5px 5px rgba(255, 255, 255, 0.2) inset;
-	--dropmenu-box-shadow_hover:                      0 4px 4px rgba(255, 255, 255, 0.1) inset;
-	--dropmenu-color_active:                          #fff;
-	--dropmenu-color_active_hover:                    #444;
-	--dropmenu-color_hover:                           #fff;
-	--dropmenu-font-weight_active:                    bold;
-	--dropmenu-strong-color:                          #333;
-	--dropmenu-text-shadow_active:                    0 0 2px #000;
-	--dropmenu-text-shadow_active_hover:              none;
-	--dropmenu-text-shadow_hover:                     0 0 2px #000;
+	--dropmenu-bg_active: var(--page);
+	--dropmenu-bg_active_hover: var(--page);
+	--dropmenu-bg_hover: color-mix(in oklab, currentColor 14%, transparent);
+	--dropmenu-border-color: transparent;
+	--dropmenu-border-color_active: transparent;
+	--dropmenu-border-color_active_hover: transparent;
+	--dropmenu-border-color_focus: var(--line-strong);
+	--dropmenu-border-color_hover: transparent;
+	--dropmenu-border-radius: var(--radius);
+	--dropmenu-border-style: solid;
+	--dropmenu-border-width: 1px;
+	--dropmenu-box-shadow_active_hover: none;
+	--dropmenu-box-shadow_hover: none;
+	--dropmenu-color_active: var(--ink);
+	--dropmenu-color_active_hover: var(--ink);
+	--dropmenu-color_hover: inherit;
+	--dropmenu-font-weight_active: 600;
+	--dropmenu-strong-color: var(--ink);
+	--dropmenu-text-shadow_active: none;
+	--dropmenu-text-shadow_active_hover: none;
+	--dropmenu-text-shadow_hover: none;
 
 	/** Drop Menu Notification Counts **/
-	--amt-bg:                                         #6d90ad;
-	--amt-bg_active:                                  rgba(0, 0, 0, 0.2);
-	--amt-border-radius:                              8px;
-	--amt-color:                                      #fff;
-	--amt-color_active:                               inherit;
+	--amt-bg: var(--accent);
+	--amt-bg_active: var(--accent);
+	--amt-border-radius: 99px;
+	--amt-color: var(--on-accent);
+	--amt-color_active: var(--on-accent);
 
 	/** Drop Menu Submenus **/
-	--submenu-bg:                                     #fff;
-	--submenu-border-color:                           #999;
-	--submenu-border-color_left:                      #bbb;
-	--submenu-border-color_top:                       #ccc;
-	--submenu-border-radius:                          4px;
-	--submenu-border-style:                           solid;
-	--submenu-border-width:                           1px;
-	--submenu-box-shadow:                             3px 3px 4px rgba(0, 0, 0, 0.3);
+	--submenu-bg: var(--panel);
+	--submenu-border-color: var(--line);
+	--submenu-border-color_left: var(--line);
+	--submenu-border-color_top: var(--line);
+	--submenu-border-radius: var(--radius);
+	--submenu-border-style: solid;
+	--submenu-border-width: 1px;
+	--submenu-box-shadow: var(--shadow);
 
 	/** Drop Menu Submenu Items **/
-	--submenu-item-bg:                                none;
-	--submenu-item-border-color:                      transparent;
-	--submenu-item-border-color_hover:                #cfcfcf;
-	--submenu-item-border-color_hover_top:            #d4dee6;
-	--submenu-item-border-radius:                     3px;
-	--submenu-item-border-style:                      solid;
-	--submenu-item-border-width:                      1px;
-	--submenu-item-color:                             #346;
-	--submenu-item-color_hover:                       #333;
-	--submenu-item-font-weight_chosen:                bold;
+	--submenu-item-bg: none;
+	--submenu-item-border-color: transparent;
+	--submenu-item-border-color_hover: transparent;
+	--submenu-item-border-color_hover_top: transparent;
+	--submenu-item-border-radius: var(--radius-small);
+	--submenu-item-border-style: solid;
+	--submenu-item-border-width: 1px;
+	--submenu-item-color: var(--link);
+	--submenu-item-color_hover: var(--link);
+	--submenu-item-font-weight_chosen: bold;
 
 	/** HTML **/
-	--html-bg:                                        #3e5a78;
+	--html-bg: var(--page);
 
 	/** Body **/
-	--body-bg:                                        #e9eef2;
-	--body-color:                                     #4d4d4d;
-	--body-font-family:                               "Segoe UI", "Helvetica Neue", "Nimbus Sans L", Arial, "Liberation Sans", sans-serif;
-	--body-font-size:                                 83.33%;
+	--body-bg: var(--page);
+	--body-color: var(--ink);
+	--body-font-family: var(--font);
+	--body-font-size: .9375rem;
 
 	/** Body Links **/
-	--body-link-color:                                #346;
+	--body-link-color: var(--link);
 
 	/** Strong **/
-	--strong-color:                                   #444;
+	--strong-color: inherit;
 
 	/** Headings **/
-	--heading-color:                                  #444;
-	--heading-font-size:                              1em;
+	--heading-color: var(--ink);
+	--heading-font-size: 1em;
 
 	/** Selection **/
-	--selection-bg:                                   #99d4ff;
-	--selection-color:                                rgba(0, 0, 0, 0.6);
+	--selection-bg: color-mix(in oklab, var(--brand) 40%, var(--page));
+	--selection-color: var(--ink);
 
 	/** Horizontal Rule **/
-	--horizontalrule-bg:                              #fff;
-	--horizontalrule-box-shadow:                      0 1px 0 #bbb inset;
-	--horizontalrule-height:                          2px;
+	--horizontalrule-bg: var(--line);
+	--horizontalrule-box-shadow: none;
+	--horizontalrule-height: 1px;
 
 	/** Inputs **/
-	--input-bg:                                       #fff;
-	--input-bg_disabled:                              #eee;
-	--input-bg_focus:                                 #fff;
-	--input-bg_hover:                                 #fbfbfb;
-	--input-bg_invalid:                               #fff0f0;
-	--input-bg_valid:                                 #f5fff0;
-	--input-border-color:                             #bbb;
-	--input-border-color_disabled:                    #b6b6b6;
-	--input-border-color_focus:                       #7fb0d8;
-	--input-border-color_hover:                       #82a2bc;
-	--input-border-radius:                            3px;
-	--input-border-style:                             solid;
-	--input-border-width:                             1px;
-	--input-box-shadow:                               1px 2px 1px rgba(160, 187, 221, 0.2) inset;
-	--input-color:                                    #222;
-	--input-color_disabled:                           #999;
+	--input-bg: var(--panel);
+	--input-bg_disabled: var(--panel-2);
+	--input-bg_focus: var(--panel);
+	--input-bg_hover: var(--panel);
+	--input-bg_invalid: light-dark(#fff0f0, hsl(0, 25%, 16%));
+	--input-bg_valid: light-dark(#f5fff0, hsl(110, 22%, 14%));
+	--input-border-color: var(--line-strong);
+	--input-border-color_disabled: var(--line);
+	--input-border-color_focus: var(--brand);
+	--input-border-color_hover: var(--brand);
+	--input-border-radius: var(--radius-small);
+	--input-border-style: solid;
+	--input-border-width: 1px;
+	--input-box-shadow: none;
+	--input-color: var(--ink);
+	--input-color_disabled: var(--ink-2);
 
 	/** Fieldsets **/
-	--fieldset-border-color:                          #ddd;
-	--fieldset-border-radius:                         3px;
-	--fieldset-border-style:                          solid;
-	--fieldset-border-width:                          1px;
-	--fieldset-legend-color:                          #555;
+	--fieldset-border-color: var(--line);
+	--fieldset-border-radius: var(--radius);
+	--fieldset-border-style: solid;
+	--fieldset-border-width: 1px;
+	--fieldset-legend-color: var(--ink);
 
 	/** Buttons **/
-	--button-bg_active:                               #557ea0;
-	--button-border-color:                            #ddd #bbb #aaa #ddd;
-	--button-border-color_active:                     #558080;
-	--button-border-color_hover:                      #aaa #ddd #ddd #bbb;
-	--button-border-radius:                           3px;
-	--button-border-style:                            solid;
-	--button-border-width:                            1px;
-	--button-box-shadow:                              1px 1px 1px rgba(221, 221, 221, 0.57);
-	--button-box-shadow_active:                       none;
-	--button-box-shadow_hover:                        -1px -1px 2px rgba(221, 221, 221, 0.7), -1px -2px 4px #ddd inset;
-	--button-color:                                   #444;
-	--button-color_active:                            #fff;
-	--button-color_active_hover:                      #ffc187;
-	--button-color_hover:                             #af6700;
-	--button-cursor:                                  pointer;
-	--button-font-size:                               0.7rem;
-	--button-font-weight_active:                      bold;
-	--button-text-shadow_active:                      0 0 1px #000;
-	--button-text-transform:                          uppercase;
+	--button-bg_active: var(--brand);
+	--button-border-color: var(--line-strong);
+	--button-border-color_active: var(--brand);
+	--button-border-color_hover: var(--brand);
+	--button-border-radius: var(--radius-small);
+	--button-border-style: solid;
+	--button-border-width: 1px;
+	--button-box-shadow: none;
+	--button-box-shadow_active: none;
+	--button-box-shadow_hover: none;
+	--button-color: var(--link);
+	--button-color_active: var(--on-brand);
+	--button-color_active_hover: var(--on-brand);
+	--button-color_hover: var(--link-hover);
+	--button-cursor: pointer;
+	--button-font-size: .9375rem;
+	--button-font-weight_active: 600;
+	--button-text-shadow_active: none;
+	--button-text-transform: none;
 
 	/** Quick Buttons **/
-	--quickbutton-border-radius:                      0;
-	--quickbutton-border-radius_first:                4px 0 0 4px;
-	--quickbutton-border-radius_last:                 0 4px 4px 0;
-	--quickbutton-border-radius_only:                 4px;
-	--quickbutton-box-shadow_focus:                   0 0 4px #499dd8;
-	--quickbutton-color:                              #222;
-	--quickbutton-color_hover:                        #222;
+	--quickbutton-border-radius: var(--radius-small);
+	--quickbutton-border-radius_first: var(--radius-small);
+	--quickbutton-border-radius_last: var(--radius-small);
+	--quickbutton-border-radius_only: var(--radius-small);
+	--quickbutton-box-shadow_focus: none;
+	--quickbutton-color: var(--link);
+	--quickbutton-color_hover: var(--link-hover);
 
 	/** Post Options Drop Down **/
-	--postoptions-bg:                                 #fff;
-	--postoptions-border-color:                       #999;
-	--postoptions-border-color_left:                  #aaa;
-	--postoptions-border-color_top:                   #bbb;
-	--postoptions-border-radius:                      4px 0 4px 4px;
-	--postoptions-border-style:                       solid;
-	--postoptions-border-width:                       1px;
-	--postoptions-box-shadow:                         2px 3px 3px rgba(0, 0, 0, 0.2);
+	--postoptions-bg: var(--panel);
+	--postoptions-border-color: var(--line);
+	--postoptions-border-color_left: var(--line);
+	--postoptions-border-color_top: var(--line);
+	--postoptions-border-radius: var(--radius);
+	--postoptions-border-style: solid;
+	--postoptions-border-width: 1px;
+	--postoptions-box-shadow: var(--shadow);
 
 	/** Post Options Drop Down Items **/
-	--postoptions-item-border-color:                  transparent;
-	--postoptions-item-border-color_hover:            #c4cbd3;
-	--postoptions-item-border-radius:                 3px;
-	--postoptions-item-border-style:                  solid;
-	--postoptions-item-border-width:                  1px;
+	--postoptions-item-border-color: transparent;
+	--postoptions-item-border-color_hover: transparent;
+	--postoptions-item-border-radius: var(--radius-small);
+	--postoptions-item-border-style: solid;
+	--postoptions-item-border-width: 1px;
 
 	/** Posts **/
-	--postbg-border-color:                            #7f7f7f;
-	--postbg-border-style:                            solid;
-	--postbg-border-width:                            1px;
-	--topiccontainer-border-color:                    rgba(0, 0, 0, 0.13);
-	--topiccontainer-border-style:                    solid;
-	--topiccontainer-border-width:                    1px;
-
-	/* The hairline above each section inside a post: the message body, the
-	   signature, the attachments and the custom field blocks all draw it. */
-	--postsection-border-color:                       #bfbfbf;
-	--postsection-border-style:                       solid;
-	--postsection-border-width:                       1px;
-	--postsection-box-shadow:                         0 1px 0 #fff inset;
+	--postbg-border-color: var(--line);
+	--postbg-border-style: solid;
+	--postbg-border-width: 1px;
+	--topiccontainer-border-color: var(--line);
+	--topiccontainer-border-style: solid;
+	--topiccontainer-border-width: 1px;
+	--postsection-border-color: var(--line);
+	--postsection-border-style: solid;
+	--postsection-border-width: 1px;
+	--postsection-box-shadow: none;
 
 	/** Posts Awaiting Approval **/
-	--approvebg-bg:                                   #ffeaea;
-	--approvebg-color:                                #222;
-	--approvebg2-bg:                                  #fff2f2;
-	--approvebg2-color:                               #222;
+	--approvebg-bg: light-dark(#ffeaea, hsl(0, 25%, 16%));
+	--approvebg-color: var(--ink);
+	--approvebg2-bg: light-dark(#fff2f2, hsl(0, 20%, 19%));
+	--approvebg2-color: var(--ink);
 
 	/** Post Author **/
-	--poster-name-color:                              #c06002;
-	--poster-online-color:                            #c06002;
+	--poster-name-color: var(--link);
+	--poster-online-color: var(--link);
 
 	/** Post Info Line **/
-	--pagenumber-color:                               #ad6825;
-	--postinfo-link-color:                            #ad6825;
-	--postinfo-modified-color:                        #333;
-	--subjecttitle-link-color:                        #333;
+	--pagenumber-color: var(--ink-2);
+	--postinfo-link-color: var(--link);
+	--postinfo-modified-color: var(--ink-2);
+	--subjecttitle-link-color: var(--ink);
 
 	/** Post Edit History **/
-	--edithistory-bg:                                 #fdfdfd;
-	--edithistory-border-color:                       #ddd;
-	--edithistory-border-radius:                      4px;
-	--edithistory-border-style:                       solid;
-	--edithistory-border-width:                       1px;
-	--edithistory-item-border-color:                  #ddd;
-	--edithistory-item-border-style:                  solid;
-	--edithistory-item-border-width:                  1px;
+	--edithistory-bg: var(--panel);
+	--edithistory-border-color: var(--line);
+	--edithistory-border-radius: var(--radius-small);
+	--edithistory-border-style: solid;
+	--edithistory-border-width: 1px;
+	--edithistory-item-border-color: var(--line);
+	--edithistory-item-border-style: solid;
+	--edithistory-item-border-width: 1px;
 
 	/** Bump Notice **/
-	--bumpnotice-border-color:                        #ddd;
-	--bumpnotice-border-style:                        solid;
-	--bumpnotice-border-width:                        1px;
+	--bumpnotice-border-color: var(--line);
+	--bumpnotice-border-style: solid;
+	--bumpnotice-border-width: 1px;
 
 	/** Cat Bar **/
-	--catbar-bg:                                      #557ea0;
-	--catbar-border-color:                            #777;
-	--catbar-border-radius:                           6px 6px 0 0;
-	--catbar-border-style:                            solid;
-	--catbar-border-width:                            1px;
-	--catbar-box-shadow:                              0 16px 20px rgba(255, 255, 255, 0.15) inset;
-	--catbar-color:                                   #fff;
-	--catbar-font-family:                             "Tahoma", sans-serif;
-	--catbar-font-size:                               1.1em;
-	--catbar-strong-color:                            #fff;
-	--catbar-text-shadow:                             -1px -1px 1px rgba(0, 0, 0, 0.2);
-	--catbar-text-shadow_hover:                       -1px -1px 0 rgba(0, 0, 0, 0.4);
+	--catbar-bg: var(--brand);
+	--catbar-border-color: var(--brand);
+	--catbar-border-radius: var(--radius) var(--radius) 0 0;
+	--catbar-border-style: solid;
+	--catbar-border-width: 1px;
+	--catbar-box-shadow: none;
+	--catbar-color: var(--on-brand);
+	--catbar-font-family: var(--font-title);
+	--catbar-font-size: 1.125rem;
+	--catbar-strong-color: inherit;
+	--catbar-text-shadow: none;
+	--catbar-text-shadow_hover: none;
 
 	/** Title Bar **/
-	--titlebar-bg:                                    #fff;
-	--titlebar-border-color:                          #ff9400 #ddd #bf6900 #ddd;
-	--titlebar-border-radius:                         2px 2px 0 0;
-	--titlebar-border-style:                          solid;
-	--titlebar-border-width:                          2px 1px;
-	--titlebar-color:                                 #666;
+	--titlebar-bg: var(--panel-2);
+	--titlebar-border-color: var(--line);
+	--titlebar-border-radius: var(--radius) var(--radius) 0 0;
+	--titlebar-border-style: solid;
+	--titlebar-border-width: 1px;
+	--titlebar-color: var(--ink);
 
 	/** Sub Bar **/
-	--subbar-bg:                                      none;
-	--subbar-border-color:                            #ddd;
-	--subbar-border-style:                            solid;
-	--subbar-border-width:                            1px;
-	--subbar-box-shadow:                              0 -1px 0 #999 inset;
-	--subbar-text-shadow:                             none;
+	--subbar-bg: none;
+	--subbar-border-color: var(--line);
+	--subbar-border-style: solid;
+	--subbar-border-width: 0;
+	--subbar-box-shadow: none;
+	--subbar-text-shadow: none;
 
 	/** Round Frame **/
-	--roundframe-bg:                                  #f8f8f8;
-	--roundframe-border-color:                        #c5c5c5;
-	--roundframe-border-radius:                       7px;
-	--roundframe-border-style:                        solid;
-	--roundframe-border-width:                        1px;
-	--roundframe-box-shadow:                          0 -2px 2px rgba(0, 0, 0, 0.1);
+	--roundframe-bg: var(--panel);
+	--roundframe-border-color: var(--line);
+	--roundframe-border-radius: var(--radius);
+	--roundframe-border-style: solid;
+	--roundframe-border-width: 1px;
+	--roundframe-box-shadow: none;
 
 	/** Information **/
-	--information-bg:                                 #f8f8f8;
-	--information-border-color:                       #ddd;
-	--information-border-radius:                      0 0 7px 7px;
-	--information-border-style:                       solid;
-	--information-border-width:                       1px;
+	--information-bg: transparent;
+	--information-border-color: var(--line);
+	--information-border-radius: 0;
+	--information-border-style: solid;
+	--information-border-width: 0;
 
 	/** Windowbg **/
-	--window-bg:                                      #f0f4f7;
-	--window-bg_hover:                                #e2eef8;
-	--window-border-color:                            #ddd;
-	--window-border-radius:                           6px;
-	--window-border-style:                            solid;
-	--window-border-width:                            1px;
-	--window-box-shadow:                              0 -2px 2px rgba(0, 0, 0, 0.1);
-	--window-odd-bg:                                  #fdfdfd;
-	--window-target-bg:                               #ffffe0;
-	--window-locked-bg:                               #e7eaef;
-	--window-sticky-bg:                               #cfdce8;
-	--window-stickylocked-bg:                         #e8d8cf;
-	--window-approvetopic-bg:                         #e4a17c;
-	--window-approvepost-bg:                          #ffcbcb;
+	--window-bg: var(--panel);
+	--window-bg_hover: var(--panel-2);
+	--window-border-color: var(--line);
+	--window-border-radius: var(--radius);
+	--window-border-style: solid;
+	--window-border-width: 1px;
+	--window-box-shadow: none;
+	--window-odd-bg: var(--panel);
+	--window-target-bg: color-mix(in oklab, var(--accent) 9%, var(--panel));
+	--window-locked-bg: var(--panel);
+	--window-sticky-bg: color-mix(in oklab, var(--brand) 9%, var(--panel));
+	--window-stickylocked-bg: color-mix(in oklab, var(--brand) 9%, var(--panel));
+	--window-approvetopic-bg: light-dark(#e4a17c, hsl(22, 35%, 25%));
+	--window-approvepost-bg: light-dark(#ffcbcb, hsl(0, 30%, 22%));
 
 	/** Error Box **/
-	--errorbox-bg:                                    #fee;
-	--errorbox-border-color:                          #c34;
-	--errorbox-border-style:                          solid;
-	--errorbox-border-width:                          2px;
+	--errorbox-bg: light-dark(#fdecec, #3a1f23);
+	--errorbox-border-color: light-dark(#dd8f98, #84404a);
+	--errorbox-border-style: solid;
+	--errorbox-border-width: 1px;
 
 	/** Notice Box **/
-	--noticebox-bg:                                   #fff6ca;
-	--noticebox-border-color:                         #ffd324;
-	--noticebox-border-style:                         solid;
-	--noticebox-border-width:                         1px;
-	--noticebox-color:                                #666;
+	--noticebox-bg: light-dark(#fff8df, #2f2a18);
+	--noticebox-border-color: light-dark(#e3c04a, #7d6a26);
+	--noticebox-border-style: solid;
+	--noticebox-border-width: 1px;
+	--noticebox-color: var(--ink);
 
 	/** Info Box **/
-	--infobox-bg:                                     #cfc;
-	--infobox-border-color:                           green;
-	--infobox-border-style:                           solid;
-	--infobox-border-width:                           1px;
-	--infobox-color:                                  #222;
+	--infobox-bg: light-dark(#e6f4ea, #193526);
+	--infobox-border-color: light-dark(#8cc7a0, #3a7552);
+	--infobox-border-style: solid;
+	--infobox-border-width: 1px;
+	--infobox-color: var(--ink);
 
 	/** Desc Box **/
-	--descbox-border-color:                           #c5c5c5;
-	--descbox-border-style:                           solid;
-	--descbox-border-width:                           1px;
+	--descbox-border-color: var(--line);
+	--descbox-border-style: solid;
+	--descbox-border-width: 1px;
 
 	/** Generic Bar **/
-	--genericbar-bg:                                  #fff;
-	--genericbar-border-color:                        #cecaca;
-	--genericbar-border-radius:                       2px;
-	--genericbar-border-style:                        solid;
-	--genericbar-border-width:                        1px;
-	--genericbar-color:                               rgba(0, 0, 0, 0.6);
-	--genericbar-height:                              16px;
-	--genericbar-line-height:                         1.4em;
-	--genericbar-text-shadow:                         1px 1px rgba(255, 255, 255, .4);
-	--genericbar-width:                               15px;
-
-	--genericbar-inner-bg:                            orange;
-	--genericbar-inner-border-radius:                 1px;
-	--genericbar-inner-box-shadow:                    4px -4px 8px rgba(0, 0, 0, 0.1) inset, 4px 4px 8px rgba(255, 255, 255, 0.3) inset;
-	--genericbar-inner-box-shadow_vertical:           4px -4px 4px rgba(0, 0, 0, 0.1) inset, 4px 4px 4px rgba(255, 255, 255, 0.3) inset;
+	--genericbar-bg: var(--panel-3);
+	--genericbar-border-color: transparent;
+	--genericbar-border-radius: 99px;
+	--genericbar-border-style: solid;
+	--genericbar-border-width: 1px;
+	--genericbar-color: var(--ink);
+	--genericbar-height: 16px;
+	--genericbar-line-height: 1.4em;
+	--genericbar-text-shadow: none;
+	--genericbar-width: 15px;
+	--genericbar-inner-bg: color-mix(in oklab, var(--brand) 45%, var(--panel));
+	--genericbar-inner-border-radius: 99px;
+	--genericbar-inner-box-shadow: none;
+	--genericbar-inner-box-shadow_vertical: none;
 
 	/** Progress Bar **/
-	--progressbar-border-radius:                      4px;
-	--progressbar-color:                              rgba(0, 0, 0, 0.8);
-	--progressbar-font-weight:                        bold;
-
-	--progressbar-inner-bg:                           #75da41;
-	--progressbar-inner-bg_blue:                      #34c2e3;
-	--progressbar-inner-bg_green:                     #75da41;
-	--progressbar-inner-bg_red:                       #f45d4c;
-	--progressbar-inner-bg_yellow:                    #f6c51c;
-	--progressbar-inner-box-shadow:                   -1px 1px 0 rgba(255, 255, 255, 0.25) inset, 1px -1px 0 rgba(0, 0, 0, 0.1) inset;
+	--progressbar-border-radius: 99px;
+	--progressbar-color: var(--ink);
+	--progressbar-font-weight: bold;
+	--progressbar-inner-bg: #75da41;
+	--progressbar-inner-bg_blue: #34c2e3;
+	--progressbar-inner-bg_green: #75da41;
+	--progressbar-inner-bg_red: #f45d4c;
+	--progressbar-inner-bg_yellow: #f6c51c;
+	--progressbar-inner-box-shadow: none;
 
 	/** Quotes **/
-	--quote-bg:                                       #e0e6f6;
-	--quote-alternate-bg:                             #ebf4f8;
-	--quote-border-color:                             #d6dfe2 #aaa;
-	--quote-border-style:                             solid;
-	--quote-border-width:                             1px 2px;
-	--quote-font-size:                                0.85rem;
-
-	--quote-cite-border-color:                        rgba(0, 0, 0, 0.1);
-	--quote-cite-border-style:                        solid;
-	--quote-cite-border-width:                        1px;
-	--quote-cite-font-size:                           0.9em;
+	--quote-bg: var(--panel-2);
+	--quote-alternate-bg: var(--panel);
+	--quote-border-color: var(--line);
+	--quote-border-style: solid;
+	--quote-border-width: 1px;
+	--quote-font-size: 1em;
+	--quote-cite-border-color: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.12));
+	--quote-cite-border-style: solid;
+	--quote-cite-border-width: 0;
+	--quote-cite-font-size: 0.9em;
 
 	/** Code Blocks **/
-	--code-bg:                                        #f3f3f3;
-	--code-border-color:                              #bbb #dfdfdf #aaa;
-	--code-border-radius:                             2px;
-	--code-border-style:                              solid;
-	--code-border-width:                              2px 1px 3px;
-	--code-font-size:                                 0.78rem;
-	--code-height:                                    25em;
+	--code-bg: var(--panel-2);
+	--code-border-color: var(--line);
+	--code-border-radius: var(--radius-small);
+	--code-border-style: solid;
+	--code-border-width: 1px;
+	--code-font-size: 0.78rem;
+	--code-height: 25em;
 
 	/** BBC Tags **/
-	--bbc-cite-color:                                 #aaa;
-	--bbc-details-border-color:                       #aaa;
-	--bbc-details-border-style:                       dotted;
-	--bbc-details-border-width:                       1px;
-	--bbc-header-color:                               #666;
-	--bbc-spoiler-border-radius:                      3px;
-	--bbc-spoiler-outline-color:                      #7fb0d8;
-	--bbc-spoiler-outline-style:                      solid;
-	--bbc-spoiler-outline-width:                      2px;
-	--bbc-table-border-color:                         #ddd;
-	--bbc-table-border-style:                         solid;
-	--bbc-table-border-width:                         1px;
-	--bbc-tt-bg:                                      rgba(127, 127, 127, 0.15);
+	--bbc-cite-color: var(--ink-2);
+	--bbc-details-border-color: var(--line-strong);
+	--bbc-details-border-style: dotted;
+	--bbc-details-border-width: 1px;
+	--bbc-header-color: var(--ink);
+	--bbc-spoiler-border-radius: 3px;
+	--bbc-spoiler-outline-color: var(--brand-soft);
+	--bbc-spoiler-outline-style: solid;
+	--bbc-spoiler-outline-width: 2px;
+	--bbc-table-border-color: var(--line);
+	--bbc-table-border-style: solid;
+	--bbc-table-border-width: 1px;
+	--bbc-tt-bg: light-dark(rgba(127, 127, 127, 0.15), rgba(255, 255, 255, 0.1));
 
 	/** BBC Links **/
-	--bbc-link-border-color:                          #a8b6cf;
-	--bbc-link-border-color_hover:                    #346;
-	--bbc-link-border-style:                          solid;
-	--bbc-link-border-width:                          1px;
+	--bbc-link-border-color: var(--line-strong);
+	--bbc-link-border-color_hover: var(--link);
+	--bbc-link-border-style: solid;
+	--bbc-link-border-width: 1px;
 
 	/** AJAX Notification Bar **/
-	--ajaxinprogress-bg:                              #fff;
-	--ajaxinprogress-border-color:                    #f96f00;
-	--ajaxinprogress-border-style:                    solid;
-	--ajaxinprogress-border-width:                    4px;
-	--ajaxinprogress-color:                           #f96f00;
-	--ajaxinprogress-font-size:                       1.6em;
-	--ajaxinprogress-line-height:                     25px;
-
-	--ajaxinprogress-link-color:                      orange;
-	--ajaxinprogress-link-font-size:                  0.9em;
-	--ajaxinprogress-link-text-decoration:            underline;
+	--ajaxinprogress-bg: var(--panel);
+	--ajaxinprogress-border-color: var(--accent);
+	--ajaxinprogress-border-style: solid;
+	--ajaxinprogress-border-width: 4px;
+	--ajaxinprogress-color: var(--ink);
+	--ajaxinprogress-font-size: 1.6em;
+	--ajaxinprogress-line-height: 25px;
+	--ajaxinprogress-link-color: var(--link);
+	--ajaxinprogress-link-font-size: 0.9em;
+	--ajaxinprogress-link-text-decoration: underline;
 
 	/** Popups **/
-	--popup-bg:                                       rgba(40, 64, 80, 0.5);
-
-	--popup-window-border-color:                      #777;
-	--popup-window-border-radius:                     7px 7px 3px 3px;
-	--popup-window-border-style:                      solid;
-	--popup-window-border-width:                      1px;
-	--popup-window-box-shadow:                        0 3px 6px rgba(0, 0, 0, 0.5);
-
-	--popup-heading-color:                            #bf6900;
-
-	--popup-content-color:                            #222;
-	--popup-content-line-height:                      1.6em;
+	--popup-bg: rgba(8, 18, 28, .55);
+	--popup-window-border-color: var(--line);
+	--popup-window-border-radius: var(--radius);
+	--popup-window-border-style: solid;
+	--popup-window-border-width: 1px;
+	--popup-window-box-shadow: var(--shadow);
+	--popup-heading-color: var(--ink);
+	--popup-content-color: var(--ink);
+	--popup-content-line-height: 1.6em;
 
 	/** Board Index **/
-	/* The hairline the board index draws everywhere: around a board group,
-	   between the stats columns, above a child board list and above the
-	   information line on a message index. */
-	--boardindex-border-color:                        #ddd;
-	--boardindex-border-style:                        solid;
-	--boardindex-border-width:                        1px;
-	--boardindex-subject-color:                       #a85400;
+	--boardindex-border-color: var(--line);
+	--boardindex-border-style: solid;
+	--boardindex-border-width: 1px;
+	--boardindex-subject-color: var(--ink);
 
 	/** Board Picker Lists **/
-	--boardslist-border-color:                        #c4c4c4;
-	--boardslist-border-color_hover:                  #334466;
-	--boardslist-border-style:                        solid;
-	--boardslist-border-width:                        1px;
+	--boardslist-border-color: var(--line);
+	--boardslist-border-color_hover: var(--link);
+	--boardslist-border-style: solid;
+	--boardslist-border-width: 1px;
 
 	/** Info Center **/
-	--infocenter-row-border-color:                    #eaeaea;
-	--infocenter-row-border-style:                    solid;
-	--infocenter-row-border-width:                    1px;
-	--infocenter-time-color:                          #555;
+	--infocenter-row-border-color: var(--line);
+	--infocenter-row-border-style: solid;
+	--infocenter-row-border-width: 1px;
+	--infocenter-time-color: inherit;
 
 	/** Help Pages **/
-	--helpmain-border-color:                          #ddd;
-	--helpmain-border-radius:                         7px;
-	--helpmain-border-style:                          solid;
-	--helpmain-border-width:                          1px;
-	--helpmain-box-shadow:                            0 -2px 2px rgba(0, 0, 0, 0.1);
+	--helpmain-border-color: var(--line);
+	--helpmain-border-radius: 7px;
+	--helpmain-border-style: solid;
+	--helpmain-border-width: 0;
+	--helpmain-box-shadow: none;
 
 	/** Tooltips **/
-	--tooltip-bg:                                     #fff;
-	--tooltip-border-color:                           #aaa;
-	--tooltip-border-radius:                          4px;
-	--tooltip-border-style:                           solid;
-	--tooltip-border-width:                           1px;
-	--tooltip-box-shadow:                             1px 2px 4px rgba(0, 0, 0, 0.2), 0 0px 10px rgba(0, 0, 0, 0.05) inset;
-	--tooltip-color:                                  #333;
+	--tooltip-bg: var(--panel);
+	--tooltip-border-color: var(--line);
+	--tooltip-border-radius: var(--radius-small);
+	--tooltip-border-style: solid;
+	--tooltip-border-width: 1px;
+	--tooltip-box-shadow: var(--shadow);
+	--tooltip-color: var(--ink);
 
 	/** Popup Content **/
-	--popup-content-border-color:                     #bbb;
-	--popup-content-border-color_bottom:              #ddd;
-	--popup-content-border-style:                     solid;
-	--popup-content-border-width:                     1px;
-	--popup-content-box-shadow:                       0 -2px 3px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(255, 255, 255, 0.2);
+	--popup-content-border-color: var(--line-strong);
+	--popup-content-border-color_bottom: var(--line);
+	--popup-content-border-style: solid;
+	--popup-content-border-width: 0;
+	--popup-content-box-shadow: none;
 
 	/** Generic Lists **/
-	--listgrid-border-color:                          #aaa;
-	--listgrid-border-style:                          solid;
-	--listgrid-border-width:                          1px;
+	--listgrid-border-color: var(--line-strong);
+	--listgrid-border-style: solid;
+	--listgrid-border-width: 1px;
 
 	/** Alternating Rows **/
-	--alternative-bg:                                 #f2f2f2;
-	--alternative2-bg:                                #e8edf0;
-	--stripes-bg_even:                                #f2f2f2;
-	--stripes-bg_odd:                                 #f0f4f7;
+	--alternative-bg: var(--panel);
+	--alternative2-bg: var(--panel-2);
+	--stripes-bg_even: var(--panel);
+	--stripes-bg_odd: var(--panel);
 
 	/** Two Factor Authentication Code **/
-	--tfacode-bg:                                     #d0e7f8;
+	--tfacode-bg: var(--panel-3);
 
 	/** Backtraces **/
-	--backtrace-border-color:                         #ddd;
-	--backtrace-border-style:                         solid;
-	--backtrace-border-width:                         1px;
+	--backtrace-border-color: var(--line);
+	--backtrace-border-style: solid;
+	--backtrace-border-width: 1px;
 
 	/** Diff Output **/
-	--diff-bg_added:                                  rgba(0, 255, 0, 0.35);
-	--diff-bg_removed:                                rgba(255, 0, 0, 0.35);
+	--diff-bg_added: light-dark(rgba(0, 255, 0, 0.35), rgba(0, 255, 0, 0.2));
+	--diff-bg_removed: light-dark(rgba(255, 0, 0, 0.35), rgba(255, 0, 0, 0.22));
 
 	/** Collapse and Expand Toggles **/
-	--toggle-bg:                                      #f7f7f7;
-	--toggle-bg_hover:                                #bfd4e7;
-	--toggle-border-color:                            #c5c5c5;
-	--toggle-border-radius:                           3px;
-	--toggle-border-style:                            solid;
-	--toggle-border-width:                            1px;
-	--toggle-box-shadow:                              0 1px 2px rgba(0, 0, 0, .2), 0 1px 1px #fff inset, 0 -5px 4px rgba(0, 0, 0, .1) inset;
-	--toggle-box-shadow_hover:                        0 1px 2px rgba(0, 0, 0, 0.25) inset;
+	--toggle-bg: transparent;
+	--toggle-bg_hover: transparent;
+	--toggle-border-color: var(--line);
+	--toggle-border-radius: 3px;
+	--toggle-border-style: solid;
+	--toggle-border-width: 0;
+	--toggle-box-shadow: none;
+	--toggle-box-shadow_hover: none;
 
 	/** Message Icon Picker **/
-	--iconlist-bg:                                    #ffffff;
-	--iconlist-border-color:                          #adadad;
-	--iconlist-border-style:                          solid;
-	--iconlist-border-width:                          1px;
-	--iconlist-item-bg_hover:                         #e0e0f0;
-	--iconlist-item-border-color:                     #ffffff;
-	--iconlist-item-border-color_hover:               gray;
-	--iconlist-item-border-style:                     solid;
-	--iconlist-item-border-style_hover:               dotted;
-	--iconlist-item-border-width:                     1px;
-	--iconlist-item-border-width_hover:               1px;
+	--iconlist-bg: var(--panel-2);
+	--iconlist-border-color: var(--line-strong);
+	--iconlist-border-style: solid;
+	--iconlist-border-width: 1px;
+	--iconlist-item-bg_hover: var(--panel-3);
+	--iconlist-item-border-color: var(--panel-2);
+	--iconlist-item-border-color_hover: var(--ink-2);
+	--iconlist-item-border-style: solid;
+	--iconlist-item-border-style_hover: dotted;
+	--iconlist-item-border-width: 1px;
+	--iconlist-item-border-width_hover: 1px;
 
 	/** Online and Offline Dots **/
-	--onoff-bg_off:                                   #a7a2a2;
-	--onoff-bg_on:                                    #89e75a;
-	--onoff-border-color_off:                         #969292;
-	--onoff-border-color_on:                          #74d246;
+	--onoff-bg_off: light-dark(#a7a2a2, hsl(0, 3%, 42%));
+	--onoff-bg_on: #2f9e5b;
+	--onoff-border-color_off: light-dark(#969292, hsl(0, 3%, 34%));
+	--onoff-border-color_on: #2f9e5b;
 
 	/** Personal Message Capacity Bar **/
-	--capacitybar-bg:                                 #f0f4f7;
-	--capacitybar-border-color:                       #adadad;
-	--capacitybar-border-style:                       solid;
-	--capacitybar-border-width:                       1px;
-	--capacitybar-inner-bg_empty:                     #a6d69d;
-	--capacitybar-inner-bg_filled:                    #eea800;
-	--capacitybar-inner-bg_full:                      #f10909;
+	--capacitybar-bg: var(--panel-2);
+	--capacitybar-border-color: var(--line-strong);
+	--capacitybar-border-style: solid;
+	--capacitybar-border-width: 1px;
+	--capacitybar-inner-bg_empty: light-dark(#a6d69d, #5e9a55);
+	--capacitybar-inner-bg_filled: light-dark(#eea800, #c98f0a);
+	--capacitybar-inner-bg_full: light-dark(#f10909, #c81616);
 
 	/** Personal Messages **/
-	--pmrules-label-color:                            #333;
-	--unreadpm-bg:                                    #cfc;
-
-	/* The unread message and alert lists in the user menu. */
-	--notifylist-border-color:                        #ddd;
-	--notifylist-border-style:                        solid;
-	--notifylist-border-width:                        1px;
-	--notifylist-item-bg_hover:                       #eee;
+	--pmrules-label-color: var(--ink);
+	--unreadpm-bg: light-dark(#cfc, hsl(120, 20%, 16%));
+	--notifylist-border-color: var(--line);
+	--notifylist-border-style: solid;
+	--notifylist-border-width: 1px;
+	--notifylist-item-bg_hover: var(--panel-2);
 
 	/** Search Highlight **/
-	--searchhighlight-color:                          #ff7200;
-	--searchhighlight-font-size:                      1.1em;
-	--searchhighlight-font-weight:                    bold;
+	--searchhighlight-color: light-dark(#ff7200, #ff9d4d);
+	--searchhighlight-font-size: 1.1em;
+	--searchhighlight-font-weight: bold;
 
 	/** Moderation Link **/
-	--moderationlink-bg:                              #f59e00;
-	--moderationlink-font-weight:                     bold;
+	--moderationlink-bg: var(--accent);
+	--moderationlink-font-weight: bold;
 
 	/** Navigate Section **/
-	--navigatesection-bg:                             hsl(0, 0%, 97%);
-	--navigatesection-border-color:                   hsl(0, 0%, 87%);
-	--navigatesection-border-radius:                  5px;
-	--navigatesection-border-style:                   solid;
-	--navigatesection-border-width:                   1px;
-	--navigatesection-box-shadow:                     0 0 1px 1px rgb(255, 255, 255) inset;
+	--navigatesection-bg: transparent;
+	--navigatesection-border-color: transparent;
+	--navigatesection-border-radius: 5px;
+	--navigatesection-border-style: solid;
+	--navigatesection-border-width: 1px;
+	--navigatesection-box-shadow: none;
 
 	/** Breadcrumb **/
-	--breadcrumb-bg:                                  var(--navigatesection-bg);
-	--breadcrumb-border-color:                        transparent;
-	--breadcrumb-border-radius:                       var(--navigatesection-border-radius);
-	--breadcrumb-border-style:                        solid;
-	--breadcrumb-border-width:                        0;
-	--breadcrumb-box-shadow:                          0 6px 10px -5px rgba(0, 0, 0, 0.1);
-	--breadcrumb-color:                               hsl(0, 0%, 27%);
-	--breadcrumb-font-family:                         inherit;
-	--breadcrumb-font-size:                           0.9em;
+	--breadcrumb-bg: transparent;
+	--breadcrumb-border-color: transparent;
+	--breadcrumb-border-radius: var(--navigatesection-border-radius);
+	--breadcrumb-border-style: solid;
+	--breadcrumb-border-width: 0;
+	--breadcrumb-box-shadow: none;
+	--breadcrumb-color: var(--ink-2);
+	--breadcrumb-font-family: inherit;
+	--breadcrumb-font-size: 0.9em;
 
 	/** Breadcrumb Divider **/
-	--breadcrumb-divider-color:                       hsl(206, 38%, 40%);
-	--breadcrumb-divider-font-family:                 Arial, sans-serif;
-	--breadcrumb-divider-font-size:                   0.8em;
-	--breadcrumb-divider-line-height:                 150%;
+	--breadcrumb-divider-color: var(--ink-2);
+	--breadcrumb-divider-font-family: Arial, sans-serif;
+	--breadcrumb-divider-font-size: 0.8em;
+	--breadcrumb-divider-line-height: 150%;
 
 	/** Breadcrumb Links **/
-	--breadcrumb-link-color:                          var(--primary-color-800);
-	--breadcrumb-link-color_active:                   hsl(213, 58%, 37%);
-	--breadcrumb-link-color_focus:                    var(--breadcrumb-link-color_hover);
-	--breadcrumb-link-color_hover:                    var(--primary-color-500);
-	--breadcrumb-link-font-weight:                    400;
-	--breadcrumb-link-font-weight_active:             700;
-	--breadcrumb-link-font-weight_focus:              var(--breadcrumb-link-font-weight_hover);
-	--breadcrumb-link-font-weight_hover:              var(--breadcrumb-link-font-weight);
-	--breadcrumb-link-line-height:                    1;
-	--breadcrumb-link-text-decoration:                none;
-	--breadcrumb-link-text-decoration_active:         none;
-	--breadcrumb-link-text-decoration_focus:          none;
-	--breadcrumb-link-text-decoration_hover:          none;
-	--breadcrumb-link-text-shadow:                    none;
-	--breadcrumb-link-text-shadow_active:             none;
-	--breadcrumb-link-text-shadow_focus:              none;
-	--breadcrumb-link-text-shadow_hover:              none;
+	--breadcrumb-link-color: var(--link);
+	--breadcrumb-link-color_active: var(--ink-2);
+	--breadcrumb-link-color_focus: var(--breadcrumb-link-color_hover);
+	--breadcrumb-link-color_hover: var(--link-hover);
+	--breadcrumb-link-font-weight: 400;
+	--breadcrumb-link-font-weight_active: 700;
+	--breadcrumb-link-font-weight_focus: var(--breadcrumb-link-font-weight_hover);
+	--breadcrumb-link-font-weight_hover: var(--breadcrumb-link-font-weight);
+	--breadcrumb-link-line-height: 1;
+	--breadcrumb-link-text-decoration: none;
+	--breadcrumb-link-text-decoration_active: none;
+	--breadcrumb-link-text-decoration_focus: none;
+	--breadcrumb-link-text-decoration_hover: none;
+	--breadcrumb-link-text-shadow: none;
+	--breadcrumb-link-text-shadow_active: none;
+	--breadcrumb-link-text-shadow_focus: none;
+	--breadcrumb-link-text-shadow_hover: none;
 
 	/** Calendar **/
-	--birthday-color:                                 #920ac4;
-	--calendar-birthday-bg:                           rgba(102, 0, 255, 0.1);
-	--calendar-birthday-bg_hover:                     rgba(153, 51, 255, 0.2);
-	--calendar-day-bg_hover:                          rgba(97, 135, 166, 0.2);
-	--calendar-disabled-bg:                           #eee;
-	--calendar-event-bg:                              rgba(30, 245, 20, 0.1);
-	--calendar-event-bg_hover:                        rgba(30, 245, 20, 0.2);
-	--calendar-event-meta-color:                      #777;
-	--calendar-holiday-bg:                            rgba(23, 110, 245, 0.1);
-	--calendar-holiday-bg_hover:                      rgba(23, 110, 245, 0.2);
-	--calendar-link-color:                            #999;
-	--calendar-link-color_hover:                      #555;
-	--calendar-th-bg:                                 #e7eaef;
-	--calendar-title-link-color:                      #555;
-	--calendar-today-bg:                              #fff;
-	--event-color:                                    #078907;
-	--holiday-color:                                  #025dff;
+	--birthday-color: light-dark(#920ac4, #c98ae8);
+	--calendar-birthday-bg: light-dark(rgba(102, 0, 255, 0.1), rgba(153, 51, 255, 0.16));
+	--calendar-birthday-bg_hover: light-dark(rgba(153, 51, 255, 0.2), rgba(153, 51, 255, 0.28));
+	--calendar-day-bg_hover: light-dark(rgba(97, 135, 166, 0.2), rgba(120, 165, 205, 0.18));
+	--calendar-disabled-bg: var(--page);
+	--calendar-event-bg: light-dark(rgba(30, 245, 20, 0.1), rgba(30, 245, 20, 0.12));
+	--calendar-event-bg_hover: light-dark(rgba(30, 245, 20, 0.2), rgba(30, 245, 20, 0.22));
+	--calendar-event-meta-color: var(--ink-2);
+	--calendar-holiday-bg: light-dark(rgba(23, 110, 245, 0.1), rgba(23, 110, 245, 0.16));
+	--calendar-holiday-bg_hover: light-dark(rgba(23, 110, 245, 0.2), rgba(23, 110, 245, 0.28));
+	--calendar-link-color: var(--ink-2);
+	--calendar-link-color_hover: var(--ink);
+	--calendar-th-bg: var(--panel-2);
+	--calendar-title-link-color: var(--link);
+	--calendar-today-bg: var(--panel-2);
+	--event-color: light-dark(#078907, #5fc45f);
+	--holiday-color: light-dark(#025dff, #6aa8ff);
 
 	/** Admin **/
-	--admin-announcement-border-color:                #bf6900;
-	--admin-announcement-link-color:                  #bf6900;
-	--admin-announcement-separator-color:             #ddd;
-	--admin-board-bg_hover:                           #d0e7f8;
-	--admin-board-group-border-color:                 #000;
-	--admin-css-preview-border-color:                 #777;
-	--admin-denyboard-bg_hover:                       #e3e9ec;
-	--admin-edit-history-border-color:                #bbb;
-	--admin-group-legend-bg:                          #eaf1f4;
-	--admin-group-legend-border-color:                #cacdd3;
-	--admin-highlight-bg:                             #d0e7f8;
-	--admin-legend-color:                             #000;
-	--admin-moderation-note-border-color:             #ccc;
-	--admin-package-border-color:                     #cacdd3;
-	--admin-perm-boards-border-color:                 #cacdd3;
-	--admin-perm-custom-bg:                           #c2c6c0;
-	--admin-perm-execute-bg:                          #fdd7af;
-	--admin-perm-groups-bg:                           #fff;
-	--admin-perm-no-change-bg:                        #eee;
-	--admin-perm-read-bg:                             #d1f7bf;
-	--admin-perm-writable-bg:                         #ffbbbb;
-	--admin-recycle-board-bg:                         #dee;
-	--admin-redirect-board-bg:                        #eed;
-	--admin-search-result-border-color:               #ccc;
-	--admin-smiley-border-color_hover:                #71a0c8;
-	--admin-smiley-border-color_selected:             #ffb42d;
-	--admin-table-caption-color:                      #000;
-	--admin-table-grid-border-color:                  #ddd;
+	--admin-announcement-border-color: var(--line);
+	--admin-announcement-link-color: var(--link);
+	--admin-announcement-separator-color: var(--line);
+	--admin-board-bg_hover: var(--panel-3);
+	--admin-board-group-border-color: var(--line-strong);
+	--admin-css-preview-border-color: var(--line-strong);
+	--admin-denyboard-bg_hover: var(--panel-3);
+	--admin-edit-history-border-color: var(--line);
+	--admin-group-legend-bg: var(--panel-2);
+	--admin-group-legend-border-color: var(--line);
+	--admin-highlight-bg: var(--panel-3);
+	--admin-legend-color: var(--ink);
+	--admin-moderation-note-border-color: var(--line);
+	--admin-package-border-color: var(--line);
+	--admin-perm-boards-border-color: var(--line);
+	--admin-perm-custom-bg: light-dark(#c2c6c0, hsl(90, 6%, 24%));
+	--admin-perm-execute-bg: light-dark(#fdd7af, hsl(30, 30%, 22%));
+	--admin-perm-groups-bg: var(--panel);
+	--admin-perm-no-change-bg: var(--panel-2);
+	--admin-perm-read-bg: light-dark(#d1f7bf, hsl(100, 25%, 18%));
+	--admin-perm-writable-bg: light-dark(#ffbbbb, hsl(0, 30%, 24%));
+	--admin-recycle-board-bg: light-dark(#dee, hsl(180, 15%, 17%));
+	--admin-redirect-board-bg: light-dark(#eed, hsl(60, 15%, 17%));
+	--admin-search-result-border-color: var(--line);
+	--admin-smiley-border-color_hover: var(--brand-soft);
+	--admin-smiley-border-color_selected: #ffb42d;
+	--admin-table-caption-color: var(--ink);
+	--admin-table-grid-border-color: var(--line);
 
 	/** Forum Title Link **/
-	--forumtitle-link-color:                          #a85400;
+	--forumtitle-link-color: var(--head-ink);
 
 	/** New Posts Badge **/
-	--newposts-bg:                                    linear-gradient(#f97b00,#884d00);
-	--newposts-color:                                 #fff;
+	--newposts-bg: var(--accent);
+	--newposts-color: var(--on-accent);
 
 	/** Page Index **/
-	--currentpage-color:                              #b46100;
-	--pagesection-button-color:                       #346;
+	--currentpage-color: var(--on-brand);
+	--pagesection-button-color: var(--link);
 
 	/** Status Text **/
-	--blue-color:                                     blue;
-	--error-color:                                    red;
-	--green-color:                                    green;
-	--success-color:                                  green;
-	--warnmoderate-color:                             #ffa500;
+	--blue-color: light-dark(#1f5fbf, #7db4ff);
+	--error-color: light-dark(#c22535, #ff8088);
+	--green-color: light-dark(#1f7a43, #6fca8e);
+	--success-color: light-dark(#1f7a43, #6fca8e);
+	--warnmoderate-color: light-dark(#ffa500, #ffb733);
 
 	/** Raised Controls **/
-	--raised-bg:                                      #fff;
-	--raised-bg-image:                                linear-gradient(#e2e9f3 0%, #fff 70%);
-	--raised-bg_hover:                                #fff;
-	--raised-bg-image_hover:                          linear-gradient(to bottom, #fff 0%, #e2e9f3 70%);
+	--raised-bg: var(--panel);
+	--raised-bg-image: none;
+	--raised-bg_hover: var(--panel-2);
+	--raised-bg-image_hover: none;
 
 	/** Overlay Surfaces **/
-	--overlay-bg:                                     #fff;
-	--overlay-bg-image:                               linear-gradient(to bottom, #fff 0%, #f1f3f5 95%);
+	--overlay-bg: var(--panel);
+	--overlay-bg-image: none;
 
 	/** Title and Sub Backgrounds **/
-	--titlebg-color:                                  #555;
-	--titlebg-link-color:                             #555;
+	--titlebg-color: var(--ink);
+	--titlebg-link-color: inherit;
 
 	/** Auto Suggest **/
-	--autosuggest-border-color:                       #bbb;
-	--autosuggest-item-bg:                            #ddd;
-	--autosuggest-item-bg_hover:                      #888;
-	--autosuggest-item-color_hover:                   #eee;
+	--autosuggest-border-color: var(--line-strong);
+	--autosuggest-item-bg: var(--panel);
+	--autosuggest-item-bg_hover: var(--brand);
+	--autosuggest-item-color_hover: var(--on-brand);
 
 	/** Topic Display Head **/
-	--displayhead-color:                              #959595;
+	--displayhead-color: var(--ink-2);
 
 	/** Draft Options **/
-	--draftoptions-bg:                                #fdfdfd;
-	--draftoptions-border-color:                      #aaa;
-	--draftoptions-strong-color:                      #555;
+	--draftoptions-bg: var(--panel);
+	--draftoptions-border-color: var(--line-strong);
+	--draftoptions-strong-color: var(--ink);
 
 	/** Profile **/
-	--activitystats-bg:                               #eee;
-	--activitystats-border-color:                     #666;
-	--counter-color:                                  #3f3f3f;
-	--listposts-box-shadow:                           0 1px 0 #fff inset;
-	--profile-dt-color:                               #444;
+	--activitystats-bg: var(--panel-2);
+	--activitystats-border-color: var(--line);
+	--counter-color: var(--ink);
+	--listposts-box-shadow: none;
+	--profile-dt-color: var(--ink);
 
 	/** Warning Level Bars **/
-	--warninglevel-bg_moderated:                      orange;
-	--warninglevel-bg_muted:                          #f45d4c;
-	--warninglevel-bg_none:                           #75da41;
-	--warninglevel-bg_watched:                        #ffd800;
+	--warninglevel-bg_moderated: orange;
+	--warninglevel-bg_muted: #f45d4c;
+	--warninglevel-bg_none: #75da41;
+	--warninglevel-bg_watched: #ffd800;
 
 	/** COPPA Contact **/
-	--coppa-bg:                                       #fff;
-	--coppa-border-color:                             #222;
-	--coppa-color:                                    #222;
+	--coppa-bg: var(--panel);
+	--coppa-border-color: var(--line-strong);
+	--coppa-color: var(--ink);
 
 	/** Error File Viewer **/
-	--errorfile-bg:                                   #f0f4f7;
-	--errorfile-bg_current:                           rgba(245, 141, 15, 0.2);
-	--errorfile-fileline-bg:                          #ececec;
-	--errorfile-fileline-bg_current:                  #fb9090;
-	--errorfile-line-bg:                              #fbfbfb;
-	--errorfile-line-bg_current:                      #fbc6c6;
+	--errorfile-bg: var(--panel);
+	--errorfile-bg_current: rgba(245, 141, 15, 0.2);
+	--errorfile-fileline-bg: var(--panel-2);
+	--errorfile-fileline-bg_current: light-dark(#fb9090, hsl(0, 40%, 32%));
+	--errorfile-line-bg: var(--panel);
+	--errorfile-line-bg_current: light-dark(#fbc6c6, hsl(0, 28%, 24%));
 
 	/** Theme Picker **/
-	--picktheme-selected-bg:                          #cddbe6;
+	--picktheme-selected-bg: var(--panel-3);
 
 	/** Embedded Video **/
-	--video-bg:                                       black;
+	--video-bg: black;
 
 	/** Editor **/
-	--editor-border-color:                            #bbb;
-	--editor-button-bg_active:                        #fff;
-	--editor-button-bg_pressed:                       #fff;
-	--editor-button-box-shadow_active:                inset 1px 1px 0 rgba(0, 0, 0, 0.3), inset -1px 0 rgba(0, 0, 0, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
-	--editor-button-box-shadow_pressed:               inset 1px 1px 0 rgba(0, 0, 0, 0.3), inset -1px 0 rgba(0, 0, 0, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.2), inset 0 0 8px rgba(0, 0, 0, 0.3);
-	--editor-dnd-bg:                                  rgba(255, 255, 255, 0.2);
-	--editor-dnd-border-color:                        #aaa;
-	--editor-dnd-color:                               #aaa;
-	--editor-dropdown-bg:                             #fff;
-	--editor-dropdown-border-color:                   #ccc;
-	--editor-dropdown-box-shadow:                     1px 2px 4px rgba(0, 0, 0, 0.2);
-	--editor-dropdown-label-color:                    #3c3c3c;
-	--editor-dropdown-link-bg_hover:                  #eee;
-	--editor-dropdown-link-color:                     #222;
-	--editor-icon-filter:                             none;
-	--editor-grip-border-color:                       #bbb;
-	--editor-group-border-color:                      #aaa;
-	--editor-icon-fill:                               #111;
-	--editor-icon-fill_disabled:                      #888;
-	--editor-grip-bg:                                 linear-gradient(#0000 0, #bbb 2px, #0000 3px, #bbb 5px, #0000 6px, #bbb 8px, #0000 9px);
-	--editor-group-bg:                                #ddd;
-	--editor-popup-bg:                                #568d;
-	--editor-popup-container-bg:                      #f5f5f5;
-	--editor-tablegrid-bg_active:                     #85a1b7;
-	--editor-tablegrid-border-color:                  #85a1b7;
+	--editor-border-color: var(--line-strong);
+	--editor-button-bg_active: var(--panel-3);
+	--editor-button-bg_pressed: var(--line-strong);
+	--editor-button-box-shadow_active: inset 1px 1px 0 rgba(0, 0, 0, 0.5), inset -1px 0 rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+	--editor-button-box-shadow_pressed: inset 1px 1px 0 rgba(0, 0, 0, 0.5), inset -1px 0 rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.4), inset 0 0 8px rgba(0, 0, 0, 0.5);
+	--editor-dnd-bg: light-dark(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+	--editor-dnd-border-color: var(--line-strong);
+	--editor-dnd-color: var(--ink-2);
+	--editor-dropdown-bg: var(--panel-2);
+	--editor-dropdown-border-color: var(--line-strong);
+	--editor-dropdown-box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.5);
+	--editor-dropdown-label-color: var(--ink);
+	--editor-dropdown-link-bg_hover: var(--panel-3);
+	--editor-dropdown-link-color: var(--ink);
+	--editor-icon-filter: invert(1) hue-rotate(180deg);
+	--editor-grip-border-color: var(--line);
+	--editor-group-border-color: var(--line);
+	--editor-icon-fill: var(--ink);
+	--editor-icon-fill_disabled: var(--ink-2);
+	--editor-grip-bg: linear-gradient(#0000 0, var(--line-strong) 2px, #0000 3px, var(--line-strong) 5px, #0000 6px, var(--line-strong) 8px, #0000 9px);
+	--editor-group-bg: var(--panel-2);
+	--editor-popup-bg: rgba(8, 18, 28, .55);
+	--editor-popup-container-bg: var(--panel-2);
+	--editor-tablegrid-bg_active: var(--brand-soft);
+	--editor-tablegrid-border-color: var(--line-strong);
 
-	/* Borders written as a shorthand rather than as a -color property, so
-	/* the sweep that tokenised the rest of the theme did not see them. */
 	/** Shorthand Borders **/
-	--attachment-dropzone-border-color_hover:         #557ea0;
-	--attachment-item-border-color:                   #ddd;
-	--buttonrow-border-color:                         #ccc;
-	--detailedinfo-border-color:                      #ccc;
-	--draftoptions-border-color_left:                 #bbb;
-	--draftoptions-item-border-color:                 #e4e4e4;
-	--errorfile-current-border-color:                 rgba(0, 0, 0, 0.2);
-	--forumtitle-link-text-shadow:                    1px 1px 1px rgba(0, 0, 0, 0.3);
-	--innerwrap-border-color:                         #bbb;
-	--listposts-border-color:                         #ddd;
-	--mobileaction-item-border-color:                 #999;
-	--upcontain-lastpost-border-color:                #ddd;
+	--attachment-dropzone-border-color_hover: var(--brand-soft);
+	--attachment-item-border-color: var(--line);
+	--buttonrow-border-color: var(--line);
+	--detailedinfo-border-color: var(--line);
+	--draftoptions-border-color_left: var(--line-strong);
+	--draftoptions-item-border-color: var(--line);
+	--errorfile-current-border-color: light-dark(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.2));
+	--forumtitle-link-text-shadow: none;
+	--innerwrap-border-color: transparent;
+	--listposts-border-color: var(--line);
+	--mobileaction-item-border-color: var(--line);
+	--upcontain-lastpost-border-color: transparent;
 
-	/* atwho.css already gives each of these a fallback, so the mentions list
-	/* has never looked wrong. But a token that is never declared cannot be
-	/* overridden either, which is what kept the list light in dark mode. Each
-	/* value here is the fallback it is declared from. */
 	/** Mentions **/
-	--mentions-bg:                                    #fff;
-	--mentions-border-color:                          hsl(0, 0%, 85%);
-	--mentions-border-radius:                         1px;
-	--mentions-border-style:                          solid;
-	--mentions-border-width:                          1px;
-	--mentions-box-shadow:                            0 0 5px rgba(0, 0, 0, 0.1);
-	--mentions-item-bg:                               #f2f2f2;
-	--mentions-item-bg_current:                       hsl(225, 100%, 60%);
-	--mentions-item-border-color:                     hsl(0, 0%, 85%);
-	--mentions-item-border-style:                     solid;
-	--mentions-item-border-width:                     0 0 1px;
-	--mentions-item-color:                            hsl(0, 0%, 20%);
-	--mentions-item-color_current:                    #fff;
-	--mentions-item-cursor:                           pointer;
-	--mentions-item-font-size:                        .95em;
-	--mentions-item-font-size_current:                .95em;
-	--mentions-item-font-weight:                      normal;
-	--mentions-item-font-weight_current:              normal;
-	--mentions-width:                                 120px;
+	--mentions-bg: var(--panel-2);
+	--mentions-border-color: var(--line-strong);
+	--mentions-border-radius: 1px;
+	--mentions-border-style: solid;
+	--mentions-border-width: 1px;
+	--mentions-box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+	--mentions-item-bg: var(--panel);
+	--mentions-item-bg_current: var(--brand);
+	--mentions-item-border-color: var(--line);
+	--mentions-item-border-style: solid;
+	--mentions-item-border-width: 0 0 1px;
+	--mentions-item-color: var(--ink);
+	--mentions-item-color_current: #fff;
+	--mentions-item-cursor: pointer;
+	--mentions-item-font-size: .95em;
+	--mentions-item-font-size_current: .95em;
+	--mentions-item-font-weight: normal;
+	--mentions-item-font-weight_current: normal;
+	--mentions-width: 120px;
 
-	/* The surface inside the editor, which is a document of its own. The
-	/* sceditor plugin copies these into it; see signalReady(). */
 	/** Editor Content **/
-	--editor-content-bg:                              #fff;
-	--editor-content-cite-border-color:               #aaa;
-	--editor-content-cite-color:                      #aaa;
-	--editor-content-code-bg:                         #eee;
-	--editor-content-code-border-color:               #aaa;
-	--editor-content-color:                           #111;
-	--editor-content-details-border-color:            #aaa;
-	--editor-content-float-border-color:              #aaa;
-	--editor-content-quote-bg:                        #e0e6f6;
-	--editor-content-quote-border-color:              #d6dfe2;
-	--editor-content-quote-border-color_side:         #aaa;
-	--editor-content-spoiler-outline-color:           #aaa;
-	--editor-content-table-border-color:              #000;
-	--editor-content-tt-bg:                           rgba(127, 127, 127, 0.25);
+	--editor-content-bg: var(--panel);
+	--editor-content-cite-border-color: var(--line);
+	--editor-content-cite-color: var(--ink-2);
+	--editor-content-code-bg: var(--page);
+	--editor-content-code-border-color: var(--line-strong);
+	--editor-content-color: var(--ink);
+	--editor-content-details-border-color: var(--line-strong);
+	--editor-content-float-border-color: var(--line-strong);
+	--editor-content-quote-bg: var(--panel);
+	--editor-content-quote-border-color: var(--panel-3);
+	--editor-content-quote-border-color_side: var(--line-strong);
+	--editor-content-spoiler-outline-color: var(--brand-soft);
+	--editor-content-table-border-color: var(--line-strong);
+	--editor-content-tt-bg: light-dark(rgba(127, 127, 127, 0.25), rgba(255, 255, 255, 0.12));
+}
+
+/* Colour mode. Every colour above holds its light and dark value, so all a mode
+   has to do is say which one the browser should use. */
+:root[data-mode="dark"] { color-scheme: dark }
+:root[data-mode="system"] { color-scheme: light dark }
 }

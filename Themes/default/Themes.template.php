@@ -20,6 +20,7 @@ use SMF\Utils;
 /**
  * The main sub template - for theme administration.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	// Theme install info.
@@ -181,10 +182,12 @@ function template_main()
 		window.smfThemes_writable = ', Utils::$context['can_create_new'] ? 'true' : 'false', ';
 	</script>';
 }
+}
 
 /**
  * This lists all themes
  */
+if (!function_exists('template_list_themes')) {
 function template_list_themes()
 {
 	// Show a nice confirmation message.
@@ -271,10 +274,12 @@ function template_list_themes()
 			</div>
 		</form>';
 }
+}
 
 /**
  * This lets you reset themes
  */
+if (!function_exists('template_reset_list')) {
 function template_reset_list()
 {
 	echo '
@@ -310,10 +315,12 @@ function template_reset_list()
 	echo '
 		</div><!-- #admin_form_wrapper -->';
 }
+}
 
 /**
  * This displays the form for setting theme options
  */
+if (!function_exists('template_set_options')) {
 function template_set_options()
 {
 	echo '
@@ -441,10 +448,12 @@ function template_set_options()
 			</div>
 		</form>';
 }
+}
 
 /**
  * The page for setting and managing theme settings.
  */
+if (!function_exists('template_set_settings')) {
 function template_set_settings()
 {
 	echo '
@@ -561,7 +570,7 @@ function template_set_settings()
 
 		foreach (Theme::$current->settings['theme_colormodes'] as $mode) {
 			echo '
-							<option value="', $mode, '"', Theme::$current->settings['default_colormode'] == $mode ? ' selected' : '', '>', Lang::getTxt('colormode_' . $mode, file: 'Themes'), '</option>';
+							<option value="', $mode, '"', (Theme::$current->settings['default_colormode'] ?? '') == $mode ? ' selected' : '', '>', Lang::getTxt('colormode_' . $mode, file: 'Themes'), '</option>';
 		}
 
 		echo '
@@ -712,10 +721,12 @@ function template_set_settings()
 		</script>';
 	}
 }
+}
 
 /**
  * This template allows for the selection of different themes ;)
  */
+if (!function_exists('template_pick')) {
 function template_pick()
 {
 	echo '
@@ -781,10 +792,12 @@ function template_pick()
 		<input type="hidden" name="u" value="', Utils::$context['current_member'], '">
 	</form>';
 }
+}
 
 /**
  * Okay, that theme was installed/updated successfully!
  */
+if (!function_exists('template_installed')) {
 function template_installed()
 {
 	// The aftermath.
@@ -816,10 +829,12 @@ function template_installed()
 	echo '
 		</div><!-- .windowbg -->';
 }
+}
 
 /**
  * The page for editing themes.
  */
+if (!function_exists('template_edit_list')) {
 function template_edit_list()
 {
 	echo '
@@ -848,10 +863,12 @@ function template_edit_list()
 		</div><!-- .windowbg -->
 	</div><!-- #admin_form_wrapper -->';
 }
+}
 
 /**
  * The page allowing you to copy a template from one theme to another.
  */
+if (!function_exists('template_copy_template')) {
 function template_copy_template()
 {
 	echo '
@@ -886,10 +903,12 @@ function template_copy_template()
 			</ul>
 		</div><!-- .windowbg -->';
 }
+}
 
 /**
  * This lets you browse a list of files in a theme so you can choose which one to edit.
  */
+if (!function_exists('template_edit_browse')) {
 function template_edit_browse()
 {
 	if (!empty(Utils::$context['browse_title'])) {
@@ -936,10 +955,12 @@ function template_edit_browse()
 			</tbody>
 		</table>';
 }
+}
 
 /**
  * Wanna edit the stylesheet?
  */
+if (!function_exists('template_edit_style')) {
 function template_edit_style()
 {
 	if (Utils::$context['session_error']) {
@@ -1098,10 +1119,12 @@ function template_edit_style()
 	echo '
 		</form>';
 }
+}
 
 /**
  * This edits the template...
  */
+if (!function_exists('template_edit_template')) {
 function template_edit_template()
 {
 	if (Utils::$context['session_error']) {
@@ -1157,10 +1180,12 @@ function template_edit_template()
 			</div><!-- .windowbg -->
 		</form>';
 }
+}
 
 /**
  * This allows you to edit a file
  */
+if (!function_exists('template_edit_file')) {
 function template_edit_file()
 {
 	if (Utils::$context['session_error']) {
@@ -1199,4 +1224,5 @@ function template_edit_file()
 	echo '
 			</div><!-- .windowbg -->
 		</form>';
+}
 }

@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * Template for browsing the mail queue.
  */
+if (!function_exists('template_browse')) {
 function template_browse()
 {
 	echo '
@@ -41,11 +42,13 @@ function template_browse()
 	echo '
 	</div>';
 }
+}
 
 /**
  * Template for testing mail send.
  */
 
+if (!function_exists('template_mailtest')) {
 function template_mailtest()
 {
 	// The results.
@@ -76,4 +79,5 @@ function template_mailtest()
 				</dl>
 		</div>
 	</form>';
+}
 }

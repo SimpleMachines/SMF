@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * The main moderation center.
  */
+if (!function_exists('template_moderation_center')) {
 function template_moderation_center()
 {
 	// Show moderators notes.
@@ -39,10 +40,12 @@ function template_moderation_center()
 	echo '
 	</div><!-- #modcenter -->';
 }
+}
 
 /**
  * Show all the group requests the user can see.
  */
+if (!function_exists('template_group_requests_block')) {
 function template_group_requests_block()
 {
 	echo '
@@ -106,10 +109,12 @@ function template_group_requests_block()
 			});
 		</script>';
 }
+}
 
 /**
  * A list of watched users
  */
+if (!function_exists('template_watched_users')) {
 function template_watched_users()
 {
 	echo '
@@ -173,10 +178,12 @@ function template_watched_users()
 			});
 		</script>';
 }
+}
 
 /**
  * A list of reported posts
  */
+if (!function_exists('template_reported_posts_block')) {
 function template_reported_posts_block()
 {
 	echo '
@@ -240,10 +247,12 @@ function template_reported_posts_block()
 			});
 		</script>';
 }
+}
 
 /**
  * A list of reported users
  */
+if (!function_exists('template_reported_users_block')) {
 function template_reported_users_block()
 {
 	echo '
@@ -307,10 +316,12 @@ function template_reported_users_block()
 			});
 		</script>';
 }
+}
 
 /**
  * Little section for making... notes.
  */
+if (!function_exists('template_notes')) {
 function template_notes()
 {
 	// Let them know the action was a success.
@@ -359,10 +370,12 @@ function template_notes()
 			</form>
 		</div><!-- #modnotes -->';
 }
+}
 
 /**
  * Show a list of all the unapproved posts
  */
+if (!function_exists('template_unapproved_posts')) {
 function template_unapproved_posts()
 {
 	// Just a big table of it all really...
@@ -465,6 +478,7 @@ function template_unapproved_posts()
 		</form>
 	</div><!-- #modcenter -->';
 }
+}
 
 /**
  * Callback function for showing a watched users post in the table.
@@ -472,6 +486,7 @@ function template_unapproved_posts()
  * @param array $post An array of data about the post.
  * @return string An array of HTML for showing the post info.
  */
+if (!function_exists('template_user_watch_post_callback')) {
 function template_user_watch_post_callback($post)
 {
 	// We'll have a delete and a checkbox please bob.
@@ -510,10 +525,12 @@ function template_user_watch_post_callback($post)
 
 	return $output_html;
 }
+}
 
 /**
  * The moderation settings page.
  */
+if (!function_exists('template_moderation_settings')) {
 function template_moderation_settings()
 {
 	echo '
@@ -527,10 +544,12 @@ function template_moderation_settings()
 	echo '
 	</div><!-- #modcenter -->';
 }
+}
 
 /**
  * Show a notice sent to a user.
  */
+if (!function_exists('template_show_notice')) {
 function template_show_notice()
 {
 	// We do all the HTML for this one!
@@ -562,10 +581,12 @@ function template_show_notice()
 </html>';
 
 }
+}
 
 /**
  * Add or edit a warning template.
  */
+if (!function_exists('template_warn_template')) {
 function template_warn_template()
 {
 	echo '
@@ -676,4 +697,5 @@ function template_warn_template()
 			return false;
 		}
 	</script>';
+}
 }

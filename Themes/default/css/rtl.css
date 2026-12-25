@@ -1,362 +1,198 @@
-/* Common classes to easy styling.
-------------------------------------------------------- */
+/* Right-to-left languages. Most of the theme uses start and end, so little is left to flip. */
+@layer smf.base, smf.look, smf.responsive, smf.rtl;
 
-/* Styling for BBC tags */
-/* A quote, perhaps from another post. */
-.bbc_standard_quote::before, .bbc_alternate_quote::before {
-	content: '\275E';
-	margin-left: 0.25em;
-}
+@layer smf.rtl {
+	/* Common classes to easy styling.
+	------------------------------------------------------- */
 
-/* the page navigation area */
-.main_icons.move::before, .main_icons.next_page::before {
-	background-position: -31px -57px;
-}
-.main_icons.previous_page::before {
-	background-position: -5px -31px;
-}
+	/* Styling for BBC tags */
+	/* A quote, perhaps from another post. */
+	.bbc_standard_quote::before, .bbc_alternate_quote::before {
+		content: '\275E';
+		margin-left: 0.25em;
+	}
+	#menu_nav {
+		padding: 0;
+	}
 
-/* Styles for popup windows
-------------------------------------------------------- */
-.popup_heading .hide_popup {
-	float: left;
-}
+	/* Poll results */
+	#poll_options dl.options {
+		padding: 1em 2em 1em 2.5em;
+		margin: 0 0 1em 1em;
+	}
 
-/* Styles for rounded headers.
-------------------------------------------------------- */
+	.post_verification #verification_control {
+		margin: .3em 1em .3em 0;
+	}
+	.post {
+		clear: left;
+	}
+	#forumposts .modified {
+		float: right;
+	}
+	#moderationbuttons_strip ul {
+		margin: 0 0.2em 0 0;
+		padding: 0 1em 0 0;
+	}
+	/* The jump to box */
+	#display_jump_to {
+		text-align: left;
+	}
+	#display_jump_to select {
+		margin: 0 5px 0 0;
+	}
 
-h3.catbg .icon {
-	margin: -2px 0 0 5px;
-}
-.cat_bar .desc {
-	margin: -8px 13px 4px 0;
-}
+	/* mlist */
+	#mlist .website_url {
+		width: 80px;
+	}
 
-/* Introduce New Title Bar */
-h3.titlebg, h4.titlebg, .titlebg, h3.subbg, h4.subbg, .subbg {
-	padding-right: 9px;
-	padding-left: 9px;
-}
+	/* Styles for edit poll section.
+	---------------------------------------------------- */
+	#edit_poll fieldset input {
+		margin-right: 7em;
+	}
+	#edit_poll ul.poll_main li {
+		padding-right: 1em;
+	}
+	#edit_poll ul.poll_main input {
+		margin-right: 1em;
+	}
+	#edit_poll div.poll_options {
+		float: right;
+	}
+	#edit_poll ul.poll_main, dl.poll_options {
+		padding: 0 .7em 0 0;
+	}
+	#edit_poll dl.poll_options dt {
+		padding: 0 1em 0 0;
+	}
+	#edit_poll dl.poll_options dd input {
+		margin-right: 0;
+	}
 
-/* Styles for the standard dropdown menus.
-------------------------------------------------------- */
-#main_menu {
-	float: right;
-}
-#menu_nav {
-	padding: 0;
-}
+	/* Styles for the personal messages section.
+	------------------------------------------------- */
+	#personal_messages .labels {
+		padding: 0 0 0 1em;
+	}
+	#to_item_list_container div, #bcc_item_list_container div {
+		margin: 0;
+	}
 
-/* Level 3 submenu wrapper positioning. */
-.dropmenu li ul ul {
-	margin: -2em 3.1em 0 0;
-}
-/* This is a small fix for dropmenu icons */
-.dropmenu .main_icons, #profile_menu .main_icons, .dropmenu img {
-	margin: 0 -4px 0 8px;
-}
+	/* Styles for maintenance mode.
+	------------------------------------------------------- */
+	#maintenance_mode img.floatleft {
+		margin-left: 1em;
+	}
+	div#admin_menu {
+		padding-right: 0;
+	}
+	#admin_content {
+		clear: right;
+	}
+	.message_index_title {
+		margin-left: 40px;
+	}
 
-/* Hiding Level 3 submenu off hover. */
-.dropmenu li:hover ul ul, .dropmenu li ul ul, .dropmenu li:hover ul ul ul, .dropmenu li ul ul ul {
-	right: -9999px;
-	left: unset;
-}
-/* Reposition as visible on hover. */
-.dropmenu li li:hover ul, .dropmenu li li ul {
-	right: 11em;
-}
+	#detailedinfo dt, #tracking dt {
+		float: right;
+	}
+	#userstatus .smalltext, .pm_icon {
+		margin: 0 5px 0 0 !important;
+	}
+	/* h3 HD Icons */
+	h3.profile_hd {
+		padding: 8px 50px 8px 0;
+		background-position: 99% 50%;
+	}
 
-/* Indicator for additional levels. Best in the anchor so it stays visible on hover. */
-.dropmenu li li.subsections > a::after {
-	left: 10px;
-	right: auto;
-	content: '\25c4';
-}
+	/* Activity by time */
+	#activitytime {
+		clear: right;
+	}
+	.activity_stats li span {
+		border-width: 1px 0 0 1px;
+	}
+	.activity_stats li.last span {
+		border-left: none;
+	}
+	.profile_pie {
+		background-image: url(../images/stats_pie_rtl.png);
+		margin-right: 0;
+		margin-left: 1em;
+	}
+	.counter {
+		padding: 0.2em 0.2em 0.1em 0.5em;
+	}
 
-/* the main title. */
-h1.forumtitle {
-	float: right;
-}
-/* float these items to the left */
-#siteslogan, img#smflogo {
-	float: left;
-}
-/* Tweak the SMF logo */
-img#smflogo {
-	margin-right: 1em;
-}
+	#ip_list li.header, #ip_list li.ip {
+		float: right;
+	}
+	#creator dt {
+		float: right;
+	}
+	#creator dd {
+		float: right;
+	}
 
-/* Styles for the general looks of the theme.
-------------------------------------------------------- */
-.user {
-	padding-left: 0;
-	text-align: left;
-}
-#profile_menu .profile_user_info {
-	margin: 3px 10px 5px 0;
-}
-#profile_menu .profile_user_avatar img {
-	margin: 5px 10px 0 0;
-}
+	.ignoreboards ul {
+		margin: 0 1em 0 0;
+	}
+	.ignoreboards li {
+		float: right;
+	}
+	.generic_bar .bar, .progress_bar .bar {
+		left: unset;
+		right: 0;
+	}
+	tr.windowbg th.stats_month {
+		text-align: right;
+	}
 
-/* The framing graphics */
-#search_form {
-	text-align: left;
-}
+	#advanced_search dt {
+		float: right;
+	}
+	#advanced_search dd {
+		margin: 0 0.5em 0 0;
+	}
+	/* Boards picker */
+	#searchform fieldset p {
+		text-align: right;
+	}
+	#helpmain #messageindex {
+		clear: left;
+	}
 
-/* Poll results */
-#poll_options dl.options {
-	padding: 1em 2em 1em 2.5em;
-	margin: 0 0 1em 1em;
-}
-.keyinfo h5::after {
-	clear: left;
-}
-/* poster details and list of items */
-.poster h4, .poster ul {
-	padding: 0;
-	margin: 0;
-}
+	/* ManageBoards */
+	#manage_boards ul {
+		overflow: hidden;
+	}
+	#manage_boards li {
+		overflow: hidden;
+	}
 
-/* The quick buttons */
-ul.quickbuttons {
-	float: left;
-	clear: left;
-}
-ul.quickbuttons li {
-	float: right;
-}
-.quickbuttons li:last-child, .quickbuttons li:last-child:hover {
-	border-radius: 4px 1px 1px 4px;
-	padding-bottom: 0;
-}
-.quickbuttons li:first-child, .quickbuttons li:first-child:hover {
-	border-radius: 1px 4px 4px 1px;
-	padding-bottom: 0;
-	line-height: 1.9em;
-}
-.quickbuttons li.quick_edit, .quickbuttons li.post_options {
-	line-height: 1.9em;
-	position: relative;
-}
-.quickbuttons li ul {
-	text-align: right;
-	right: unset;
-	left: -1px;
-}
-/* The buttonrow */
-.buttonrow .button:last-child {
-	border-radius: 0;
-	border-right: 0;
-}
-.buttonrow .button:first-child {
-	border-radius: 0;
-	border-right: 1px solid var(--buttonrow-border-color);
-}
+	/* Styles for the moderation center.
+	------------------------------------------------- */
+	ul.moderation_notes li {
+		padding: 4px 4px 4px 0;
+	}
 
-.post_verification #verification_control {
-	margin: .3em 1em .3em 0;
-}
-.post {
-	clear: left;
-}
-#forumposts .modified {
-	float: right;
-}
-#moderationbuttons_strip ul {
-	margin: 0 0.2em 0 0;
-	padding: 0 1em 0 0;
-}
-/* The jump to box */
-#display_jump_to {
-	text-align: left;
-}
-#display_jump_to select {
-	margin: 0 5px 0 0;
-}
+	/* Code is a code do it LTR */
+	code.bbc_code, pre.file_content {
+		text-align: left;
+		direction: ltr;
+	}
 
-/* mlist */
-#mlist .website_url {
-	width: 80px;
-}
-
-/* Styles for edit poll section.
----------------------------------------------------- */
-#edit_poll fieldset input {
-	margin-right: 7em;
-}
-#edit_poll ul.poll_main li {
-	padding-right: 1em;
-}
-#edit_poll ul.poll_main input {
-	margin-right: 1em;
-}
-#edit_poll div.poll_options {
-	float: right;
-}
-#edit_poll ul.poll_main, dl.poll_options {
-	padding: 0 .7em 0 0;
-}
-#edit_poll dl.poll_options dt {
-	padding: 0 1em 0 0;
-}
-#edit_poll dl.poll_options dd input {
-	margin-right: 0;
-}
-
-/* Styles for the personal messages section.
-------------------------------------------------- */
-#personal_messages .labels {
-	padding: 0 0 0 1em;
-}
-#to_item_list_container div, #bcc_item_list_container div {
-	margin: 0;
-}
-
-.login dd {
-	float: right;
-}
-.login h3 img {
-	margin: 0 0 0.5em;
-}
-
-/* Styles for maintenance mode.
-------------------------------------------------------- */
-#maintenance_mode img.floatleft {
-	margin-left: 1em;
-}
-/* common for all admin sections */
-h3.titlebg img {
-	margin-left: 0.5em;
-}
-tr.titlebg td {
-	padding-right: 0.7em;
-}
-div#admin_menu {
-	padding-right: 0;
-}
-#admin_content {
-	clear: right;
-}
-
-/* Styles for generic tables.
-------------------------------------------------------- */
-#info_center .cat_bar, .table_grid tr.catbg th {
-	text-align: right;
-}
-.message_index_title {
-	margin-left: 40px;
-}
-.errorbox::before, .noticebox::before, .infobox::before {
-	left: 0;
-	right: 10px;
-}
-
-#detailedinfo dt, #tracking dt {
-	float: right;
-}
-#userstatus .smalltext, .pm_icon {
-	margin: 0 5px 0 0 !important;
-}
-/* h3 HD Icons */
-h3.profile_hd {
-	padding: 8px 50px 8px 0;
-	background-position: 99% 50%;
-}
-
-/* Activity by time */
-#activitytime {
-	clear: right;
-}
-.activity_stats li span {
-	border-width: 1px 0 0 1px;
-}
-.activity_stats li.last span {
-	border-left: none;
-}
-.profile_pie {
-	background-image: url(../images/stats_pie_rtl.png);
-	margin-right: 0;
-	margin-left: 1em;
-}
-.counter {
-	padding: 0.2em 0.2em 0.1em 0.5em;
-}
-
-#ip_list li.header, #ip_list li.ip {
-	float: right;
-}
-#creator dt {
-	float: right;
-}
-#creator dd {
-	float: right;
-}
-
-.ignoreboards ul {
-	margin: 0 1em 0 0;
-}
-.ignoreboards li {
-	float: right;
-}
-.infolinks {
-	min-width: 95%;
-	float: right;
-}
-.generic_bar .bar, .progress_bar .bar {
-	left: unset;
-	right: 0;
-}
-tr.windowbg th.stats_month, tr.windowbg td.stats_day {
-	text-align: right;
-}
-/* Only the windowbg half of this pair has a left-to-right rule to mirror;
-   the titlebg half is aligned by .lefttext, so it still needs flipping here. */
-#stats tr.titlebg th.lefttext {
-	text-align: right;
-}
-
-#advanced_search dt {
-	float: right;
-}
-#advanced_search dd {
-	margin: 0 0.5em 0 0;
-}
-/* Boards picker */
-#searchform fieldset p {
-	text-align: right;
-}
-#helpmain #messageindex {
-	clear: left;
-}
-
-/* Styles for the admincenter (reverse admin.css).
-------------------------------------------------- */
-/* common admin classes */
-#admin_content .button {
-	float: left;
-}
-
-#manage_boards .button {
-	margin: 2px 6px 0px 6px;
-}
-
-/* ManageBoards */
-#manage_boards ul {
-	overflow: hidden;
-}
-#manage_boards li {
-	overflow: hidden;
-}
-
-/* Styles for the moderation center.
-------------------------------------------------- */
-ul.moderation_notes li {
-	padding: 4px 4px 4px 0;
-}
-
-/* Code is a code do it LTR */
-code.bbc_code, pre.file_content {
-	text-align: left;
-	direction: ltr;
+	.menu_nav > li > a.active::before {
+		background: radial-gradient(circle at 0 0, transparent calc(var(--curve) - .5px), var(--dropmenu-bg_active) var(--curve));
+	}
+	div.cat_bar > h3.catbg::after {
+		background: radial-gradient(circle at 0 0, transparent calc(var(--curve) - .5px), var(--cat) var(--curve));
+		left: auto;
+		right: 100%;
+	}
+	.poster {
+		border-radius: 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0;
+	}
 }

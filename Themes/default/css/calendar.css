@@ -1,407 +1,411 @@
-/* Styles for the calendar section.
-------------------------------------------------- */
-#calendar {
-	overflow: hidden;
-}
-#calendar .windowbg {
-	box-shadow: none;
-	border-radius: 0;
-	box-sizing: content-box;
-	margin: 0;
-}
-/* Used to indicate the current day in the grid. */
-#main_grid .calendar_today span.day_text,
-#month_grid .calendar_today,
-.calendar_week tr.days_wrapper td.calendar_today:first-child {
-	font-weight: bold;
-}
-.calendar_today,
-td.days:hover {
-	background: var(--calendar-today-bg);
-}
-#month_grid {
-	width: 214px;
-	float: inline-start;
-	text-align: center;
-	overflow: hidden;
-	margin-right: 10px;
-}
-#month_grid h3 a {
-	padding: 0 6px 0 6px;
-}
-#month_grid table {
-	width: 100%;
-	margin-bottom: 12px;
-	border-collapse: collapse;
-	background: var(--window-bg);
-	border: 1px solid var(--window-border-color);
-}
-#main_grid {
-	overflow: auto;
-}
-#main_grid table {
-	width: 99.9%;
-	border-collapse: collapse;
-	background: var(--window-bg);
-	margin: 1px 0 0 0;
-	border: 1px solid var(--window-border-color);
-	overflow: auto;
-}
-#main_grid .cat_bar {
-	border-radius: 5px 5px 0 0;
-}
-#month_grid th:first-child {
-	background: var(--calendar-th-bg);
-}
-#month_grid th.days {
-	background: var(--calendar-th-bg);
-	font-size: smaller;
-}
-#month_grid th.days,
-#month_grid td.weeks {
-	padding: 2px;
-	text-align: center;
-}
-#month_grid td.weeks {
-	font-size: large;
-	background: var(--calendar-th-bg);
-	width: 5%;
-}
-#month_grid td.weeks a:hover {
-	text-decoration: underline;
-}
-#month_grid h3.catbg,
-#main_grid h3.catbg {
-	padding: 8px 6px 4px 6px;
-}
-#main_grid h3.catbg span {
-	display: block;
-	font-size: 1.5em;
-	margin: -3px 4px 0 4px;
-}
-#main_grid th:first-child {
-	background: var(--calendar-th-bg);
-}
-#main_grid th.days {
-	width: 14%;
-	padding: 5px 10px;
-	text-align: start;
-	background: var(--calendar-th-bg);
-}
-#main_grid td.weeks {
-	text-align: center;
-	font-weight: bold;
-	font-size: 1.8em;
-	background: var(--calendar-th-bg);
-	padding: 5px;
-}
-#main_grid td.weeks a:hover {
-	text-decoration: none;
-}
-/* Main Highlighting */
-#main_grid td.disabled,
-#month_grid td.disabled {
-	background: var(--calendar-disabled-bg);
-	border: 1px solid var(--window-border-color);
-}
-#main_grid td.events,
-#month_grid td.events {
-	background: var(--calendar-event-bg);
-}
-#main_grid td.holidays,
-#month_grid td.holidays {
-	background: var(--calendar-holiday-bg);
-}
-#main_grid td.birthdays,
-#month_grid td.birthdays {
-	background: var(--calendar-birthday-bg);
-}
-/* Special Case Highlighting */
-#main_grid td.events:hover,
-#month_grid td.events:hover,
-#month_grid td.calendar_today.events {
-	background: var(--calendar-event-bg_hover);
-}
-#main_grid td.holidays:hover,
-#month_grid td.holidays:hover,
-#month_grid td.calendar_today.holidays {
-	background: var(--calendar-holiday-bg_hover);
-}
-#main_grid td.birthdays:hover,
-#month_grid td.birthdays:hover,
-#month_grid td.calendar_today.birthdays {
-	background: var(--calendar-birthday-bg_hover);
-}
-#main_grid td.days,
-#month_grid td.days {
-	vertical-align: top;
-	text-align: start;
-	border-right: 1px solid var(--window-border-color);
-	border-bottom: 1px solid var(--window-border-color);
-}
-#main_grid td.days {
-	padding: 5px;
-}
-#month_grid td.days {
-	padding: 0;
-	width: 12.5%;
-	text-align: center;
-}
-#month_grid td.days a {
-	display: block;
-	padding: 5px;
-}
-#month_grid td.days a:hover {
-	text-decoration: none;
-	background: var(--calendar-day-bg_hover);
-}
-#main_grid tbody tr:nth-child(2) td.days,
-#month_grid tbody tr:nth-child(2) {
-	border-top: 1px solid var(--window-border-color);
-}
-#main_grid tbody tr.days_wrapper > td:nth-child(2),
-#month_grid tr.days_wrapper > td:nth-child(2) {
-	border-left: 1px solid var(--window-border-color);
-}
-#main_grid tr.days_wrapper:nth-child(2) > td.weeks {
-	border-top: 1px solid var(--window-border-color);
-}
-#main_grid table:last-child td.weeks {
-	border-bottom: 1px solid var(--window-border-color);
-}
-#main_grid tr:not(.days_wrapper) th,
-#main_grid tr:not(.days_wrapper) td {
-	min-height: 30px;
-}
-p.inline.holidays {
-	display: flex;
-	flex-flow: row wrap;
-}
-p.inline.holidays > span {
-	width: 300px;
-}
-#calendar_range,
-#calendar_navigation {
-	padding: 5px 0;
-	text-align: center;
-	max-width: 50%;
-	margin: auto;
-}
-#main_grid .act_day {
-	font-size: 12pt;
-}
-#main_grid .active_post_event > a {
-	color: var(--calendar-link-color);
-}
-div.week_month_title {
-	font-weight: bold;
-	font-size: xx-large;
-	margin: 0.8em 0 0.4em 0.15em;
-	line-height: 1.2em;
-}
-div.week_month_title a {
-	color: var(--calendar-title-link-color);
-}
-td.week_post {
-	vertical-align: middle !important;
-}
-div.week_add_event {
-	/* text-align: center; */
-}
-div.week_add_event > a {
-	/* font-size: x-large; */
-	color: var(--calendar-link-color);
-}
-div.week_add_event > a:hover {
-	color: var(--calendar-link-color_hover);
-}
-span.hidelink {
-	font-style: italic;
-}
-#view_button {
-	margin-top: -2px;
-	margin-left: inherit;
-}
-#main_grid .buttonrow,
-#main_grid .buttonlist {
-	margin: 5px 0;
-	padding: 0
-}
-#main_grid td.days,
-.calendar_week td.days {
-	height: 100px;
-	padding: 10px;
-}
-.modify_event:hover {
-	text-decoration: none;
-}
-.modify_event_links {
-	float: right;
-}
-.event_wrapper:not(:last-child) {
-	margin-bottom: 5px;
-	padding-bottom: 5px;
-	border-bottom: 1px solid var(--window-border-color);
-}
-.event_time, .event_location {
-	color: var(--calendar-event-meta-color);
-}
-.post_event_link {
-	vertical-align: middle;
-	height: 18px;
-	display: inline-block;
-}
-.active_post_event {
-	margin-top: 1em;
-}
+@layer smf.base, smf.look, smf.responsive, smf.rtl;
 
-/* Break long words in calendar table cells to avoid layout problems */
-#main_grid td.days {
-	-webkit-hyphens: auto;
-	-ms-hyphens: auto;
-	hyphens: auto;
-	word-wrap: break-word; /* IE fallback */
-	overflow-wrap: break-word;
-}
-
-/* The geek clocks at ?action=clock.
-------------------------------------------------- */
-/* A lamp is an empty <li>: the border and the fill are the whole of it. The
-/* nesting is a list of units, each holding a list of the bits it is made of. */
-#geek_clock,
-#geek_clock ul,
-#geek_time,
-#geek_time ul {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-#geek_clock,
-#geek_time {
-	margin-inline: auto;
-	width: fit-content;
-}
-#geek_clock li li,
-#geek_time li li {
-	block-size: 22px;
-	border: 1px solid currentColor;
-	border-radius: 50%;
-	inline-size: 22px;
-	margin: 2px;
-	opacity: 0.6;
-	transition: background 0.3s ease-in-out, opacity 0.3s ease-in-out;
-}
-#geek_clock li li.lit,
-#geek_time li li.lit {
-	background: currentColor;
-	opacity: 1;
-}
-/* BCD is read down each column, so the units stand side by side. The columns
-/* line up on their last lamp, which is the one worth a single unit in each. */
-#geek_clock.bcd {
-	align-items: end;
-	display: flex;
-}
-/* Hours, minutes and seconds are two columns each. Keep the pairs apart. */
-#geek_clock.bcd > li:nth-child(even) {
-	margin-inline-end: 20px;
-}
-/* The other two are read along each row instead. */
-#geek_clock.hms li li,
-#geek_clock.omfg li li,
-#geek_time li li {
-	display: inline-block;
-}
-
-/* At less than 1024px wide, #main_grid needs all the space it can get */
-@media (max-width: 1023px) {
-	#month_grid {
-		display: none;
+@layer smf.base {
+	/* Styles for the calendar section.
+	------------------------------------------------- */
+	#calendar {
+		overflow: hidden;
 	}
-}
-
-/* Small screens get the calendar in a vertical list */
-@media (max-width: 665px) {
-	#main_grid table {
-		border: none;
-		background: none;
-	}
-	#main_grid tr {
-		margin-bottom: 1em;
-	}
-	#main_grid tr:first-of-type {
-		display: none;
-	}
-	#main_grid tr:not(:first-of-type) {
-		display: block;
-	}
-	#main_grid td {
-		display: block;
-	}
-
-	#main_grid .calendar_table .days {
-		margin-top: 0;
-		height: auto;
-	}
-	#main_grid .calendar_table .days:not(.disabled) {
-		min-height: 45px;
-	}
-	#main_grid .calendar_table .weeks a::before {
-		content: attr(title);
-		font-size: 0.65em;
-		margin: 0 0.5em;
-		vertical-align: top;
-	}
-	#main_grid .calendar_table .weeks {
-		margin-top: 0;
-	}
-
-	#main_grid .calendar_week tr {
-		border: 1px solid var(--window-border-color) !important;
-	}
-	#main_grid .calendar_week td {
+	#calendar .windowbg {
+		box-shadow: none;
+		border-radius: 0;
+		box-sizing: content-box;
 		margin: 0;
-		height: auto;
-		border: none !important;
 	}
-	#main_grid .calendar_week .event_col::before,
-	#main_grid .calendar_week .holiday_col::before,
-	#main_grid .calendar_week .birthday_col::before {
-		content: attr(data-css-prefix);
+	/* Used to indicate the current day in the grid. */
+	#main_grid .calendar_today span.day_text,
+	#month_grid .calendar_today,
+	.calendar_week tr.days_wrapper td.calendar_today:first-child {
+		font-weight: bold;
 	}
-	#main_grid .calendar_week .holiday_col:empty {
-		display: none;
+	.calendar_today,
+	td.days:hover {
+		background: var(--calendar-today-bg);
 	}
-	#main_grid .calendar_week .birthday_col:empty {
-		display: none;
+	#month_grid {
+		width: 214px;
+		float: inline-start;
+		text-align: center;
+		overflow: hidden;
+		margin-right: 10px;
 	}
-	div.week_add_event {
-		display: inline-block;
+	#month_grid h3 a {
+		padding: 0 6px 0 6px;
 	}
-	div.week_add_event > a {
-		font-size: 1em;
+	#month_grid table {
+		width: 100%;
+		margin-bottom: 12px;
+		border-collapse: collapse;
+		background: var(--window-bg);
+		border: 1px solid var(--window-border-color);
+	}
+	#main_grid {
+		overflow: auto;
+	}
+	#main_grid table {
+		width: 99.9%;
+		border-collapse: collapse;
+		background: var(--window-bg);
+		margin: 1px 0 0 0;
+		border: 1px solid var(--window-border-color);
+		overflow: auto;
+	}
+	#main_grid .cat_bar {
+		border-radius: 5px 5px 0 0;
+	}
+	#month_grid th:first-child {
+		background: var(--calendar-th-bg);
+	}
+	#month_grid th.days {
+		background: var(--calendar-th-bg);
+		font-size: smaller;
+	}
+	#month_grid th.days,
+	#month_grid td.weeks {
+		padding: 2px;
+		text-align: center;
+	}
+	#month_grid td.weeks {
+		font-size: large;
+		background: var(--calendar-th-bg);
+		width: 5%;
+	}
+	#month_grid td.weeks a:hover {
 		text-decoration: underline;
 	}
-}
-
-@media (max-width: 639px) {
-	.calendar_top {
-		padding: 12px 8px;
+	#month_grid h3.catbg,
+	#main_grid h3.catbg {
+		padding: 8px 6px 4px 6px;
+	}
+	#main_grid h3.catbg span {
+		display: block;
+		font-size: 1.5em;
+		margin: -3px 4px 0 4px;
+	}
+	#main_grid th:first-child {
+		background: var(--calendar-th-bg);
+	}
+	#main_grid th.days {
+		width: 14%;
+		padding: 5px 10px;
+		text-align: start;
+		background: var(--calendar-th-bg);
+	}
+	#main_grid td.weeks {
+		text-align: center;
+		font-weight: bold;
+		font-size: 1.8em;
+		background: var(--calendar-th-bg);
+		padding: 5px;
+	}
+	#main_grid td.weeks a:hover {
+		text-decoration: none;
+	}
+	/* Main Highlighting */
+	#main_grid td.disabled,
+	#month_grid td.disabled {
+		background: var(--calendar-disabled-bg);
+		border: 1px solid var(--window-border-color);
+	}
+	#main_grid td.events,
+	#month_grid td.events {
+		background: var(--calendar-event-bg);
+	}
+	#main_grid td.holidays,
+	#month_grid td.holidays {
+		background: var(--calendar-holiday-bg);
+	}
+	#main_grid td.birthdays,
+	#month_grid td.birthdays {
+		background: var(--calendar-birthday-bg);
+	}
+	/* Special Case Highlighting */
+	#main_grid td.events:hover,
+	#month_grid td.events:hover,
+	#month_grid td.calendar_today.events {
+		background: var(--calendar-event-bg_hover);
+	}
+	#main_grid td.holidays:hover,
+	#month_grid td.holidays:hover,
+	#month_grid td.calendar_today.holidays {
+		background: var(--calendar-holiday-bg_hover);
+	}
+	#main_grid td.birthdays:hover,
+	#month_grid td.birthdays:hover,
+	#month_grid td.calendar_today.birthdays {
+		background: var(--calendar-birthday-bg_hover);
+	}
+	#main_grid td.days,
+	#month_grid td.days {
+		vertical-align: top;
+		text-align: start;
+		border-right: 1px solid var(--window-border-color);
+		border-bottom: 1px solid var(--window-border-color);
+	}
+	#main_grid td.days {
+		padding: 5px;
+	}
+	#month_grid td.days {
+		padding: 0;
+		width: 12.5%;
+		text-align: center;
+	}
+	#month_grid td.days a {
+		display: block;
+		padding: 5px;
+	}
+	#month_grid td.days a:hover {
+		text-decoration: none;
+		background: var(--calendar-day-bg_hover);
+	}
+	#main_grid tbody tr:nth-child(2) td.days,
+	#month_grid tbody tr:nth-child(2) {
+		border-top: 1px solid var(--window-border-color);
+	}
+	#main_grid tbody tr.days_wrapper > td:nth-child(2),
+	#month_grid tr.days_wrapper > td:nth-child(2) {
+		border-left: 1px solid var(--window-border-color);
+	}
+	#main_grid tr.days_wrapper:nth-child(2) > td.weeks {
+		border-top: 1px solid var(--window-border-color);
+	}
+	#main_grid table:last-child td.weeks {
+		border-bottom: 1px solid var(--window-border-color);
+	}
+	#main_grid tr:not(.days_wrapper) th,
+	#main_grid tr:not(.days_wrapper) td {
+		min-height: 30px;
+	}
+	p.inline.holidays {
+		display: flex;
+		flex-flow: row wrap;
+	}
+	p.inline.holidays > span {
+		width: 300px;
 	}
 	#calendar_range,
 	#calendar_navigation {
-		max-width: none;
+		padding: 5px 0;
+		text-align: center;
+		max-width: 50%;
+		margin: auto;
 	}
-}
-@media (max-width: 539px) {
-	#calendar_range {
-		clear: both;
-		padding: 10px 0 0;
+	#main_grid .act_day {
+		font-size: 12pt;
 	}
-}
-@media (max-width: 479px) {
-	#calendar_navigation {
-		clear: both;
-		padding: 10px 0 0;
+	#main_grid .active_post_event > a {
+		color: var(--calendar-link-color);
+	}
+	div.week_month_title {
+		font-weight: bold;
+		font-size: xx-large;
+		margin: 0.8em 0 0.4em 0.15em;
+		line-height: 1.2em;
+	}
+	div.week_month_title a {
+		color: var(--calendar-title-link-color);
+	}
+	td.week_post {
+		vertical-align: middle !important;
+	}
+	div.week_add_event {
+		/* text-align: center; */
+	}
+	div.week_add_event > a {
+		/* font-size: x-large; */
+		color: var(--calendar-link-color);
+	}
+	div.week_add_event > a:hover {
+		color: var(--calendar-link-color_hover);
+	}
+	span.hidelink {
+		font-style: italic;
+	}
+	#view_button {
+		margin-top: -2px;
+		margin-left: inherit;
+	}
+	#main_grid .buttonrow,
+	#main_grid .buttonlist {
+		margin: 5px 0;
+		padding: 0
+	}
+	#main_grid td.days,
+	.calendar_week td.days {
+		height: 100px;
+		padding: 10px;
+	}
+	.modify_event:hover {
+		text-decoration: none;
+	}
+	.modify_event_links {
+		float: right;
+	}
+	.event_wrapper:not(:last-child) {
+		margin-bottom: 5px;
+		padding-bottom: 5px;
+		border-bottom: 1px solid var(--window-border-color);
+	}
+	.event_time, .event_location {
+		color: var(--calendar-event-meta-color);
+	}
+	.post_event_link {
+		vertical-align: middle;
+		height: 18px;
+		display: inline-block;
+	}
+	.active_post_event {
+		margin-top: 1em;
+	}
+
+	/* Break long words in calendar table cells to avoid layout problems */
+	#main_grid td.days {
+		-webkit-hyphens: auto;
+		-ms-hyphens: auto;
+		hyphens: auto;
+		word-wrap: break-word; /* IE fallback */
+		overflow-wrap: break-word;
+	}
+
+	/* The geek clocks at ?action=clock.
+	------------------------------------------------- */
+	/* A lamp is an empty <li>: the border and the fill are the whole of it. The
+	/* nesting is a list of units, each holding a list of the bits it is made of. */
+	#geek_clock,
+	#geek_clock ul,
+	#geek_time,
+	#geek_time ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	#geek_clock,
+	#geek_time {
+		margin-inline: auto;
+		width: fit-content;
+	}
+	#geek_clock li li,
+	#geek_time li li {
+		block-size: 22px;
+		border: 1px solid currentColor;
+		border-radius: 50%;
+		inline-size: 22px;
+		margin: 2px;
+		opacity: 0.6;
+		transition: background 0.3s ease-in-out, opacity 0.3s ease-in-out;
+	}
+	#geek_clock li li.lit,
+	#geek_time li li.lit {
+		background: currentColor;
+		opacity: 1;
+	}
+	/* BCD is read down each column, so the units stand side by side. The columns
+	/* line up on their last lamp, which is the one worth a single unit in each. */
+	#geek_clock.bcd {
+		align-items: end;
+		display: flex;
+	}
+	/* Hours, minutes and seconds are two columns each. Keep the pairs apart. */
+	#geek_clock.bcd > li:nth-child(even) {
+		margin-inline-end: 20px;
+	}
+	/* The other two are read along each row instead. */
+	#geek_clock.hms li li,
+	#geek_clock.omfg li li,
+	#geek_time li li {
+		display: inline-block;
+	}
+
+	/* At less than 1024px wide, #main_grid needs all the space it can get */
+	@media (max-width: 1023px) {
+		#month_grid {
+			display: none;
+		}
+	}
+
+	/* Small screens get the calendar in a vertical list */
+	@media (max-width: 665px) {
+		#main_grid table {
+			border: none;
+			background: none;
+		}
+		#main_grid tr {
+			margin-bottom: 1em;
+		}
+		#main_grid tr:first-of-type {
+			display: none;
+		}
+		#main_grid tr:not(:first-of-type) {
+			display: block;
+		}
+		#main_grid td {
+			display: block;
+		}
+
+		#main_grid .calendar_table .days {
+			margin-top: 0;
+			height: auto;
+		}
+		#main_grid .calendar_table .days:not(.disabled) {
+			min-height: 45px;
+		}
+		#main_grid .calendar_table .weeks a::before {
+			content: attr(title);
+			font-size: 0.65em;
+			margin: 0 0.5em;
+			vertical-align: top;
+		}
+		#main_grid .calendar_table .weeks {
+			margin-top: 0;
+		}
+
+		#main_grid .calendar_week tr {
+			border: 1px solid var(--window-border-color) !important;
+		}
+		#main_grid .calendar_week td {
+			margin: 0;
+			height: auto;
+			border: none !important;
+		}
+		#main_grid .calendar_week .event_col::before,
+		#main_grid .calendar_week .holiday_col::before,
+		#main_grid .calendar_week .birthday_col::before {
+			content: attr(data-css-prefix);
+		}
+		#main_grid .calendar_week .holiday_col:empty {
+			display: none;
+		}
+		#main_grid .calendar_week .birthday_col:empty {
+			display: none;
+		}
+		div.week_add_event {
+			display: inline-block;
+		}
+		div.week_add_event > a {
+			font-size: 1em;
+			text-decoration: underline;
+		}
+	}
+
+	@media (max-width: 639px) {
+		.calendar_top {
+			padding: 12px 8px;
+		}
+		#calendar_range,
+		#calendar_navigation {
+			max-width: none;
+		}
+	}
+	@media (max-width: 539px) {
+		#calendar_range {
+			clear: both;
+			padding: 10px 0 0;
+		}
+	}
+	@media (max-width: 479px) {
+		#calendar_navigation {
+			clear: both;
+			padding: 10px 0 0;
+		}
 	}
 }

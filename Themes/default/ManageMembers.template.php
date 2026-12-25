@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * The admin member search form
  */
+if (!function_exists('template_search_members')) {
 function template_search_members()
 {
 	echo '
@@ -215,10 +216,12 @@ function template_search_members()
 			<input type="submit" value="', Lang::getTxt('search', file: 'General'), '" class="button">
 		</form>';
 }
+}
 
 /**
  * The admin member list.
  */
+if (!function_exists('template_admin_browse')) {
 function template_admin_browse()
 {
 	template_show_list('approve_list');
@@ -296,4 +299,5 @@ function template_admin_browse()
 			<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 		</form>';
 	}
+}
 }
