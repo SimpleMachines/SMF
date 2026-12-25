@@ -79,6 +79,8 @@ SMF\Config::$language = 'en_US';
 SMF\Config::$boardurl = 'test.local';
 SMF\Config::$scripturl = 'test.local/index.php';
 
+\SMF\Config::load();
+
 // Populate SMF\Config::$modSettings with default values.
 SMF\Lang::load('General+Maintenance', SMF\Config::$language);
 
@@ -106,3 +108,6 @@ $replacements['{$default_reserved_names}'] = strtr($replacements['{$default_rese
 foreach ((new \ReflectionClass(SMF\Db\Schema\v3_0\Settings::class))->getDefaultProperties()['initial_data'] as $setting) {
 	SMF\Config::$modSettings[$setting['variable']] = is_numeric($setting['value']) ? $setting['value'] + 0 : strtr($setting['value'], $replacements);
 }
+
+// Nomen est omen.
+$_SERVER['HTTP_USER_AGENT'] = SMF_USER_AGENT;
