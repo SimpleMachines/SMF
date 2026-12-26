@@ -1768,6 +1768,12 @@ class Theme
 
 		// Did we already do this?
 		$minified_file = self::$current->settings['theme_dir'] . '/' . ($type == 'css' ? 'css' : 'scripts') . '/minified_' . $hash . '.' . $type;
+
+		// If the destination directory is missing, use the original files.
+		if (!is_dir(dirname($minified_file))) {
+			return $data;
+		}
+
 		$already_exists = file_exists($minified_file);
 
 		// Already done?
