@@ -262,13 +262,13 @@ function setPassword2()
 	if (empty($_POST['code']) || substr($realCode, 0, 10) !== substr(md5($_POST['code']), 0, 10) || $issuedTime + 3600 < time())
 	{
 		// Stop brute force attacks like this.
-		validatePasswordFlood($_POST['u'], $flood_value, false);
+		validatePasswordFlood($_POST['u'], $username, $flood_value, false);
 
 		fatal_error($txt['invalid_activation_code'], false);
 	}
 
 	// Just in case, flood control.
-	validatePasswordFlood($_POST['u'], $flood_value, true);
+	validatePasswordFlood($_POST['u'], $username, $flood_value, true);
 
 	// User validated.  Update the database!
 	updateMemberData($_POST['u'], array('validation_code' => '', 'passwd' => hash_password($username, $_POST['passwrd1'])));
