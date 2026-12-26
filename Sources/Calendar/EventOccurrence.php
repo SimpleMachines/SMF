@@ -178,6 +178,7 @@ class EventOccurrence implements \ArrayAccess
 			// that needs to change.
 			if (
 				(string) ($this->adjustment->offset ?? '') === (string) ($adjustment->offset ?? '')
+				&& ($this->adjustment->offset->invert ?? 0) === ($adjustment->offset->invert ?? 0)
 				&& (string) ($this->adjustment->duration ?? '') === (string) ($adjustment->duration ?? '')
 				&& (string) ($this->adjustment->location ?? '') === (string) ($adjustment->location ?? '')
 				&& (string) ($this->adjustment->title ?? '') === (string) ($adjustment->title ?? '')
