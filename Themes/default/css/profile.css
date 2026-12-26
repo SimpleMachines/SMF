@@ -1,203 +1,207 @@
-/* Styles for the profile.
-/*
-/* Loaded by SMF\Actions\Profile\Main only when a profile is being shown, so
-/* nothing here reaches any other page and none of it needs to.
-/*
-/* What lives here is what only the profile draws. Plenty of the profile's
-/* appearance still comes from index.css, because the profile shares it: the
-/* post list it renders is the same one the moderation centre, personal
-/* messages, recent posts and search render, the board picker is shared with
-/* search, and the paid subscription, theme picker and theme settings blocks
-/* belong to the admin centre rather than to a member looking at their own
-/* page. Those stay where every page can see them. */
+@layer smf.base, smf.look, smf.responsive, smf.rtl;
 
-/* The basic user info on the left */
-#basicinfo {
-	width: 20%;
-	float: inline-start;
-}
+@layer smf.base {
+	/* Styles for the profile.
+	/*
+	/* Loaded by SMF\Actions\Profile\Main only when a profile is being shown, so
+	/* nothing here reaches any other page and none of it needs to.
+	/*
+	/* What lives here is what only the profile draws. Plenty of the profile's
+	/* appearance still comes from index.css, because the profile shares it: the
+	/* post list it renders is the same one the moderation centre, personal
+	/* messages, recent posts and search render, the board picker is shared with
+	/* search, and the paid subscription, theme picker and theme settings blocks
+	/* belong to the admin centre rather than to a member looking at their own
+	/* page. Those stay where every page can see them. */
 
-#detailedinfo {
-	width: 79.5%;
-	float: inline-end;
-}
+	/* The basic user info on the left */
+	#basicinfo {
+		width: 20%;
+		float: inline-start;
+	}
 
-#basicinfo > * {
-	margin-bottom: 3px;
-}
+	#detailedinfo {
+		width: 79.5%;
+		float: inline-end;
+	}
 
-#basicinfo h4 {
-	font-size: 1.4em;
-	font-weight: normal;
-	-webkit-hyphens: auto;
-	-ms-hyphens: auto;
-	hyphens: auto;
-	word-wrap: break-word; /* IE fallback */
-	overflow-wrap: break-word;
-}
+	#basicinfo > * {
+		margin-bottom: 3px;
+	}
 
-#basicinfo h4 span.position {
-	font-size: 0.8em;
-	display: block;
-}
+	#basicinfo h4 {
+		font-size: 1.4em;
+		font-weight: normal;
+		-webkit-hyphens: auto;
+		-ms-hyphens: auto;
+		hyphens: auto;
+		word-wrap: break-word; /* IE fallback */
+		overflow-wrap: break-word;
+	}
 
-#basicinfo ul {
-	list-style-type: none;
-}
+	#basicinfo h4 span.position {
+		font-size: 0.8em;
+		display: block;
+	}
 
-#basicinfo .icon_fields li {
-	display: block;
-	float: inline-start;
-	margin-inline-end: 5px;
-	height: 20px;
-}
+	#basicinfo ul {
+		list-style-type: none;
+	}
 
-#basicinfo #userstatus {
-	display: block;
-	clear: both;
-}
+	#basicinfo .icon_fields li {
+		display: block;
+		float: inline-start;
+		margin-inline-end: 5px;
+		height: 20px;
+	}
 
-#basicinfo #userstatus img {
-	vertical-align: middle;
-}
+	#basicinfo #userstatus {
+		display: block;
+		clear: both;
+	}
 
-#detailedinfo dl, #tracking dl {
-	clear: right;
-	overflow: auto;
-	margin: 0 0 18px 0;
-	padding: 0 0 15px 0;
-	border-bottom: 1px var(--detailedinfo-border-color) solid;
-}
+	#basicinfo #userstatus img {
+		vertical-align: middle;
+	}
 
-#detailedinfo dt, #tracking dt {
-	width: 35%;
-	margin: 0 0 3px 0;
-	font-weight: bold;
-	color: var(--profile-dt-color);
-}
+	#detailedinfo dl, #tracking dl {
+		clear: right;
+		overflow: auto;
+		margin: 0 0 18px 0;
+		padding: 0 0 15px 0;
+		border-bottom: 1px var(--detailedinfo-border-color) solid;
+	}
 
-#detailedinfo dd, #tracking dd {
-	width: 65%;
-	float: left;
-	margin: 0 0 3px 0;
-}
+	#detailedinfo dt, #tracking dt {
+		width: 35%;
+		margin: 0 0 3px 0;
+		font-weight: bold;
+		color: var(--profile-dt-color);
+	}
 
-#detailedinfo dl.settings:last-of-type {
-	border-bottom: 0;
-}
+	#detailedinfo dd, #tracking dd {
+		width: 65%;
+		float: left;
+		margin: 0 0 3px 0;
+	}
 
-#detailedinfo dt.clear {
-	width: 100%;
-}
+	#detailedinfo dl.settings:last-of-type {
+		border-bottom: 0;
+	}
 
-#personal_picture {
-	display: block;
-	margin-bottom: 4px;
-}
+	#detailedinfo dt.clear {
+		width: 100%;
+	}
 
-#avatar_server_stored div {
-	float: inline-start;
-}
+	#personal_picture {
+		display: block;
+		margin-bottom: 4px;
+	}
 
-#avatar_upload {
-	overflow: auto;
-}
+	#avatar_server_stored div {
+		float: inline-start;
+	}
 
-#smileypr {
-	margin-left: 10px;
-}
+	#avatar_upload {
+		overflow: auto;
+	}
 
-.edit_avatar_img {
-	margin: 0 0 1em;
-}
+	#smileypr {
+		margin-left: 10px;
+	}
 
-/* Activity by time */
-#activitytime {
-	margin: 6px 0;
-}
+	.edit_avatar_img {
+		margin: 0 0 1em;
+	}
 
-.activity_stats {
-	margin: 10px 0;
-}
+	/* Activity by time */
+	#activitytime {
+		margin: 6px 0;
+	}
 
-.activity_stats li {
-	width: 4.16%;
-	float: inline-start;
-	text-align: center;
-}
+	.activity_stats {
+		margin: 10px 0;
+	}
 
-.activity_stats li span {
-	display: block;
-	border: 1px solid var(--activitystats-border-color);
-	border-left: none;
-	border-right: none;
-	background: var(--activitystats-bg);
-}
+	.activity_stats li {
+		width: 4.16%;
+		float: inline-start;
+		text-align: center;
+	}
 
-.activity_stats li.last span {
-	border-right: none;
-}
+	.activity_stats li span {
+		display: block;
+		border: 1px solid var(--activitystats-border-color);
+		border-left: none;
+		border-right: none;
+		background: var(--activitystats-bg);
+	}
 
-.activity_stats li .generic_bar {
-	height: 100px;
-	border-bottom: none;
-	border-bottom-left-radius: 0;
-	border-bottom-right-radius: 0;
-	margin: 0 auto;
-}
+	.activity_stats li.last span {
+		border-right: none;
+	}
 
-.activity_stats li .generic_bar span {
-	position: absolute;
-	top: -1000em;
-	left: -1000em;
-}
+	.activity_stats li .generic_bar {
+		height: 100px;
+		border-bottom: none;
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+		margin: 0 auto;
+	}
 
-.profile_pie {
-	background: url(../images/stats_pie.png);
-	background-size: auto 20px;
-	float: inline-start;
-	height: 20px;
-	width: 20px;
-	margin: 0 12px 0 0;
-	text-indent: -1000em;
-}
+	.activity_stats li .generic_bar span {
+		position: absolute;
+		top: -1000em;
+		left: -1000em;
+	}
 
-/* Signature preview */
+	.profile_pie {
+		background: url(../images/stats_pie.png);
+		background-size: auto 20px;
+		float: inline-start;
+		height: 20px;
+		width: 20px;
+		margin: 0 12px 0 0;
+		text-indent: -1000em;
+	}
 
-#preview_signature, #preview_signature_display {
-	width: 100%;
-	overflow: hidden;
-}
+	/* Signature preview */
 
-/* Issue a warning */
-#warn_body {
-	width: 100%;
-	font-size: 0.9em;
-}
+	#preview_signature, #preview_signature_display {
+		width: 100%;
+		overflow: hidden;
+	}
 
-#warn_temp {
-	font-size: smaller;
-}
+	/* Issue a warning */
+	#warn_body {
+		width: 100%;
+		font-size: 0.9em;
+	}
 
-/* Warning level bar */
-.warning_level {
-	text-align: center;
-	font-weight: bold;
-	max-width: 250px;
-}
+	#warn_temp {
+		font-size: smaller;
+	}
 
-.warning_level.none .bar {
-	background-color: var(--warninglevel-bg_none);
-}
+	/* Warning level bar */
+	.warning_level {
+		text-align: center;
+		font-weight: bold;
+		max-width: 250px;
+	}
 
-.warning_level.watched .bar {
-	background-color: var(--warninglevel-bg_watched);
-}
+	.warning_level.none .bar {
+		background-color: var(--warninglevel-bg_none);
+	}
 
-.warning_level.moderated .bar {
-	background-color: var(--warninglevel-bg_moderated);
-}
+	.warning_level.watched .bar {
+		background-color: var(--warninglevel-bg_watched);
+	}
 
-.warning_level.muted .bar {
-	background-color: var(--warninglevel-bg_muted);
+	.warning_level.moderated .bar {
+		background-color: var(--warninglevel-bg_moderated);
+	}
+
+	.warning_level.muted .bar {
+		background-color: var(--warninglevel-bg_muted);
+	}
 }

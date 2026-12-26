@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * A form for creating and/or editing a poll.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	if (!empty(Utils::$context['poll_error']['messages'])) {
@@ -138,4 +139,5 @@ function template_main()
 			<input type="hidden" name="' . Utils::$context['session_var'] . '" value="' . Utils::$context['session_id'] . '">
 		</form>
 	</div><!-- #edit_poll -->';
+}
 }

@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * This contains the HTML for the menu bar at the top of the admin center.
  */
+if (!function_exists('template_generic_menu_dropdown_above')) {
 function template_generic_menu_dropdown_above()
 {
 	// Which menu are we rendering?
@@ -26,49 +27,44 @@ function template_generic_menu_dropdown_above()
 	$menu_context = &Utils::$context['menu_data_' . Utils::$context['cur_menu_id']];
 	$menu_label = isset(Utils::$context['admin_menu_name']) ? Lang::getTxt('admin_center', file: 'General') : (isset(Utils::$context['moderation_menu_name']) ? Lang::getTxt('moderation_center', file: 'ModerationCenter') : '');
 
-	// Load the menu
-	// Add mobile menu as well
+	// The menu sits beside the content. On a small screen it folds into one button.
 	echo '
-	<nav id="genericmenu" aria-label="', Lang::getTxt('mobile_generic_menu', ['label' => $menu_label], file: 'General'), '">
-		<a class="mobile_generic_menu_', Utils::$context['cur_menu_id'], '">
-			<span class="menu_icon"></span>
-			<span class="text_menu">', Lang::getTxt('mobile_generic_menu', ['label' => $menu_label], file: 'General'), '</span>
-		</a>
-		<div id="mobile_generic_menu_', Utils::$context['cur_menu_id'], '" class="popup_container">
-			<div class="popup_window description">
-				<div class="popup_heading">
-					', Lang::getTxt('mobile_generic_menu', ['label' => $menu_label], file: 'General'), '
-					<a href="javascript:void(0);" class="main_icons hide_popup"></a>
-				</div>
-				', template_generic_menu($menu_context), '
-			</div>
-		</div>
-	</nav>
-	<script>
-		$( ".mobile_generic_menu_', Utils::$context['cur_menu_id'], '" ).click(function() {
-			$( "#mobile_generic_menu_', Utils::$context['cur_menu_id'], '" ).show();
-			});
-		$( ".hide_popup" ).click(function() {
-			$( "#mobile_generic_menu_', Utils::$context['cur_menu_id'], '" ).hide();
-		});
-	</script>';
+	<div class="side_layout">
+		<nav id="genericmenu" aria-label="', Lang::getTxt('mobile_generic_menu', ['label' => $menu_label], file: 'General'), '">
+			<button type="button" class="button side_toggle" aria-expanded="false" aria-controls="side_nav_', Utils::$context['cur_menu_id'], '">
+				', Lang::getTxt('mobile_generic_menu', ['label' => $menu_label], file: 'General'), '
+				<span class="menu_icon"></span>
+			</button>
+			<div class="side_nav" id="side_nav_', Utils::$context['cur_menu_id'], '">';
 
-	// This is the main table - we need it so we can keep the content to the right of it.
+	// The function is in Admin.template.php, but this template is used elsewhere too.
+	if (function_exists('template_admin_quick_search') && isset(Utils::$context['admin_menu_name'])) {
+		template_admin_quick_search();
+	}
+
+	template_generic_menu($menu_context);
+
 	echo '
-				<div id="admin_content">';
+			</div>
+		</nav>
+		<div id="admin_content">';
 
 	// It's possible that some pages have their own tabs they wanna force...
 // 	if (!empty(Utils::$context['tabs']))
 	template_generic_menu_tabs($menu_context);
 }
+}
 
 /**
  * Part of the admin layer - used with generic_menu_dropdown_above to close the admin content div.
  */
+if (!function_exists('template_generic_menu_dropdown_below')) {
 function template_generic_menu_dropdown_below()
 {
 	echo '
-				</div><!-- #admin_content -->';
+		</div><!-- #admin_content -->
+	</div><!-- .side_layout -->';
+}
 }
 
 /**
@@ -76,20 +72,25 @@ function template_generic_menu_dropdown_below()
  *
  * @param array $menu_context An array of menu information
  */
+if (!function_exists('template_generic_menu')) {
 function template_generic_menu(&$menu_context)
 {
-	echo '
-				<div class="generic_menu">
-					<ul class="dropmenu dropdown_menu_', Utils::$context['cur_menu_id'], '">';
+	if (template_menu_position() === 'top') {
+		template_generic_menu_top($menu_context);
 
-	// Main areas first.
-	foreach ($menu_context['sections'] as $section) {
+		return;
+	}
+
+	// Long menus keep only the current section open. Short ones can show everything.
+	$open_all = array_sum(array_map(fn($section) => count($section['areas'] ?? []), $menu_context['sections'])) <= 16;
+
+	foreach ($menu_context['sections'] as $section_id => $section) {
 		echo '
-						<li ', !empty($section['areas']) ? 'class="subsections"' : '', '><a class="', !empty($section['selected']) ? 'active ' : '', '" href="', $section['url'], $menu_context['extra_parameters'], '">', $section['title'], !empty($section['amt']) ? ' <span class="amt">' . $section['amt'] . '</span>' : '', '</a>
-							<ul>';
+				<details class="side_section section_', $section_id, '"', $open_all || !empty($section['selected']) ? ' open' : '', '>
+					<summary>', $section['title'], !empty($section['amt']) ? ' <span class="amt">' . $section['amt'] . '</span>' : '', '</summary>
+					<ul>';
 
-		// For every area of this section show a link to that area (bold if it's currently selected.)
-		// @todo Code for additional_items class was deprecated and has been removed. Suggest following up in Sources if required.
+		// For every area of this section show a link to that area.
 		foreach ($section['areas'] as $i => $area) {
 			// Not supposed to be printed?
 			if (empty($area['label'])) {
@@ -97,47 +98,86 @@ function template_generic_menu(&$menu_context)
 			}
 
 			echo '
-								<li', !empty($area['subsections']) && empty($area['hide_subsections']) ? ' class="subsections"' : '', '>
-									<a class="', $area['icon_class'], !empty($area['selected']) ? ' chosen ' : '', '" href="', ($area['url'] ?? $menu_context['base_url'] . ';area=' . $i), $menu_context['extra_parameters'], '">', $area['icon'], $area['label'], !empty($area['amt']) ? ' <span class="amt">' . $area['amt'] . '</span>' : '', '</a>';
+						<li>
+							<a class="', $area['icon_class'], !empty($area['selected']) ? ' chosen' : '', '"', !empty($area['selected']) ? ' aria-current="page"' : '', ' href="', ($area['url'] ?? $menu_context['base_url'] . ';area=' . $i), $menu_context['extra_parameters'], '">', $area['label'], !empty($area['amt']) ? ' <span class="amt">' . $area['amt'] . '</span>' : '', '</a>
+						</li>';
 
-			// Is this the current area, or just some area?
+			// Its subsections become the tabs above the content.
 			if (!empty($area['selected']) && empty(Utils::$context['tabs'])) {
 				Utils::$context['tabs'] = $area['subsections'] ?? [];
+				Utils::$context['tabs_title'] = $area['label'];
+			}
+		}
+
+		echo '
+					</ul>
+				</details>';
+	}
+}
+}
+
+/**
+ * The same menu along the top, with drop-downs for the areas and what is in them.
+ *
+ * @param array $menu_context An array of menu information
+ */
+if (!function_exists('template_generic_menu_top')) {
+function template_generic_menu_top(&$menu_context)
+{
+	echo '
+				<ul class="dropmenu dropdown_menu_', Utils::$context['cur_menu_id'], '">';
+
+	foreach ($menu_context['sections'] as $section) {
+		echo '
+					<li', !empty($section['areas']) ? ' class="subsections"' : '', '>
+						<a', !empty($section['selected']) ? ' class="active"' : '', ' href="', $section['url'], $menu_context['extra_parameters'], '">', $section['title'], !empty($section['amt']) ? ' <span class="amt">' . $section['amt'] . '</span>' : '', '</a>
+						<ul>';
+
+		foreach ($section['areas'] as $i => $area) {
+			// Not supposed to be printed?
+			if (empty($area['label'])) {
+				continue;
 			}
 
-			// Are there any subsections?
-			if (!empty($area['subsections']) && empty($area['hide_subsections'])) {
+			$area_url = $area['url'] ?? $menu_context['base_url'] . ';area=' . $i;
+			$subsections = !empty($area['hide_subsections']) ? [] : array_filter($area['subsections'] ?? [], fn($sub) => empty($sub['disabled']));
+
+			echo '
+							<li', !empty($subsections) ? ' class="subsections"' : '', '>
+								<a class="', $area['icon_class'], !empty($area['selected']) ? ' chosen' : '', '" href="', $area_url, $menu_context['extra_parameters'], '">', $area['icon'], $area['label'], !empty($area['amt']) ? ' <span class="amt">' . $area['amt'] . '</span>' : '', '</a>';
+
+			if (!empty($area['selected']) && empty(Utils::$context['tabs'])) {
+				Utils::$context['tabs'] = $area['subsections'] ?? [];
+				Utils::$context['tabs_title'] = $area['label'];
+			}
+
+			if (!empty($subsections)) {
 				echo '
-									<ul>';
+								<ul>';
 
-				foreach ($area['subsections'] as $sa => $sub) {
-					if (!empty($sub['disabled'])) {
-						continue;
-					}
-
-					$url = $sub['url'] ?? ($area['url'] ?? $menu_context['base_url'] . ';area=' . $i) . ';sa=' . $sa;
-
+				foreach ($subsections as $sa => $sub) {
 					echo '
-										<li>
-											<a ', !empty($sub['selected']) ? 'class="chosen" ' : '', ' href="', $url, $menu_context['extra_parameters'], '">', $sub['label'], !empty($sub['amt']) ? ' <span class="amt">' . $sub['amt'] . '</span>' : '', '</a>
-										</li>';
+									<li>
+										<a', !empty($sub['selected']) ? ' class="chosen"' : '', ' href="', $sub['url'] ?? $area_url . ';sa=' . $sa, $menu_context['extra_parameters'], '">', $sub['label'], !empty($sub['amt']) ? ' <span class="amt">' . $sub['amt'] . '</span>' : '', '</a>
+									</li>';
 				}
 
 				echo '
-									</ul>';
+								</ul>';
 			}
 
 			echo '
-								</li>';
+							</li>';
 		}
+
 		echo '
-							</ul>
-						</li>';
+						</ul>
+					</li>';
 	}
 
 	echo '
-					</ul><!-- .dropmenu -->
-				</div><!-- .generic_menu -->';
+				</ul>';
+}
 }
 
 /**
@@ -145,15 +185,29 @@ function template_generic_menu(&$menu_context)
  *
  * @param array $menu_context An array of menu context data
  */
+if (!function_exists('template_generic_menu_tabs')) {
 function template_generic_menu_tabs(&$menu_context)
 {
 	// Handy shortcut.
 	$tab_context = $menu_context['tab_data'];
 
+	// Some pages have tabs but forget to say so. The side menu does not list what is
+	// inside each area, so without this there would be no way to reach them.
+	if (empty($tab_context['title']) && !empty(Utils::$context['tabs']) && !empty(Utils::$context['tabs_title'])) {
+		$tab_context['title'] = Utils::$context['tabs_title'];
+	}
+
 	if (!empty($tab_context['title'])) {
 		echo '
-					<div class="cat_bar">
-						<h3 class="catbg">';
+					<div class="display_head">';
+
+		// The front page of the admin center lets you choose where the menu goes.
+		if (($_REQUEST['action'] ?? '') === 'admin' && ($menu_context['current_area'] ?? '') === 'index') {
+			template_menu_switch();
+		}
+
+		echo '
+						<h2 class="display_title">';
 
 		// Exactly how many tabs do we have?
 		if (!empty(Utils::$context['tabs'])) {
@@ -228,26 +282,9 @@ function template_generic_menu_tabs(&$menu_context)
 		}
 
 		echo '
-						</h3>';
-
-		// The function is in Admin.template.php, but since this template is used
-		// elsewhere too better check if the function is available. It goes after
-		// the heading: .cat_bar is a flex row, so the search box lands at the end
-		// of it by being last, not by floating.
-		if (function_exists('template_admin_quick_search')) {
-			template_admin_quick_search();
-		}
-
-		echo '
-					</div><!-- .cat_bar -->';
-	}
-
-	// Shall we use the tabs? Yes, it's the only known way!
-	if (!empty($selected_tab['description']) || !empty($tab_context['description'])) {
-		echo '
-					<p class="information">
-						', !empty($selected_tab['description']) ? $selected_tab['description'] : $tab_context['description'], '
-					</p>';
+						</h2>', !empty($selected_tab['description']) || !empty($tab_context['description']) ? '
+						<p>' . (!empty($selected_tab['description']) ? $selected_tab['description'] : $tab_context['description']) . '</p>' : '', '
+					</div><!-- .display_head -->';
 	}
 
 	// Print out all the items in this tab (if any).
@@ -265,52 +302,43 @@ function template_generic_menu_tabs(&$menu_context)
 	);
 
 	if (!empty($drawable_tabs)) {
-		// The admin tabs.
 		echo '
-					<a class="mobile_generic_menu_', Utils::$context['cur_menu_id'], '_tabs">
-						<span class="menu_icon"></span>
-						<span class="text_menu">', Lang::getTxt('mobile_generic_menu', ['label' => $tab_context['title'] ?? ''], file: 'General'), '</span>
-					</a>
-					<div id="adm_submenus">
-						<div id="mobile_generic_menu_', Utils::$context['cur_menu_id'], '_tabs" class="popup_container">
-							<div class="popup_window description">
-								<div class="popup_heading">
-									', Lang::getTxt('mobile_generic_menu', ['label' => $tab_context['title'] ?? ''], file: 'General'), '
-									<a href="javascript:void(0);" class="main_icons hide_popup"></a>
-								</div>';
-
-		echo '
-								<div class="generic_menu">
-									<ul class="dropmenu dropdown_menu_', Utils::$context['cur_menu_id'], '_tabs">';
+					<nav id="adm_submenus" aria-label="', strip_tags($tab_context['title'] ?? ''), '">
+						<ul>';
 
 		foreach ($drawable_tabs as $sa => $tab) {
-			if (!empty($tab['is_selected'])) {
-				echo '
-										<li>
-											<a class="active" href="', $tab['url'] ?? $menu_context['base_url'] . ';area=' . $menu_context['current_area'] . ';sa=' . $sa, $menu_context['extra_parameters'], $tab['add_params'] ?? '', '">', $tab['label'], '</a>
-										</li>';
-			} else {
 			echo '
-										<li>
-											<a href="', $tab['url'] ?? $menu_context['base_url'] . ';area=' . $menu_context['current_area'] . ';sa=' . $sa, $menu_context['extra_parameters'], $tab['add_params'] ?? '', '">', $tab['label'], '</a>
-										</li>';
-			}
+							<li>
+								<a', !empty($tab['is_selected']) ? ' class="active" aria-current="page"' : '', ' href="', $tab['url'] ?? $menu_context['base_url'] . ';area=' . $menu_context['current_area'] . ';sa=' . $sa, $menu_context['extra_parameters'], $tab['add_params'] ?? '', '">', $tab['label'], '</a>
+							</li>';
 		}
 
-		// The end of tabs
 		echo '
-									</ul>
-								</div>
-							</div>
-						</div>
-					</div><!-- #adm_submenus -->
-					<script>
-						$( ".mobile_generic_menu_', Utils::$context['cur_menu_id'], '_tabs" ).click(function() {
-							$( "#mobile_generic_menu_', Utils::$context['cur_menu_id'], '_tabs" ).show();
-							});
-						$( ".hide_popup" ).click(function() {
-							$( "#mobile_generic_menu_', Utils::$context['cur_menu_id'], '_tabs" ).hide();
-						});
-					</script>';
+						</ul>
+					</nav><!-- #adm_submenus -->';
 	}
+}
+}
+
+/**
+ * Two buttons to put the menu on the left or along the top.
+ *
+ * The choice is saved for the current member. See theme.js for how. Without
+ * scripts they lead to the same option in the member's profile.
+ */
+if (!function_exists('template_menu_switch')) {
+function template_menu_switch()
+{
+	echo '
+						<div class="menu_switch" role="group" aria-label="', Lang::getTxt('look_menu', file: 'ThemeStrings'), '">
+							<span>', Lang::getTxt('look_menu', file: 'ThemeStrings'), '</span>';
+
+	foreach (['side', 'top'] as $position) {
+		echo '
+							<a href="', Config::$scripturl, '?action=profile;area=theme" role="button" data-position="', $position, '" aria-pressed="', template_menu_position() === $position ? 'true' : 'false', '">', Lang::getTxt('look_menu_' . $position, file: 'ThemeStrings'), '</a>';
+	}
+
+	echo '
+						</div>';
+}
 }

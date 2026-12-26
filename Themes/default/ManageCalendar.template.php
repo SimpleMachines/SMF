@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * Editing or adding holidays.
  */
+if (!function_exists('template_edit_holiday')) {
 function template_edit_holiday()
 {
 	// Show a form for all the holiday information.
@@ -46,10 +47,12 @@ function template_edit_holiday()
 			</div><!-- .windowbg -->
 		</form>';
 }
+}
 
 /**
  * Importing iCalendar data.
  */
+if (!function_exists('template_import')) {
 function template_import()
 {
 	// Show a form for all the holiday information.
@@ -99,4 +102,5 @@ function template_import()
 	if (!empty(Utils::$context['calendar_subscriptions'])) {
 		template_show_list('calendar_subscriptions');
 	}
+}
 }

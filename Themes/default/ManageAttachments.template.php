@@ -19,11 +19,14 @@ use SMF\Utils;
 /**
  * This template wraps around the simple settings page to add javascript functionality.
  */
+if (!function_exists('template_avatar_settings_above')) {
 function template_avatar_settings_above() {}
+}
 
 /**
  * JavaScript to be output below the simple settings page
  */
+if (!function_exists('template_avatar_settings_below')) {
 function template_avatar_settings_below()
 {
 	echo '
@@ -37,10 +40,12 @@ function template_avatar_settings_below()
 		addLoadEvent(fUpdateStatus);
 	</script>';
 }
+}
 
 /**
  * The attachment maintenance page
  */
+if (!function_exists('template_maintenance')) {
 function template_maintenance()
 {
 	echo '
@@ -208,10 +213,12 @@ function template_maintenance()
 		</script>
 	</div><!-- .windowbg -->';
 }
+}
 
 /**
  * The file repair page
  */
+if (!function_exists('template_attachment_repair')) {
 function template_attachment_repair()
 {
 	// If we've completed just let them know!
@@ -269,10 +276,12 @@ function template_attachment_repair()
 	</div><!-- #manage_attachments -->';
 	}
 }
+}
 
 /**
  * The page that handles managing attachment paths.
  */
+if (!function_exists('template_attachment_paths')) {
 function template_attachment_paths()
 {
 	if (!empty(Config::$modSettings['attachment_basedirectories'])) {
@@ -280,4 +289,5 @@ function template_attachment_paths()
 	}
 
 	template_show_list('attach_paths');
+}
 }

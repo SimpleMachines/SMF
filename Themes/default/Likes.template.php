@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * This shows the popup that shows who likes a particular post.
  */
+if (!function_exists('template_popup')) {
 function template_popup()
 {
 	// Since this is a popup of its own we need to start the html, etc.
@@ -55,10 +56,12 @@ function template_popup()
 	</body>
 </html>';
 }
+}
 
 /**
  * Display a like button and info about how many people liked something
  */
+if (!function_exists('template_like')) {
 function template_like()
 {
 	echo '
@@ -88,11 +91,14 @@ function template_like()
 	echo '
 	</ul>';
 }
+}
 
 /**
  * A generic template that outputs any data passed to it...
  */
+if (!function_exists('template_generic')) {
 function template_generic()
 {
 	echo Utils::$context['data'];
+}
 }

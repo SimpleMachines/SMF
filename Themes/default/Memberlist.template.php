@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * Displays a sortable listing of all members registered on the forum.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	echo '
@@ -143,10 +144,12 @@ function template_main()
 	</div><!-- #memberlist -->';
 
 }
+}
 
 /**
  * A page allowing people to search the member list.
  */
+if (!function_exists('template_search')) {
 function template_search()
 {
 	// Start the submission form for the search!
@@ -191,4 +194,5 @@ function template_search()
 			</div><!-- #advanced_search -->
 		</div><!-- #memberlist -->
 	</form>';
+}
 }

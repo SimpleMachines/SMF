@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * This defines the XML for sending the body of a message
  */
+if (!function_exists('template_sendbody')) {
 function template_sendbody()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -25,10 +26,12 @@ function template_sendbody()
 	<message view="', Utils::$context['view'], '">', Utils::cleanXml(Utils::$context['message']), '</message>
 </smf>';
 }
+}
 
 /**
  * This defines the XML for the AJAX quote feature
  */
+if (!function_exists('template_quotefast')) {
 function template_quotefast()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -36,10 +39,12 @@ function template_quotefast()
 	<quote>', Utils::cleanXml(Utils::$context['quote']['xml']), '</quote>
 </smf>';
 }
+}
 
 /**
  * This defines the XML for the inline edit feature
  */
+if (!function_exists('template_modifyfast')) {
 function template_modifyfast()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -50,10 +55,12 @@ function template_modifyfast()
 </smf>';
 
 }
+}
 
 /**
  * The XML for handling things when you're done editing a post inline
  */
+if (!function_exists('template_modifydone')) {
 function template_modifydone()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -78,10 +85,12 @@ function template_modifydone()
 	</message>
 </smf>';
 }
+}
 
 /**
  * This handles things when editing a topic's subject from the messageindex.
  */
+if (!function_exists('template_modifytopicdone')) {
 function template_modifytopicdone()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -108,10 +117,12 @@ function template_modifytopicdone()
 	</message>
 </smf>';
 }
+}
 
 /**
  * The massive XML for previewing posts.
  */
+if (!function_exists('template_post')) {
 function template_post()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -160,10 +171,12 @@ function template_post()
 	echo '
 </smf>';
 }
+}
 
 /**
  * All the XML for previewing a PM
  */
+if (!function_exists('template_pm')) {
 function template_pm()
 {
 	// @todo something could be removed...otherwise it can be merged again with template_post
@@ -193,10 +206,12 @@ function template_pm()
 	echo '
 </smf>';
 }
+}
 
 /**
  * The XML for previewing a warning
  */
+if (!function_exists('template_warning')) {
 function template_warning()
 {
 	// @todo something could be removed...otherwise it can be merged again with template_post
@@ -221,10 +236,12 @@ function template_warning()
 	echo '
 </smf>';
 }
+}
 
 /**
  * The XML for hiding/showing stats sections via AJAX
  */
+if (!function_exists('template_stats')) {
 function template_stats()
 {
 	if (empty(Utils::$context['yearly'])) {
@@ -252,10 +269,12 @@ function template_stats()
 	echo '
 </smf>';
 }
+}
 
 /**
  * The XML for selecting items to split
  */
+if (!function_exists('template_split')) {
 function template_split()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -280,6 +299,7 @@ function template_split()
 	echo '
 </smf>';
 }
+}
 
 /*
  * This is just to hold off some errors if people are stupid.
@@ -295,6 +315,7 @@ if (!function_exists('template_button_strip')) {
 /**
  * XML for search results
  */
+if (!function_exists('template_results')) {
 function template_results()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -353,10 +374,12 @@ function template_results()
 	echo '
 </smf>';
 }
+}
 
 /**
  * The XML for the Jump To box
  */
+if (!function_exists('template_jump_to')) {
 function template_jump_to()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -374,10 +397,12 @@ function template_jump_to()
 	echo '
 </smf>';
 }
+}
 
 /**
  * The XML for displaying a column of message icons and selecting one via AJAX
  */
+if (!function_exists('template_message_icons')) {
 function template_message_icons()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -391,10 +416,12 @@ function template_message_icons()
 	echo '
 </smf>';
 }
+}
 
 /**
  * The XML for instantly showing whether a username is valid on the registration page
  */
+if (!function_exists('template_check_username')) {
 function template_check_username()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>
@@ -402,16 +429,19 @@ function template_check_username()
 	<username valid="', Utils::$context['valid_username'] ? 1 : 0, '">', Utils::cleanXml(Utils::$context['checked_username']), '</username>
 </smf>';
 }
+}
 
 /**
  * This prints XML in its most generic form.
  */
+if (!function_exists('template_generic_xml')) {
 function template_generic_xml()
 {
 	echo '<', '?xml version="1.0" encoding="UTF-8"?', '>';
 
 	// Show the data.
 	template_generic_xml_recursive(Utils::$context['xml_data'], 'smf');
+}
 }
 
 /**
@@ -423,6 +453,7 @@ function template_generic_xml()
  * @param int $level How many levels to indent the code
  * @param array $parent_attributes Attributes for the parent node
  */
+if (!function_exists('template_generic_xml_recursive')) {
 function template_generic_xml_recursive(array $xml_data, string $parent_tag, string $child_tag = '', int $level = 0, array $parent_attributes = [])
 {
 	$level = max(0, $level);
@@ -474,4 +505,5 @@ function template_generic_xml_recursive(array $xml_data, string $parent_tag, str
 	}
 
 	echo "\n" . $indent . '</' . $parent_tag . '>';
+}
 }

@@ -18,6 +18,7 @@ use SMF\Utils;
  *
  * @param string $list_id The list ID. If null, uses Utils::$context['default_list'].
  */
+if (!function_exists('template_show_list')) {
 function template_show_list($list_id = null)
 {
 	// Get a shortcut to the current list.
@@ -179,6 +180,7 @@ function template_show_list($list_id = null)
 	</script>';
 	}
 }
+}
 
 /**
  * This template displays additional rows above or below the list.
@@ -186,6 +188,7 @@ function template_show_list($list_id = null)
  * @param string $row_position The position ('top', 'bottom', etc.)
  * @param array $cur_list An array with the data for the current list
  */
+if (!function_exists('template_additional_rows')) {
 function template_additional_rows($row_position, $cur_list)
 {
 	foreach ($cur_list['additional_rows'][$row_position] as $row) {
@@ -194,4 +197,5 @@ function template_additional_rows($row_position, $cur_list)
 				', $row['value'], '
 			</div>';
 	}
+}
 }

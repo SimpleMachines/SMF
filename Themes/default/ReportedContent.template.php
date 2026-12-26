@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * Displays all reported posts.
  */
+if (!function_exists('template_reported_posts')) {
 function template_reported_posts()
 {
 	// Let them know the action was a success.
@@ -106,10 +107,12 @@ function template_reported_posts()
 		<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 	</form>';
 }
+}
 
 /**
  * Handles viewing details of and managing a specific report
  */
+if (!function_exists('template_viewmodreport')) {
 function template_viewmodreport()
 {
 	// Let them know the action was a success.
@@ -231,10 +234,12 @@ function template_viewmodreport()
 		</form>
 	</div><!-- #modcenter -->';
 }
+}
 
 /**
  * Template for editing a mod comment.
  */
+if (!function_exists('template_edit_comment')) {
 function template_edit_comment()
 {
 	echo '
@@ -256,10 +261,12 @@ function template_edit_comment()
 		</form>
 	</div><!-- #modcenter -->';
 }
+}
 
 /**
  * Lists all reported members
  */
+if (!function_exists('template_reported_members')) {
 function template_reported_members()
 {
 	// Let them know the action was a success.
@@ -334,10 +341,12 @@ function template_reported_members()
 		<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 	</form>';
 }
+}
 
 /**
  * Template for viewing and managing a specific report about a user's profile
  */
+if (!function_exists('template_viewmemberreport')) {
 function template_viewmemberreport()
 {
 	// Let them know the action was a success.
@@ -453,4 +462,5 @@ function template_viewmemberreport()
 			<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 		</form>
 	</div><!-- #modcenter -->';
+}
 }

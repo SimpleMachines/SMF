@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * Template for listing all scheduled tasks.
  */
+if (!function_exists('template_view_scheduled_tasks')) {
 function template_view_scheduled_tasks()
 {
 	// We completed some tasks?
@@ -53,10 +54,12 @@ function template_view_scheduled_tasks()
 
 	template_show_list('scheduled_tasks');
 }
+}
 
 /**
  * A template for, you guessed it, editing a task!
  */
+if (!function_exists('template_edit_scheduled_tasks')) {
 function template_edit_scheduled_tasks()
 {
 	// Starts off with general maintenance procedures.
@@ -111,4 +114,5 @@ function template_edit_scheduled_tasks()
 				</div>
 			</div><!-- .windowbg -->
 		</form>';
+}
 }

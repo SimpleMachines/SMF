@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * The main "Here's how you can reset your password" page
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	echo '
@@ -41,10 +42,12 @@ function template_main()
 		<input type="hidden" name="', Utils::$context['remind_token_var'], '" value="', Utils::$context['remind_token'], '">
 	</form>';
 }
+}
 
 /**
  * The page to pick an option - secret question/answer (if set) or email
  */
+if (!function_exists('template_reminder_pick')) {
 function template_reminder_pick()
 {
 	echo '
@@ -74,10 +77,12 @@ function template_reminder_pick()
 		</div><!-- .login -->
 	</form>';
 }
+}
 
 /**
  * Just a simple "We sent you an email. Click the link in it to continue." message
  */
+if (!function_exists('template_sent')) {
 function template_sent()
 {
 	echo '
@@ -89,10 +94,12 @@ function template_sent()
 			<p class="information">' . Utils::$context['description'] . '</p>
 		</div>';
 }
+}
 
 /**
  * Template for setting the new password
  */
+if (!function_exists('template_set_password')) {
 function template_set_password()
 {
 	echo '
@@ -134,10 +141,12 @@ function template_set_password()
 		var verificationHandle = new smfRegister("reminder_form", ', empty(Config::$modSettings['password_strength']) ? 0 : Config::$modSettings['password_strength'], ', regTextStrings);
 	</script>';
 }
+}
 
 /**
  * The page that asks a user to answer their secret question
  */
+if (!function_exists('template_ask')) {
 function template_ask()
 {
 	echo '
@@ -183,4 +192,5 @@ function template_ask()
 		var verificationHandle = new smfRegister("creator", ', empty(Config::$modSettings['password_strength']) ? 0 : Config::$modSettings['password_strength'], ', regTextStrings);
 	</script>';
 
+}
 }

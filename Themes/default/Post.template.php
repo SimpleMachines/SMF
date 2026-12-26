@@ -21,6 +21,7 @@ use SMF\Utils;
 /**
  * The main template for the post page.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	// Start the javascript... and boy is there a lot.
@@ -608,6 +609,7 @@ function template_main()
 		</script>';
 	}
 }
+}
 
 /**
  * Draws the checkboxes that sit below the editor on the posting form.
@@ -619,6 +621,7 @@ function template_main()
  *
  * @param array $post_options The options to draw, in the order they go in.
  */
+if (!function_exists('template_post_options')) {
 function template_post_options(array $post_options): void
 {
 	echo '
@@ -647,10 +650,12 @@ function template_post_options(array $post_options): void
 	echo '
 					</ul><!-- #post_options -->';
 }
+}
 
 /**
  * The template for the spellchecker.
  */
+if (!function_exists('template_spellcheck')) {
 function template_spellcheck()
 {
 	// The style information that makes the spellchecker look... like the forum hopefully!
@@ -721,10 +726,12 @@ function template_spellcheck()
 	</body>
 </html>';
 }
+}
 
 /**
  * The template for the AJAX quote feature
  */
+if (!function_exists('template_quotefast')) {
 function template_quotefast()
 {
 	echo '<!DOCTYPE html>
@@ -772,10 +779,12 @@ function template_quotefast()
 	</body>
 </html>';
 }
+}
 
 /**
  * The form for sending out an announcement
  */
+if (!function_exists('template_announce')) {
 function template_announce()
 {
 	echo '
@@ -819,10 +828,12 @@ function template_announce()
 	</div><!-- #announcement -->
 	<br>';
 }
+}
 
 /**
  * The confirmation/progress page, displayed after the admin has clicked the button to send the announcement.
  */
+if (!function_exists('template_announcement_send')) {
 function template_announcement_send()
 {
 	echo '
@@ -855,6 +866,7 @@ function template_announcement_send()
 		doAutoSubmit(2, ', Utils::escapeJavaScript(Lang::getTxt('announce_continue', file: 'Post')), ');
 	</script>';
 }
+}
 
 /**
  * Prints the input fields in the form's header (subject, message icon, guest name & email, etc.)
@@ -868,6 +880,7 @@ function template_announcement_send()
  *
  * See the documentation in Post.php for more info on the Utils::$context['posting_fields'] array.
  */
+if (!function_exists('template_post_header')) {
 function template_post_header()
 {
 	// Sanity check: submitting the form won't work without at least a subject field
@@ -1133,4 +1146,5 @@ function template_post_header()
 
 	echo '
 					</dl>';
+}
 }

@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * The stats page.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	echo '
@@ -262,4 +263,5 @@ function template_main()
 		});
 	</script>';
 	}
+}
 }

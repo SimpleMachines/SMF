@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * This handles the Who's Online page
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	// Display the table header and linktree.
@@ -133,10 +134,12 @@ function template_main()
 		</form>
 	</div><!-- #whos_online -->';
 }
+}
 
 /**
  * This displays a nice credits page
  */
+if (!function_exists('template_credits')) {
 function template_credits()
 {
 	// The most important part - the credits :P.
@@ -260,4 +263,5 @@ function template_credits()
 			', Utils::$context['copyrights']['smf'], '
 		</div>
 	</div><!-- #credits -->';
+}
 }
