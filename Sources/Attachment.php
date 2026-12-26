@@ -1099,7 +1099,7 @@ class Attachment implements \ArrayAccess
 			}
 
 			// If there's no errors to this point. We still do need to apply some additional checks before we are finished.
-			if (empty($_SESSION['temp_attachments'][$attachID]['errors'])) {
+			if (empty($_SESSION['temp_attachments'][$attachID]['errors']) && is_int($attachID)) {
 				self::check((int) $attachID);
 			}
 		}
@@ -2280,7 +2280,7 @@ class Attachment implements \ArrayAccess
 			}
 
 			if (!empty($_SESSION['attachments_can_preview'])) {
-				$loaded = self::load(array_keys(array_filter($_SESSION['attachments_can_preview'])), self::APPROVED_TRUE, self::TYPE_STANDARD, $get_thumbs);
+				$loaded = self::load(array_filter(array_map('intval', array_keys(array_filter($_SESSION['attachments_can_preview'])))), self::APPROVED_TRUE, self::TYPE_STANDARD, $get_thumbs);
 
 				foreach ($loaded as $id => $attachment) {
 					Utils::$context['loaded_attachments'][$attachment->msg][$id] = $attachment;
