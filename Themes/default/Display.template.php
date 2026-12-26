@@ -1019,7 +1019,7 @@ function template_quickreply()
 	echo '
 		<script>
 			window.addEventListener("DOMContentLoaded", function() {
-				new QuickReply({
+				window.oQuickReply = new QuickReply({
 					bDefaultCollapsed: false,
 					iTopicId: ', Utils::$context['current_topic'], ',
 					iStart: ', Utils::$context['start'], ',
