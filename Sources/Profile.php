@@ -2353,7 +2353,10 @@ class Profile extends User implements \ArrayAccess
 
 					if (
 						$cf_def['mask'] == 'nohtml'
-						&& $value !== strip_tags($value)
+						&& (
+							$value !== strip_tags($value)
+							|| strpos($value, '"') !== false
+						)
 					) {
 						$mask_error = 'custom_field_nohtml_fail';
 						$value = '';
