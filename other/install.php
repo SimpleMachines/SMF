@@ -1502,6 +1502,7 @@ function AdminAccount()
 	require_once($sourcedir . '/Subs-Auth.php');
 
 	require_once($sourcedir . '/Subs.php');
+	require_once($sourcedir . '/Errors.php');
 
 	// Reload settings & set some global funcs
 	require_once($sourcedir . '/Load.php');
