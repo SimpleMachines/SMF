@@ -1262,25 +1262,28 @@ function removeEvent($event_id)
  * Gets all the events properties
  *
  * @param int $event_id The ID of the event
- * @return array An array of event information
+ * @return array|false An array of event information, or false if there is no such event the current user may see
  */
 function getEventProperties($event_id)
 {
-	global $smcFunc;
+	global $smcFunc, $modSettings, $user_info;
 
 	$request = $smcFunc['db_query']('', '
 		SELECT
 			c.id_event, c.id_board, c.id_topic, c.id_member, c.title,
 			c.start_date, c.end_date, c.start_time, c.end_time, c.timezone, c.location,
-			t.id_first_msg, t.id_member_started,
+			t.id_first_msg, t.id_member_started, t.approved,
 			mb.real_name, m.modified_time
 		FROM {db_prefix}calendar AS c
+			LEFT JOIN {db_prefix}boards AS b ON (b.id_board = c.id_board)
 			LEFT JOIN {db_prefix}topics AS t ON (t.id_topic = c.id_topic)
 			LEFT JOIN {db_prefix}members AS mb ON (mb.id_member = t.id_member_started)
 			LEFT JOIN {db_prefix}messages AS m ON (m.id_msg  = t.id_first_msg)
-		WHERE c.id_event = {int:id_event}',
+		WHERE c.id_event = {int:id_event}
+			AND (c.id_board = {int:no_board_link} OR {query_see_board})',
 		array(
 			'id_event' => $event_id,
+			'no_board_link' => 0,
 		)
 	);
 
@@ -1290,6 +1293,10 @@ function getEventProperties($event_id)
 
 	$row = $smcFunc['db_fetch_assoc']($request);
 	$smcFunc['db_free_result']($request);
+
+	// An unapproved linked topic stays hidden, except from its starter and from those who may approve it.
+	if (!empty($row['id_first_msg']) && !empty($modSettings['postmod_active']) && empty($row['approved']) && $row['id_member_started'] != $user_info['id'] && !allowedTo('approve_posts', $row['id_board']))
+		return false;
 
 	list($start, $end, $allday, $span, $tz, $tz_abbrev) = buildEventDatetimes($row);
 
