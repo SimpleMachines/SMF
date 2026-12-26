@@ -19,6 +19,24 @@
 			'PageUp',
 		];
 
+		// BBCodes whose content should never be autolinked.
+		// Keep this in sync with Autolinker::$no_autolink_tags.
+		const noAutolinkTags = [
+			'url',
+			'iurl',
+			'email',
+			'img',
+			'html',
+			'attach',
+			'ftp',
+			'flash',
+			'member',
+			'code',
+			'php',
+			'nobbc',
+			'nolink',
+		];
+
 		// Detects and links plain text URLs when the user presses certain keys down.
 		this.signalKeydownEvent = function (e) {
 			if (this.inSourceMode() || !testOnKeyDown.includes(e.key)) {
@@ -55,7 +73,7 @@
 				regex.lastIndex = 0;
 
 				// Append a space so that the keyup regex will match.
-				const url = regex.exec(str + " ");
+				const url = findUrl(regex, str + " ");
 
 				if (url !== null) {
 					found = true;
@@ -99,7 +117,7 @@
 					// Ensure the search always starts from the beginning.
 					regex.lastIndex = 0;
 
-					const url = regex.exec(str);
+					const url = findUrl(regex, str);
 
 					if (url !== null) {
 						found = true;
@@ -132,7 +150,7 @@
 					regex.lastIndex = 0;
 
 					let found = false;
-					let url = regex.exec(valBefore);
+					let url = findUrl(regex, valBefore);
 
 					if (url !== null) {
 						// Wrap in BBC tags.
@@ -308,6 +326,49 @@
 			}
 		};
 
+		// Finds the URL that was just typed, taking any BBC markup around it into account.
+		function findUrl(regex, str) {
+			const url = regex.exec(str);
+
+			if (url === null) {
+				return null;
+			}
+
+			const strBefore = str.substring(0, url.index);
+
+			// Skip URLs inside certain BBCodes, and URLs that are a parameter of a BBCode.
+			if (isInsideNoAutolinkTag(strBefore) || strBefore.match(/\[[a-z_]+(?:\s[^\]]*)?=["']?$/i)) {
+				return null;
+			}
+
+			// Square brackets are allowed in URLs, so a closing tag that comes
+			// straight after the URL is matched too. Leave it out of the link.
+			const closingTag = url[0].search(/\[\/[a-z_]+\]/i);
+
+			if (closingTag !== -1) {
+				url[0] = url[0].substring(0, closingTag);
+				regex.lastIndex = url.index + closingTag;
+			}
+
+			return url;
+		}
+
+		// Checks whether the end of the string is inside a BBCode that must not be autolinked.
+		function isInsideNoAutolinkTag(str) {
+			const tagRegex = new RegExp('\\[(/?)(' + noAutolinkTags.join('|') + ')(?=[\\s=\\]])[^\\]]*\\]', 'gi');
+			let openTag = null;
+
+			for (const [, slash, name] of str.matchAll(tagRegex)) {
+				if (openTag === null && slash === '') {
+					openTag = name.toLowerCase();
+				} else if (slash !== '' && name.toLowerCase() === openTag) {
+					openTag = null;
+				}
+			}
+
+			return openTag !== null;
+		}
+
 		// Helper for this.signalKeydownEvent and this.signalKeyupEvent.
 		function insertAutolink(editor, str, url, regex, regex_name, rangeHelper) {
 			// Trim off trailing brackets and quotes that aren't part of balanced pairs.
@@ -357,6 +418,9 @@
 				selectedRange.endOffset - (str.length - url.index - url[0].length)
 			);
 
+			// How much text is there between the end of the URL and the caret?
+			const trailingLength = str.length - url.index - url[0].length;
+
 			// Prepend '//' to naked domains.
 			if (regex_name.endsWith('naked_domain')) {
 				url[0] = '//' + url[0];
@@ -364,6 +428,36 @@
 
 			// Insert the URL.
 			editor.wysiwygEditorInsertHtml('<a data-type="' + bbc_tag + '" href="' + url[0] + '">' + url[0] + '</a>');
+
+			// Put the caret back after any text that followed the URL.
+			if (trailingLength > 0) {
+				const newRange = rangeHelper.selectedRange();
+				let node = newRange.endContainer;
+				let offset = newRange.endOffset;
+
+				if (node.nodeType === Node.ELEMENT_NODE && node.nodeName !== 'A') {
+					node = node.childNodes[offset];
+					offset = 0;
+				} else {
+					const link = (node.nodeType === Node.ELEMENT_NODE ? node : node.parentNode).closest('a');
+
+					if (link) {
+						node = link.nextSibling;
+						offset = 0;
+					}
+				}
+
+				// The editor can leave empty text nodes behind.
+				while (node && node.nodeType === Node.TEXT_NODE && node.textContent.length === 0) {
+					node = node.nextSibling;
+				}
+
+				if (node && node.nodeType === Node.TEXT_NODE && node.textContent.length >= offset + trailingLength) {
+					newRange.setStart(node, offset + trailingLength);
+					newRange.collapse(true);
+					rangeHelper.selectRange(newRange);
+				}
+			}
 		}
 
 		// Helper for this.signalKeydownEvent.
