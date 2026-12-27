@@ -79,8 +79,6 @@ SMF\Config::$language = 'en_US';
 SMF\Config::$boardurl = 'test.local';
 SMF\Config::$scripturl = 'test.local/index.php';
 
-\SMF\Config::load();
-
 // Populate SMF\Config::$modSettings with default values.
 SMF\Lang::load('General+Maintenance', SMF\Config::$language);
 
