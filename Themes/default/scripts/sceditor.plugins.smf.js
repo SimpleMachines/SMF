@@ -10,6 +10,60 @@
  */
 
 (sceditor => {
+
+	// Fall back to the physical key when the native access key cannot be typed
+	// with a non-Latin layout. Keep native access keys for Latin layouts.
+	function handleEditorAccessKey(event, form = event.currentTarget) {
+		if (event.defaultPrevented || event.isComposing || !event.altKey || event.metaKey ||
+			typeof event.key !== 'string' || event.key.length !== 1 || /^[a-z]$/i.test(event.key)) {
+			return;
+		}
+
+		const isMac = /Macintosh/i.test(navigator.userAgent);
+		const isFirefox = /Firefox/i.test(navigator.userAgent);
+
+		// Match the modifiers advertised by SMF, without capturing AltGr.
+		if (event.ctrlKey !== isMac || event.shiftKey !== (!isMac && isFirefox) ||
+			(!isMac && event.getModifierState('AltGraph'))) {
+			return;
+		}
+
+		const key = {KeyS: 's', KeyP: 'p', KeyD: 'd'}[event.code];
+		if (!key) {
+			return;
+		}
+
+		const button = form.querySelector('.post_button_container input[type="submit"][accesskey="' + key + '"]:not(:disabled)');
+
+		if (!button || !button.getClientRects().length) {
+			return;
+		}
+
+		event.preventDefault();
+
+		// Use the existing button handlers, including draft confirmation and validation.
+		if (!event.repeat) {
+			button.click();
+		}
+	}
+
+	function bindEditorAccessKeys(textarea, instance) {
+		const form = textarea.form;
+
+		if (!form || !instance) {
+			return;
+		}
+
+		// Source mode and other form fields share the main document.
+		form.addEventListener('keydown', handleEditorAccessKey, true);
+
+		// WYSIWYG mode uses a separate document, so its events do not bubble to the form.
+		const iframeDocument = instance.getContentAreaContainer().contentDocument;
+		if (iframeDocument) {
+			iframeDocument.addEventListener('keydown', event => handleEditorAccessKey(event, form), true);
+		}
+	}
+
 	sceditor.plugins.smf = function ()
 	{
 		let editor;
@@ -544,6 +598,7 @@
 
 		// Call the original create function
 		createFn(textarea, options);
+		bindEditorAccessKeys(textarea, sceditor.instance(textarea));
 
 		textarea.value = textarea.value.replaceAll(/\[tab\]/, '\t');
 	};
