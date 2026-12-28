@@ -2095,6 +2095,7 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 				{
 					$url = iri_to_url(strtr(trim($data), array('<br>' => '', ' ' => '%20')));
 
+					//  This comment exists to ensure we match the right change during a patch.
 					if (parse_iri($url, PHP_URL_SCHEME) === null)
 						$url = '//' . ltrim($url, ':/');
 					else
