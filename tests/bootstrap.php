@@ -70,14 +70,18 @@ SMF\Config::$loader->setPsr4('SMF\\Tests\\', TESTS_BOARDDIR . '/tests');
  * sets: no database credentials and nothing read from Settings.php.
  * A test that needs more than this is an integration test.
  */
-SMF\Config::$boarddir = (string) realpath(TESTS_BOARDDIR);
-SMF\Config::$sourcedir = SMF\Config::$boarddir . '/Sources';
-SMF\Config::$packagesdir = SMF\Config::$boarddir . '/Packages';
-SMF\Config::$languagesdir = SMF\Config::$boarddir . '/Languages';
-SMF\Config::$cachedir = SMF\Config::$boarddir . '/cache';
-SMF\Config::$language = 'en_US';
-SMF\Config::$boardurl = 'test.local';
-SMF\Config::$scripturl = 'test.local/index.php';
+if (!is_file(SMF_SETTINGS_FILE) || filesize(SMF_SETTINGS_FILE) === 0) {
+	SMF\Config::$boarddir = (string) realpath(TESTS_BOARDDIR);
+	SMF\Config::$sourcedir = SMF\Config::$boarddir . '/Sources';
+	SMF\Config::$packagesdir = SMF\Config::$boarddir . '/Packages';
+	SMF\Config::$languagesdir = SMF\Config::$boarddir . '/Languages';
+	SMF\Config::$cachedir = SMF\Config::$boarddir . '/cache';
+	SMF\Config::$language = 'en_US';
+	SMF\Config::$boardurl = 'test.local';
+	SMF\Config::$scripturl = 'test.local/index.php';
+} else {
+	SMF\Config::load();
+}
 
 // Populate SMF\Config::$modSettings with default values.
 SMF\Lang::load('General+Maintenance', SMF\Config::$language);
