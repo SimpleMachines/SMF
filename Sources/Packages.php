@@ -233,6 +233,13 @@ function PackageInstallTest()
 	}
 	$smcFunc['db_free_result']($request);
 
+	// Do not install an older version over a newer installed package.
+	if (!$context['uninstalling'] && isset($old_version) && compareVersions($old_version, $packageInfo['version']) > 0)
+	{
+		deltree($packagesdir . '/temp');
+		fatal_lang_error('package_version_outdated', false);
+	}
+
 	$context['database_changes'] = array();
 	if (isset($packageInfo['uninstall']['database']))
 		$context['database_changes'][] = sprintf($txt['package_db_code'], $packageInfo['uninstall']['database']);
@@ -935,6 +942,13 @@ function PackageInstall()
 		$db_changes = empty($row['db_changes']) ? array() : $smcFunc['json_decode']($row['db_changes'], true);
 	}
 	$smcFunc['db_free_result']($request);
+
+	// Do not install an older version over a newer installed package.
+	if (!$context['uninstalling'] && isset($old_version) && compareVersions($old_version, $packageInfo['version']) > 0)
+	{
+		deltree($packagesdir . '/temp');
+		fatal_lang_error('package_version_outdated', false);
+	}
 
 	// Wait, it's not installed yet!
 	// @todo Replace with a better error message!
@@ -1671,7 +1685,7 @@ function list_getPackages($start, $items_per_page, $sort, $params)
 				if ($packageInfo['is_installed'])
 				{
 					$packageInfo['is_current'] = $installed_mods[$packageInfo['id']]['version'] == $packageInfo['version'];
-					$packageInfo['is_newer'] = $installed_mods[$packageInfo['id']]['version'] > $packageInfo['version'];
+					$packageInfo['is_newer'] = compareVersions($installed_mods[$packageInfo['id']]['version'], $packageInfo['version']) > 0;
 					$packageInfo['installed_id'] = $installed_mods[$packageInfo['id']]['id'];
 					if ($packageInfo['is_current'])
 						$packageInfo['time_installed'] = $installed_mods[$packageInfo['id']]['time_installed'];
@@ -1712,7 +1726,7 @@ function list_getPackages($start, $items_per_page, $sort, $params)
 					}
 				}
 				// An already installed, but old, package.  Can we upgrade it?
-				elseif ($packageInfo['is_installed'] && !$packageInfo['is_current'] && $packageInfo['xml']->exists('upgrade'))
+				elseif ($packageInfo['is_installed'] && !$packageInfo['is_current'] && !$packageInfo['is_newer'] && $packageInfo['xml']->exists('upgrade'))
 				{
 					$upgrades = $packageInfo['xml']->set('upgrade');
 
