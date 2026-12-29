@@ -302,6 +302,12 @@ class PackageManager
 		}
 		Db::$db->free_result($request);
 
+		// Do not install an older version over a newer installed package.
+		if (!Utils::$context['uninstalling'] && isset($old_version) && PackageUtils::compareVersions((string) $old_version, $packageInfo['version']) > 0) {
+			PackageUtils::deltree(Config::$packagesdir . '/temp');
+			ErrorHandler::fatalLang('package_version_outdated', false);
+		}
+
 		Utils::$context['database_changes'] = [];
 
 		if (isset($packageInfo['uninstall']['database'])) {
@@ -1025,6 +1031,12 @@ class PackageManager
 			$db_changes = empty($row['db_changes']) ? [] : Utils::jsonDecode($row['db_changes'], true);
 		}
 		Db::$db->free_result($request);
+
+		// Do not install an older version over a newer installed package.
+		if (!Utils::$context['uninstalling'] && isset($old_version) && PackageUtils::compareVersions((string) $old_version, $packageInfo['version']) > 0) {
+			PackageUtils::deltree(Config::$packagesdir . '/temp');
+			ErrorHandler::fatalLang('package_version_outdated', false);
+		}
 
 		// Wait, it's not installed yet!
 		// @todo Replace with a better error message!
@@ -3300,7 +3312,7 @@ class PackageManager
 
 					if ($packageInfo['is_installed']) {
 						$packageInfo['is_current'] = $installed_mods[$packageInfo['id']]['version'] == $packageInfo['version'];
-						$packageInfo['is_newer'] = $installed_mods[$packageInfo['id']]['version'] > $packageInfo['version'];
+						$packageInfo['is_newer'] = PackageUtils::compareVersions((string) $installed_mods[$packageInfo['id']]['version'], $packageInfo['version']) > 0;
 						$packageInfo['installed_id'] = $installed_mods[$packageInfo['id']]['id'];
 
 						if ($packageInfo['is_current']) {
@@ -3339,7 +3351,7 @@ class PackageManager
 						}
 					}
 					// An already installed, but old, package.  Can we upgrade it?
-					elseif ($packageInfo['is_installed'] && !$packageInfo['is_current'] && $packageInfo['xml']->exists('upgrade')) {
+					elseif ($packageInfo['is_installed'] && !$packageInfo['is_current'] && !$packageInfo['is_newer'] && $packageInfo['xml']->exists('upgrade')) {
 						$upgrades = $packageInfo['xml']->set('upgrade');
 
 						// First go through, and check against the current version of SMF.
