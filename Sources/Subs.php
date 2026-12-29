@@ -3226,7 +3226,7 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 		if ($tag_character == '/' && !empty($open_tags))
 		{
 			$pos2 = strpos($message, ']', $pos + 1);
-			if ($pos2 == $pos + 2)
+			if ($pos2 === false || $pos2 == $pos + 2)
 				continue;
 
 			$look_for = strtolower(substr($message, $pos + 2, $pos2 - $pos - 2));
