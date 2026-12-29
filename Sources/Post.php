@@ -2143,6 +2143,7 @@ function Post2()
 			if ($option == '')
 				unset($_POST['options'][$k], $_POST['options'][$k]);
 		}
+		unset($option);
 
 		// What are you going to vote between with one choice?!?
 		if (count($_POST['options']) < 2)
