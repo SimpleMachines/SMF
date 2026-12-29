@@ -1707,7 +1707,7 @@ class BBCodeParser extends Parser
 	{
 		$pos2 = strpos($this->message, ']', $this->pos + 1);
 
-		if ($pos2 == $this->pos + 2) {
+		if ($pos2 === false || $pos2 == $this->pos + 2) {
 			return;
 		}
 
