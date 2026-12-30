@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * Wraps every maintenance sub-action.
  */
+if (!function_exists('template_maintain_above')) {
 function template_maintain_above()
 {
 	echo '
@@ -32,11 +33,14 @@ function template_maintain_above()
 		</div>';
 	}
 }
+}
 
+if (!function_exists('template_maintain_below')) {
 function template_maintain_below()
 {
 	echo '
 	</div><!-- #manage_maintenance -->';
+}
 }
 
 /**
@@ -46,6 +50,7 @@ function template_maintain_below()
  * label and description with 'title' and 'info', and add markup after the
  * description with 'after'.
  */
+if (!function_exists('template_maintain_options')) {
 function template_maintain_options()
 {
 	echo '
@@ -66,10 +71,12 @@ function template_maintain_options()
 			<input type="hidden" name="', Utils::$context['admin-maint_token_var'], '" value="', Utils::$context['admin-maint_token'], '">
 		</form>';
 }
+}
 
 /**
  * Template for the member maintenance tasks.
  */
+if (!function_exists('template_maintain_members')) {
 function template_maintain_members()
 {
 	echo '
@@ -248,10 +255,12 @@ function template_maintain_members()
 		});
 	</script>';
 }
+}
 
 /**
  * Template for the topic maintenance tasks.
  */
+if (!function_exists('template_maintain_topics')) {
 function template_maintain_topics()
 {
 	// If maintenance has finished tell the user.
@@ -424,10 +433,12 @@ function template_maintain_topics()
 		</div><!-- .windowbg -->
 	</div><!-- #manage_maintenance -->';
 }
+}
 
 /**
  * Simple template for showing results of our optimization...
  */
+if (!function_exists('template_optimize')) {
 function template_optimize()
 {
 	echo '
@@ -457,10 +468,12 @@ function template_optimize()
 		</div><!-- .windowbg -->
 	</div><!-- #manage_maintenance -->';
 }
+}
 
 /**
  * Template for converting entities to UTF-8 characters
  */
+if (!function_exists('template_convert_entities')) {
 function template_convert_entities()
 {
 	echo '
@@ -475,4 +488,5 @@ function template_convert_entities()
 			</form>
 		</div>
 	</div>';
+}
 }

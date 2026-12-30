@@ -18,9 +18,20 @@ use SMF\Utils;
 /**
  * This pseudo-template defines all the theme options
  */
+if (!function_exists('template_options')) {
 function template_options()
 {
 	Utils::$context['theme_options'] = [
+		[
+			'id' => 'menu_position',
+			'label' => Lang::getTxt('look_menu_member', file: 'ThemeStrings'),
+			'options' => [
+				'' => Lang::getTxt('look_menu_default', file: 'ThemeStrings'),
+				'side' => Lang::getTxt('look_menu_side', file: 'ThemeStrings'),
+				'top' => Lang::getTxt('look_menu_top', file: 'ThemeStrings'),
+			],
+			'default' => true,
+		],
 		Lang::getTxt('theme_opt_display', file: 'Profile'),
 		[
 			'id' => 'show_children',
@@ -161,13 +172,104 @@ function template_options()
 		],
 	];
 }
+}
 
 /**
  * This pseudo-template defines all the available theme settings (but not their actual values)
  */
+if (!function_exists('template_settings')) {
 function template_settings()
 {
 	Utils::$context['theme_settings'] = [
+		[
+			'id' => 'look_brand',
+			'label' => Lang::getTxt('look_brand', file: 'ThemeStrings'),
+			'description' => Lang::getTxt('look_brand_desc', file: 'ThemeStrings'),
+			'type' => 'color',
+		],
+		[
+			'id' => 'look_accent',
+			'label' => Lang::getTxt('look_accent', file: 'ThemeStrings'),
+			'description' => Lang::getTxt('look_accent_desc', file: 'ThemeStrings'),
+			'type' => 'color',
+		],
+		[
+			'id' => 'look_radius',
+			'label' => Lang::getTxt('look_radius', file: 'ThemeStrings'),
+			'description' => Lang::getTxt('look_radius_desc', file: 'ThemeStrings'),
+			'type' => 'number',
+			'max' => 30,
+		],
+		[
+			'id' => 'look_curve',
+			'label' => Lang::getTxt('look_curve', file: 'ThemeStrings'),
+			'description' => Lang::getTxt('look_curve_desc', file: 'ThemeStrings'),
+			'type' => 'number',
+			'max' => 30,
+		],
+		[
+			'id' => 'look_space',
+			'label' => Lang::getTxt('look_space', file: 'ThemeStrings'),
+			'options' => [
+				'compact' => Lang::getTxt('look_space_compact', file: 'ThemeStrings'),
+				'normal' => Lang::getTxt('look_space_normal', file: 'ThemeStrings'),
+				'roomy' => Lang::getTxt('look_space_roomy', file: 'ThemeStrings'),
+			],
+			'type' => 'list',
+		],
+		[
+			'id' => 'look_width',
+			'label' => Lang::getTxt('look_width', file: 'ThemeStrings'),
+			'description' => Lang::getTxt('look_width_desc', file: 'ThemeStrings'),
+			'type' => 'number',
+			'min' => 600,
+			'max' => 4000,
+		],
+		'',
+		[
+			'id' => 'look_boards',
+			'label' => Lang::getTxt('look_boards', file: 'ThemeStrings'),
+			'options' => [
+				'rows' => Lang::getTxt('look_boards_rows', file: 'ThemeStrings'),
+				'cards' => Lang::getTxt('look_boards_cards', file: 'ThemeStrings'),
+				'compact' => Lang::getTxt('look_boards_compact', file: 'ThemeStrings'),
+			],
+			'type' => 'list',
+		],
+		[
+			'id' => 'look_info',
+			'label' => Lang::getTxt('look_info', file: 'ThemeStrings'),
+			'options' => [
+				'below' => Lang::getTxt('look_info_below', file: 'ThemeStrings'),
+				'side' => Lang::getTxt('look_info_side', file: 'ThemeStrings'),
+			],
+			'type' => 'list',
+		],
+		[
+			'id' => 'look_poster',
+			'label' => Lang::getTxt('look_poster', file: 'ThemeStrings'),
+			'options' => [
+				'side' => Lang::getTxt('look_poster_side', file: 'ThemeStrings'),
+				'top' => Lang::getTxt('look_poster_top', file: 'ThemeStrings'),
+			],
+			'type' => 'list',
+		],
+		[
+			'id' => 'look_menu',
+			'label' => Lang::getTxt('look_menu', file: 'ThemeStrings'),
+			'description' => Lang::getTxt('look_menu_desc', file: 'ThemeStrings'),
+			'options' => [
+				'side' => Lang::getTxt('look_menu_side', file: 'ThemeStrings'),
+				'top' => Lang::getTxt('look_menu_top', file: 'ThemeStrings'),
+			],
+			'type' => 'list',
+		],
+		'',
+		[
+			'id' => 'header_show_name',
+			'label' => Lang::getTxt('header_show_name', file: 'ThemeStrings'),
+			'description' => Lang::getTxt('header_show_name_desc', file: 'ThemeStrings'),
+		],
 		[
 			'id' => 'header_logo_url',
 			'label' => Lang::getTxt('header_logo_url', file: 'Themes'),
@@ -237,4 +339,5 @@ function template_settings()
 			'type' => 'list',
 		],
 	];
+}
 }

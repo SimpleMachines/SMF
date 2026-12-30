@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * Choose which type of report to run?
  */
+if (!function_exists('template_report_type')) {
 function template_report_type()
 {
 	echo '
@@ -48,10 +49,12 @@ function template_report_type()
 			<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 		</form>';
 }
+}
 
 /**
  * This is the standard template for showing reports.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	echo '
@@ -173,10 +176,12 @@ function template_main()
 		</table>';
 	}
 }
+}
 
 /**
  * Header of the print page!
  */
+if (!function_exists('template_print_above')) {
 function template_print_above()
 {
 	echo '<!DOCTYPE html>
@@ -189,10 +194,12 @@ function template_print_above()
 	</head>
 	<body>';
 }
+}
 
 /**
  * The main print page
  */
+if (!function_exists('template_print')) {
 function template_print()
 {
 	// Go through each table!
@@ -262,14 +269,17 @@ function template_print()
 		<br>';
 	}
 }
+}
 
 /**
  * Footer of the print page.
  */
+if (!function_exists('template_print_below')) {
 function template_print_below()
 {
 	echo '
 		<div class="copyright">', Theme::copyright(), '</div>
 	</body>
 </html>';
+}
 }

@@ -25,6 +25,7 @@ use SMF\Utils;
 /**
  * THis displays a fatal error message
  */
+if (!function_exists('template_fatal_error')) {
 function template_fatal_error()
 {
 	if (!empty(Utils::$context['simple_action'])) {
@@ -57,10 +58,12 @@ function template_fatal_error()
 	</div>';
 	}
 }
+}
 
 /**
  * This template handles the error log in the admin center.
  */
+if (!function_exists('template_error_log')) {
 function template_error_log()
 {
 	echo '
@@ -199,10 +202,12 @@ function template_error_log()
 			<input type="hidden" name="', Utils::$context['admin-el_token_var'], '" value="', Utils::$context['admin-el_token'], '">
 		</form>';
 }
+}
 
 /**
  * This template shows a snippet of code from a file and highlights which line caused the error.
  */
+if (!function_exists('template_show_file')) {
 function template_show_file()
 {
 	echo '<!DOCTYPE html>
@@ -230,10 +235,12 @@ function template_show_file()
 	</body>
 </html>';
 }
+}
 
 /**
  * This template handles showing attachment-related errors
  */
+if (!function_exists('template_attachment_errors')) {
 function template_attachment_errors()
 {
 	echo '
@@ -261,10 +268,12 @@ function template_attachment_errors()
 		</div>
 	</div>';
 }
+}
 
 /**
  * This template shows a backtrace of the given error
  */
+if (!function_exists('template_show_backtrace')) {
 function template_show_backtrace()
 {
 	echo '<!DOCTYPE html>
@@ -391,4 +400,5 @@ function template_show_backtrace()
 	echo '
 	</body>
 </html>';
+}
 }

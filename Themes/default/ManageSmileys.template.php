@@ -18,14 +18,17 @@ use SMF\Utils;
 /**
  * Shows a list of smiley sets so you can edit them.
  */
+if (!function_exists('template_editsets')) {
 function template_editsets()
 {
 	template_show_list('smiley_set_list');
+}
 }
 
 /**
  * Modifying a smiley set.
  */
+if (!function_exists('template_modifyset')) {
 function template_modifyset()
 {
 	echo '
@@ -96,10 +99,12 @@ function template_modifyset()
 		<input type="hidden" name="set" value="', Utils::$context['current_set']['path'], '">
 	</form>';
 }
+}
 
 /**
  * Editing an individual smiley
  */
+if (!function_exists('template_modifysmiley')) {
 function template_modifysmiley()
 {
 	echo '
@@ -193,10 +198,12 @@ function template_modifysmiley()
 		<input type="hidden" name="smiley" value="', Utils::$context['current_smiley']['id'], '">
 	</form>';
 }
+}
 
 /**
  * Adding a new smiley.
  */
+if (!function_exists('template_addsmiley')) {
 function template_addsmiley()
 {
 	echo '
@@ -329,10 +336,12 @@ function template_addsmiley()
 		<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 	</form>';
 }
+}
 
 /**
  * Ordering smileys.
  */
+if (!function_exists('template_setorder')) {
 function template_setorder()
 {
 	foreach (Utils::$context['smileys'] as $location) {
@@ -378,18 +387,22 @@ function template_setorder()
 	</form>';
 	}
 }
+}
 
 /**
  * Editing Message Icons
  */
+if (!function_exists('template_editicons')) {
 function template_editicons()
 {
 	template_show_list('message_icon_list');
+}
 }
 
 /**
  * Editing an individual message icon
  */
+if (!function_exists('template_editicon')) {
 function template_editicon()
 {
 	echo '
@@ -478,4 +491,5 @@ function template_editicon()
 			<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 		</div><!-- .windowbg -->
 	</form>';
+}
 }

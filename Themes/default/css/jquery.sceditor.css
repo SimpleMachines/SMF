@@ -21,9 +21,7 @@
 	height: 9px;
 	width: 64px;
 }
-/* Every toolbar icon is cut from one raster sprite, so none of them can be
-   recoloured the way an icon font or an SVG could. The filter is the only lever
-   a colour mode has over them; it is `none` here and stays that way. */
+/* The old sprite, for buttons the theme has no drawing for. */
 .sceditor-button div {
 	background-image: url("../images/icons/editor_sprite.png");
 	background-repeat: no-repeat;
@@ -31,50 +29,11 @@
 	height: 16px;
 	filter: var(--editor-icon-filter);
 }
-.sceditor-button-youtube div {
-	background-position: 0px 0px;
-}
-.sceditor-button-link div {
-	background-position: 0px -16px;
-}
-.sceditor-button-unlink div {
-	background-position: 0px -32px;
-}
-.sceditor-button-underline div {
-	background-position: 0px -48px;
-}
 .sceditor-button-time div {
 	background-position: 0px -64px;
 }
-.sceditor-button-table div {
-	background-position: 0px -80px;
-}
-.sceditor-button-superscript div {
-	background-position: 0px -96px;
-}
-.sceditor-button-subscript div {
-	background-position: 0px -112px;
-}
-.sceditor-button-strike div {
-	background-position: 0px -128px;
-}
-.sceditor-button-source div {
-	background-position: 0px -144px;
-}
-.sceditor-button-size div {
-	background-position: 0px -160px;
-}
 .sceditor-button-rtl div {
 	background-position: 0px -176px;
-}
-.sceditor-button-right div {
-	background-position: 0px -192px;
-}
-.sceditor-button-removeformat div {
-	background-position: 0px -208px;
-}
-.sceditor-button-quote div {
-	background-position: 0px -224px;
 }
 .sceditor-button-print div {
 	background-position: 0px -240px;
@@ -88,45 +47,14 @@
 .sceditor-button-outdent div {
 	background-position: 0px -288px;
 }
-.sceditor-button-orderedlist div {
-	background-position: 0px -304px;
-}
-.sceditor-button-maximize div {
-	background-position: 0px -320px;
-}
 .sceditor-button-ltr div {
 	background-position: 0px -336px;
-}
-.sceditor-button-left div {
-	background-position: 0px -352px;
-}
-.sceditor-button-justify div {
-	background-position: 0px -368px;
-}
-.sceditor-button-italic div {
-	background-position: 0px -384px;
 }
 .sceditor-button-indent div {
 	background-position: 0px -400px;
 }
-.sceditor-button-image div {
-	background-position: 0px -416px;
-}
-.sceditor-button-horizontalrule div {
-	background-position: 0px -432px;
-}
 .sceditor-button-format div {
 	background-position: 0px -448px;
-}
-.sceditor-button-font div {
-	background-position: 0px -464px;
-}
-.sceditor-insertemoticon img {
-	cursor: pointer;
-	margin: 4px;
-}
-.sceditor-button-email div {
-	background-position: 0px -496px;
 }
 .sceditor-button-date div {
 	background-position: 0px -512px;
@@ -136,21 +64,6 @@
 }
 .sceditor-button-copy div {
 	background-position: 0px -544px;
-}
-.sceditor-button-color div {
-	background-position: 0px -560px;
-}
-.sceditor-button-code div {
-	background-position: 0px -576px;
-}
-.sceditor-button-center div {
-	background-position: 0px -592px;
-}
-.sceditor-button-bulletlist div {
-	background-position: 0px -608px;
-}
-.sceditor-button-bold div {
-	background-position: 0px -624px;
 }
 .sceditor-container {
 	position: relative;
@@ -261,24 +174,6 @@ body.sceditor-maximize {
 	height: 1em;
 	margin: 0 0.3em;
 }
-.sceditor-insertemoticon {
-	margin: 0.4em 0.2em;
-}
-.sceditor-toolbar {
-	display: flex;
-	flex-wrap: wrap;
-}
-.sceditor-toolbar > div:not([class]) {
-	flex: 100%;
-}
-.sceditor-group {
-	display: inline-block;
-	background: var(--editor-group-bg);
-	padding: 1px 2px;
-	margin: 2px 4px;
-	border-bottom: 1px solid var(--editor-group-border-color);
-	border-radius: 3px;
-}
 .sceditor-button {
 	cursor: pointer;
 	padding: 3px 5px;
@@ -293,11 +188,6 @@ body.sceditor-maximize {
 .sceditor-button.active {
 	background: var(--editor-button-bg_active);
 	box-shadow: var(--editor-button-box-shadow_active);
-}
-
-.sceditor-button:active {
-	background: var(--editor-button-bg_pressed);
-	box-shadow: var(--editor-button-box-shadow_pressed);
 }
 .sceditor-button.disabled {
 	cursor: default;
@@ -359,31 +249,215 @@ body.sceditor-maximize {
 	padding: 0 2px 0 20px;
 }
 
-/* Styles for SMF-centric elements */
-.sceditor-button.with-dropdown {
-	padding-inline-end: 16PX;
-	position: relative;
+/* The toolbar, the smileys and the text area make one box. */
+.sceditor-toolbar {
+	align-items: center;
+	background: var(--editor-group-bg);
+	border: 1px solid var(--editor-border-color);
+	border-bottom: 0;
+	border-radius: var(--radius) var(--radius) 0 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 0;
+	padding: 6px;
+}
+/* The rows only say which groups come first. The groups wrap by themselves. */
+.sceditor-toolbar > div:not([class]) {
+	display: contents;
+}
+.sceditor-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	margin-inline-end: 6px;
+	padding-inline-end: 6px;
+	border-inline-end: 1px solid var(--editor-group-border-color);
+}
+.sceditor-group:last-child {
+	border-color: transparent;
+}
+.sceditor-insertemoticon {
+	background: var(--editor-group-bg);
+	border-inline: 1px solid var(--editor-border-color);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	padding: 0 6px 6px;
+}
+.sceditor-insertemoticon img {
+	border-radius: 6px;
+	box-sizing: content-box;
+	cursor: pointer;
+	padding: 5px;
+}
+.sceditor-insertemoticon img:hover {
+	background: var(--editor-button-bg_active);
+}
+.sceditor-dropdown .sceditor-insertemoticon {
+	border: 0;
+	padding: 6px;
+}
+.sceditor-container:not(.sceditor-maximize) {
+	border-radius: var(--radius);
+}
+.sceditor-container {
+	overflow: hidden;
+	background: var(--panel);
+}
+.sceditor-container:not(.sceditor-maximize) {
+	margin-bottom: 14px;
+}
+div:has(> .sceditor-toolbar) ~ .sceditor-container:not(.sceditor-maximize) {
+	border-radius: 0 0 var(--radius) var(--radius);
+}
+div:has(> .sceditor-toolbar) ~ .sceditor-container:focus-within {
+	border-color: var(--brand);
+}
+.sceditor-container textarea {
+	background: none;
+	color: var(--ink);
+	font: 1rem / 1.6 var(--font);
+	padding: 14px 16px;
+}
+/* On a phone the buttons follow on from each other, to save rows. */
+@media (max-width: 720px) {
+	.sceditor-toolbar {
+		gap: 2px;
+	}
+	.sceditor-group {
+		display: contents;
+	}
+}
+/* 32px targets, with the icon in the text colour. */
+.sceditor-button {
+	align-items: center;
+	border-radius: 6px;
+	box-sizing: border-box;
+	color: var(--ink-2);
+	display: inline-flex;
+	height: 32px;
+	justify-content: center;
+	min-width: 32px;
+	padding: 0 6px;
+}
+.sceditor-button:not(.disabled):is(:hover, :focus-visible, :active) {
+	background: var(--editor-button-bg_active);
+	box-shadow: none;
+	color: var(--ink);
+}
+.sceditor-button.active:not(.disabled) {
+	background: var(--brand);
+	box-shadow: none;
+	color: var(--on-brand);
+}
+.sceditor-button.disabled div {
+	opacity: .4;
 }
 .sceditor-button.with-dropdown::after {
-	border-top: 8px solid currentColor;
-	border-left: 5px solid transparent;
-	border-right: 5px solid transparent;
+	border: solid currentColor;
+	border-width: 0 1.5px 1.5px 0;
 	content: "";
-	margin: 10px 5px;
-	opacity: 0.5;
-	position: absolute;
-	top: 0;
-	right: 0;
+	height: 5px;
+	margin: -3px 1px 0 5px;
+	opacity: .7;
+	transform: rotate(45deg);
+	width: 5px;
 }
-.sceditor-button-pre div {
-	background-position: 0 -696px;
+.sceditor-dropdown {
+	border-radius: var(--radius);
+	padding: 4px;
 }
-.sceditor-button-floatleft div {
-	background-position: 0px -680px;
+.sceditor-dropdown a {
+	border-radius: 6px;
 }
-.sceditor-button-floatright div {
-	background-position: 0px -664px;
+.sceditor-color-picker span {
+	border-radius: 3px;
 }
+/* Each button has a drawing used as a mask. A button added by a mod shows its
+   own image. */
+.sceditor-button-bold div,
+.sceditor-button-italic div,
+.sceditor-button-underline div,
+.sceditor-button-strike div,
+.sceditor-button-superscript div,
+.sceditor-button-subscript div,
+.sceditor-button-tt div,
+.sceditor-button-code div,
+.sceditor-button-pre div,
+.sceditor-button-spoiler div,
+.sceditor-button-left div,
+.sceditor-button-center div,
+.sceditor-button-right div,
+.sceditor-button-justify div,
+.sceditor-button-font div,
+.sceditor-button-size div,
+.sceditor-button-color div,
+.sceditor-button-removeformat div,
+.sceditor-button-floatleft div,
+.sceditor-button-floatright div,
+.sceditor-button-youtube div,
+.sceditor-button-image div,
+.sceditor-button-email div,
+.sceditor-button-link div,
+.sceditor-button-unlink div,
+.sceditor-button-table div,
+.sceditor-button-quote div,
+.sceditor-button-details div,
+.sceditor-button-heading div,
+.sceditor-button-bulletlist div,
+.sceditor-button-orderedlist div,
+.sceditor-button-horizontalrule div,
+.sceditor-button-maximize div,
+.sceditor-button-source div,
+.sceditor-button-undo div,
+.sceditor-button-redo div {
+	/* Important, because some buttons come with an image set inline. */
+	background: currentColor !important;
+	color: inherit;
+	filter: none;
+	height: 19px;
+	-webkit-mask: var(--icon) center / contain no-repeat;
+	mask: var(--icon) center / contain no-repeat;
+	width: 19px;
+}
+.sceditor-button-bold div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4.5h6a3.7 3.7 0 010 7.5H7zM7 12h7a3.8 3.8 0 010 7.5H7z'/%3E%3C/svg%3E"); }
+.sceditor-button-italic div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4.5h8M6 19.5h8M14.5 4.5l-5 15'/%3E%3C/svg%3E"); }
+.sceditor-button-underline div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v7a5 5 0 0010 0V4M5 20h14'/%3E%3C/svg%3E"); }
+.sceditor-button-strike div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7.5C16.5 5.5 14.7 4.5 12 4.5c-3 0-5 1.5-5 3.7M4 12h16M15.5 14.5c.9.6 1.5 1.3 1.5 2.3 0 2-2 3.2-5 3.2-2.9 0-5-1.2-5.3-3.4'/%3E%3C/svg%3E"); }
+.sceditor-button-superscript div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8 11M12 8L4 19M16 5.5c.3-1.6 4-1.6 4 .5 0 1.8-4 2.5-4 5h4.2'/%3E%3C/svg%3E"); }
+.sceditor-button-subscript div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5l8 11M12 5L4 16M16 15.5c.3-1.6 4-1.6 4 .5 0 1.8-4 2.5-4 5h4.2'/%3E%3C/svg%3E"); }
+.sceditor-button-tt div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 8l-4 4 4 4M16 8l4 4-4 4'/%3E%3C/svg%3E"); }
+.sceditor-button-code div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM8 10l2.5 2L8 14M13 15h3.5'/%3E%3C/svg%3E"); }
+.sceditor-button-pre div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H7.5A1.5 1.5 0 006 5.5v5L4.5 12 6 13.5v5A1.5 1.5 0 007.5 20H9M15 4h1.5A1.5 1.5 0 0118 5.5v5l1.5 1.5-1.5 1.5v5a1.5 1.5 0 01-1.5 1.5H15'/%3E%3C/svg%3E"); }
+.sceditor-button-spoiler div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4l16 16M9.5 5.5A9.5 9.5 0 0112 5.2c5 0 8 4.3 9 6.8a13 13 0 01-2.7 3.8M6.5 7.5A13 13 0 003 12c1 2.5 4 6.8 9 6.8 1.7 0 3.2-.5 4.5-1.2M10 10a2.9 2.9 0 004 4'/%3E%3C/svg%3E"); }
+.sceditor-button-left div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16M4 9.7h10M4 14.3h16M4 19h10'/%3E%3C/svg%3E"); }
+.sceditor-button-center div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16M7 9.7h10M4 14.3h16M7 19h10'/%3E%3C/svg%3E"); }
+.sceditor-button-right div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16M10 9.7h10M4 14.3h16M10 19h10'/%3E%3C/svg%3E"); }
+.sceditor-button-justify div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16M4 9.7h16M4 14.3h16M4 19h16'/%3E%3C/svg%3E"); }
+.sceditor-button-font div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19L10 5l6 14M6.2 14h7.6M18 11h3M19.5 11v8M18 19h3'/%3E%3C/svg%3E"); }
+.sceditor-button-size div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7V5h11v2M8.5 5v14M6.5 19h4M14 13v-1.5h7V13M17.5 11.5V19M16 19h3'/%3E%3C/svg%3E"); }
+.sceditor-button-color div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 15l5-11.5L17 15M8.8 11h6.4M4 20h16'/%3E%3C/svg%3E"); }
+.sceditor-button-removeformat div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 19.5H20M5 15l9-10 6 5.5-8.5 9H8.5zM9.5 10l6 5.5'/%3E%3C/svg%3E"); }
+.sceditor-button-floatleft div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h8v7H4zM16 6h4M16 11h4M4 16h16M4 20h10'/%3E%3C/svg%3E"); }
+.sceditor-button-floatright div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5h8v7h-8zM4 6h4M4 11h4M4 16h16M4 20h10'/%3E%3C/svg%3E"); }
+.sceditor-button-youtube div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5A2.5 2.5 0 015.5 6h13A2.5 2.5 0 0121 8.5v7a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 15.5zM10.5 9.5v5l4-2.5z'/%3E%3C/svg%3E"); }
+.sceditor-button-image div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 17M15.5 9v.01'/%3E%3C/svg%3E"); }
+.sceditor-button-email div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM4 7l8 6 8-6'/%3E%3C/svg%3E"); }
+.sceditor-button-link div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 005.7 0l3.5-3.5a4 4 0 00-5.7-5.7L12 6.3M14 10a4 4 0 00-5.7 0l-3.5 3.5a4 4 0 005.7 5.7L12 17.7'/%3E%3C/svg%3E"); }
+.sceditor-button-unlink div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.7 14l3.5-3.5a4 4 0 00-5.7-5.7L12 6.3M8.3 10l-3.5 3.5a4 4 0 005.7 5.7L12 17.7M5 5l14 14'/%3E%3C/svg%3E"); }
+.sceditor-button-table div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 10h16M4 14.5h16M12 5v14'/%3E%3C/svg%3E"); }
+.sceditor-button-quote div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 7H5v6h4c0 3-1 4-3 5M20 7h-5v6h4c0 3-1 4-3 5'/%3E%3C/svg%3E"); }
+.sceditor-button-details div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5l4 3-4 3zM11 8h9M11 13h9M11 18h9'/%3E%3C/svg%3E"); }
+.sceditor-button-heading div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 5v14M18 5v14M6 12h12'/%3E%3C/svg%3E"); }
+.sceditor-button-bulletlist div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 6H20M9.5 12H20M9.5 18H20M5 6v.01M5 12v.01M5 18v.01'/%3E%3C/svg%3E"); }
+.sceditor-button-orderedlist div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.5 6H20M10.5 12H20M10.5 18H20M4 4.5L5.5 4v5M4 15c.3-1.3 3-1.2 3 .3C7 16.7 4 17.5 4 20h3'/%3E%3C/svg%3E"); }
+.sceditor-button-horizontalrule div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M8 6h8M8 18h8'/%3E%3C/svg%3E"); }
+.sceditor-button-maximize div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E"); }
+.sceditor-button-source div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5l-4 14M7 8l-4 4 4 4M17 8l4 4-4 4'/%3E%3C/svg%3E"); }
+.sceditor-button-undo div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4'/%3E%3C/svg%3E"); }
+.sceditor-button-redo div { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 5l4 4-4 4M20 9H10a5 5 0 000 10h4'/%3E%3C/svg%3E"); }
+
+/* Styles for SMF-centric elements */
 .sceditor-font-picker,
 .sceditor-item-picker {
 	display: flex; 

@@ -12,6 +12,7 @@
  */
 
 use SMF\Config;
+use SMF\Db\DatabaseApi as Db;
 use SMF\IntegrationHook;
 use SMF\Lang;
 use SMF\Theme;
@@ -47,12 +48,13 @@ use SMF\Utils;
 /**
  * Initialize the template... mainly little settings.
  */
+if (!function_exists('template_init')) {
 function template_init()
 {
 	/* $context, $options and $txt may be available for use, but may not be fully populated yet. */
 
 	// The version this template/theme is for. This should probably be the version of SMF it was created for.
-	Theme::$current->settings['theme_version'] = '2.1';
+	Theme::$current->settings['theme_version'] = '3.0';
 
 	/*
 	 * Whether this theme supports a dark mode.
@@ -78,10 +80,11 @@ function template_init()
 	Theme::$current->settings['theme_variants'] = [];
 
 	// Set the following variable to true if this theme wants to display the avatar of the user that posted the last and the first post on the message index and recent pages.
-	Theme::$current->settings['avatars_on_indexes'] = false;
+	// The unread pages do not supply the avatars properly, so they keep the topic icons.
+	Theme::$current->settings['avatars_on_indexes'] = !in_array($_REQUEST['action'] ?? '', ['unread', 'unreadreplies']);
 
 	// Set the following variable to true if this theme wants to display the avatar of the user that posted the last post on the board index.
-	Theme::$current->settings['avatars_on_boardIndex'] = false;
+	Theme::$current->settings['avatars_on_boardIndex'] = true;
 
 	// Set the following variable to true if this theme wants to display the login and register buttons in the main forum menu.
 	Theme::$current->settings['login_main_menu'] = false;
@@ -97,21 +100,183 @@ function template_init()
 		'extra_after' => '',
 	];
 
+	// The options from this theme's settings page, and what they are until an admin changes them.
+	foreach (template_theme_defaults() as $option => $default) {
+		Theme::$current->settings[$option] ??= $default;
+	}
+
+	// A theme of your own only needs this one stylesheet. It loads after everything else.
+	Theme::loadCSSFile('theme.css', ['minimize' => true, 'order_pos' => 9500], 'smf_theme');
+
 	// Allow css/js files to be disabled for this specific theme.
 	// Add the identifier as an array key. IE array('smf_script'); Some external files might not add identifiers, on those cases SMF uses its filename as reference.
 	if (!isset(Theme::$current->settings['disable_files'])) {
 		Theme::$current->settings['disable_files'] = [];
 	}
 }
+}
+
+/**
+ * The look of the theme until an admin changes it in the theme settings.
+ *
+ * @return array Option names and their default values.
+ */
+if (!function_exists('template_theme_defaults')) {
+function template_theme_defaults(): array
+{
+	return [
+		'look_brand' => '#557ea0',
+		'look_accent' => '#ff9400',
+		'look_radius' => 12,
+		'look_curve' => 14,
+		'look_space' => 'normal',
+		'look_width' => 1240,
+		'look_boards' => 'rows',
+		'look_info' => 'below',
+		'look_poster' => 'side',
+		'look_menu' => 'side',
+		'header_show_name' => 0,
+	];
+}
+}
+
+/**
+ * The layout options, as attributes for the html tag. The stylesheet does the rest.
+ *
+ * @return string The attributes, each with a leading space.
+ */
+if (!function_exists('template_theme_attributes')) {
+function template_theme_attributes(): string
+{
+	$choices = [
+		'boards' => ['rows', 'cards', 'compact'],
+		'info' => ['below', 'side'],
+		'poster' => ['side', 'top'],
+	];
+	$attributes = '';
+
+	foreach ($choices as $name => $allowed) {
+		$value = Theme::$current->settings['look_' . $name];
+		$attributes .= ' data-' . $name . '="' . (in_array($value, $allowed, true) ? $value : $allowed[0]) . '"';
+	}
+
+	return $attributes . ' data-menu="' . template_menu_position() . '"';
+}
+}
+
+/**
+ * Where the menu of the admin, moderation, profile and message areas goes.
+ *
+ * Members can choose for themselves. Otherwise the theme setting decides.
+ *
+ * @return string Either 'side' or 'top'.
+ */
+if (!function_exists('template_menu_position')) {
+function template_menu_position(): string
+{
+	static $own;
+
+	$own ??= Theme::$current->options['menu_position'] ?? '';
+
+	// When language strings are needed before the theme is loaded, SMF fills the
+	// options with the forum's settings instead of the member's own choices. The
+	// theme_dir gives that away, so look the choice up.
+	if ($own === '' && isset(Theme::$current->options['theme_dir']) && !User::$me->is_guest) {
+		$request = Db::$db->query(
+			'SELECT value
+			FROM {db_prefix}themes
+			WHERE id_member IN (-1, {int:member})
+				AND id_theme IN (1, {int:theme})
+				AND variable = {string:variable}
+			ORDER BY id_member DESC, id_theme DESC
+			LIMIT 1',
+			[
+				'member' => User::$me->id,
+				'theme' => Theme::$current->id,
+				'variable' => 'menu_position',
+			],
+		);
+		$own = Db::$db->fetch_assoc($request)['value'] ?? 'none';
+		Db::$db->free_result($request);
+	}
+
+	foreach ([$own, Theme::$current->settings['look_menu'] ?? ''] as $choice) {
+		if (in_array($choice, ['side', 'top'], true)) {
+			return $choice;
+		}
+	}
+
+	return 'side';
+}
+}
+
+/**
+ * Turns the options an admin has changed into CSS custom properties.
+ *
+ * Only what differs from the default is output. That way a theme's own
+ * stylesheet keeps the last word on anything the admin has not touched.
+ *
+ * @return string A list of declarations, or an empty string.
+ */
+if (!function_exists('template_theme_properties')) {
+function template_theme_properties(): string
+{
+	$settings = Theme::$current->settings;
+	$defaults = template_theme_defaults();
+	$css = [];
+
+	foreach (['look_brand' => '--brand', 'look_accent' => '--accent'] as $option => $property) {
+		$color = strtolower((string) $settings[$option]);
+
+		if ($color === $defaults[$option] || !preg_match('~^#[0-9a-f]{6}$~', $color)) {
+			continue;
+		}
+
+		$css[] = $property . ': ' . $color;
+
+		// Pick dark or light text, whichever is easier to read on this color.
+		[$r, $g, $b] = array_map(
+			fn($c) => ($c = hexdec($c) / 255) <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4,
+			str_split(substr($color, 1), 2),
+		);
+		$text = 0.2126 * $r + 0.7152 * $g + 0.0722 * $b > 0.27 ? '#14202a' : '#fff';
+
+		$css[] = $option === 'look_brand' ? '--on-brand: ' . $text : '--on-accent: ' . $text;
+
+		// The header is always a deep shade in dark mode, so its text stays light there.
+		if ($option === 'look_brand' && $text !== '#fff') {
+			$css[] = '--link: light-dark(color-mix(in oklab, var(--brand) 48%, #000), color-mix(in oklab, var(--brand) 60%, #fff))';
+			$css[] = '--link-hover: light-dark(color-mix(in oklab, var(--brand) 62%, #000), var(--brand))';
+			$css[] = '--head-ink: light-dark(' . $text . ', #fff)';
+			$css[] = '--logo-filter: ' . (Utils::$context['theme_colormode'] === 'light' ? 'brightness(0)' : 'brightness(0) invert(1)');
+		}
+	}
+
+	foreach (['look_radius' => ['--radius', 0, 30], 'look_curve' => ['--curve', 0, 30], 'look_width' => ['--width', 600, 4000]] as $option => [$property, $min, $max]) {
+		if ((string) $settings[$option] !== (string) $defaults[$option] && is_numeric($settings[$option])) {
+			$css[] = $property . ': ' . min($max, max($min, (int) $settings[$option])) . 'px';
+		}
+	}
+
+	$spacing = ['compact' => '.6', 'roomy' => '1.4'];
+
+	if (isset($spacing[$settings['look_space']])) {
+		$css[] = '--space: ' . $spacing[$settings['look_space']];
+	}
+
+	return implode('; ', $css);
+}
+}
 
 /**
  * The main sub template above the content.
  */
+if (!function_exists('template_html_above')) {
 function template_html_above()
 {
 	// Show right to left, the language code, and the character set for ease of translating.
 	echo '<!DOCTYPE html>
-<html', Utils::$context['right_to_left'] ? ' dir="rtl"' : '', !empty(Lang::getTxt('lang_locale', file: 'General')) ? ' lang="' . str_replace('_', '-', substr(Lang::getTxt('lang_locale', file: 'General'), 0, strcspn(Lang::getTxt('lang_locale', file: 'General'), '.'))) . '"' : '',!empty(Theme::$current->settings['theme_variants']) ? ' data-variant=' . (Utils::$context['theme_variant'] ?: 'default') . '' : '', !empty(Theme::$current->settings['has_dark_mode']) ? ' data-mode=' . (Utils::$context['theme_colormode'] ?? 'light') . '' : '', '>
+<html', Utils::$context['right_to_left'] ? ' dir="rtl"' : '', !empty(Lang::getTxt('lang_locale', file: 'General')) ? ' lang="' . str_replace('_', '-', substr(Lang::getTxt('lang_locale', file: 'General'), 0, strcspn(Lang::getTxt('lang_locale', file: 'General'), '.'))) . '"' : '',!empty(Theme::$current->settings['theme_variants']) ? ' data-variant=' . (Utils::$context['theme_variant'] ?: 'default') . '' : '', !empty(Theme::$current->settings['has_dark_mode']) ? ' data-mode=' . (Utils::$context['theme_colormode'] ?? 'light') . '' : '', template_theme_attributes(), '>
 <head>
 	<meta charset="UTF-8">';
 
@@ -147,6 +312,14 @@ function template_html_above()
 	// load in any css from mods or themes so they can overwrite if wanted
 	Theme::template_css();
 
+	// Anything changed in the theme settings.
+	$properties = template_theme_properties();
+
+	if ($properties !== '') {
+		echo '
+	<style>:root { ', $properties, ' }</style>';
+	}
+
 	// load in any javascript files from mods and themes
 	Theme::template_javascript();
 
@@ -169,7 +342,7 @@ function template_html_above()
 	/*	What is your Lollipop's color?
 		Theme Authors, you can change the color here to make sure your theme's main color gets visible on tab */
 	echo '
-	<meta name="theme-color" content="#557EA0">';
+	<meta name="theme-color" content="', Utils::htmlspecialchars((string) Theme::$current->settings['look_brand']), '">';
 
 	// Please don't index these Mr Robot.
 	if (!empty(Utils::$context['robot_no_index'])) {
@@ -222,22 +395,97 @@ function template_html_above()
 		'messageindex' : (!empty(Utils::$context['current_topic']) ? 'display' : 'home')), !empty(Utils::$context['current_board']) ? ' board_' . Utils::$context['current_board'] : '', '">
 <div id="footerfix">';
 }
+}
 
 /**
  * The upper part of the main template layer. This is the stuff that shows above the main forum content.
  */
+if (!function_exists('template_body_above')) {
 function template_body_above()
 {
-	// Wrapper div now echoes permanently for better layout options. h1 a is now target for "Go up" links.
+	// Everything above the menu is one band. The h1 link is the target for "Go up" links.
 	echo '
-	<div id="top_section">
-		<div class="inner_wrap content_wrapper">';
+	<header id="top_section">
+		<div id="header" class="inner_wrap content_wrapper">
+			<h1 class="forumtitle">
+				<a id="top" href="', Config::$scripturl, '">', template_logo(), '</a>
+			</h1>', empty(Theme::$current->settings['site_slogan']) ? '' : '
+			<div id="siteslogan">' . Theme::$current->settings['site_slogan'] . '</div>';
+
+	if (!empty(Config::$modSettings['userLanguage']) && !empty(Utils::$context['languages']) && count(Utils::$context['languages']) > 1) {
+		echo '
+			<form id="languages_form" method="get">
+				<select id="language_select" name="language" onchange="this.form.submit()">';
+
+		foreach (Utils::$context['languages'] as $language) {
+			echo '
+					<option value="', $language['filename'], '"', isset(User::$me->language) && User::$me->language == $language['filename'] ? ' selected="selected"' : '', '>', str_replace('-utf8', '', $language['name']), '</option>';
+		}
+
+		echo '
+				</select>
+				<noscript>
+					<input type="submit" value="', Lang::getTxt('quick_mod_go', file: 'General'), '">
+				</noscript>
+			</form>';
+	}
+
+	if (Utils::$context['allow_search']) {
+		echo '
+			<form id="search_form" role="search" action="', Config::$scripturl, '?action=search2" method="post" accept-charset="UTF-8">
+				<input type="search" name="search" value="" placeholder="', Lang::getTxt('search', file: 'General'), '" aria-label="', Lang::getTxt('search', file: 'General'), '">';
+
+		// Using the quick search dropdown?
+		$selected = !empty(Utils::$context['current_topic']) ? 'current_topic' : (!empty(Utils::$context['current_board']) ? 'current_board' : 'all');
+
+		echo '
+				<select name="search_selection" aria-label="', Lang::getTxt('search', file: 'General'), '">
+					<option value="all"', ($selected == 'all' ? ' selected' : ''), '>', Lang::getTxt('search_entireforum', file: 'General'), ' </option>';
+
+		// Can't limit it to a specific topic if we are not in one
+		if (!empty(Utils::$context['current_topic'])) {
+			echo '
+					<option value="topic"', ($selected == 'current_topic' ? ' selected' : ''), '>', Lang::getTxt('search_thistopic', file: 'General'), '</option>';
+		}
+
+		// Can't limit it to a specific board if we are not in one
+		if (!empty(Utils::$context['current_board'])) {
+			echo '
+					<option value="board"', ($selected == 'current_board' ? ' selected' : ''), '>', Lang::getTxt('search_thisboard', file: 'General'), '</option>';
+		}
+
+		// Can't search for members if we can't see the memberlist
+		if (!empty(Utils::$context['allow_memberlist'])) {
+			echo '
+					<option value="members"', ($selected == 'members' ? ' selected' : ''), '>', Lang::getTxt('search_members', file: 'General'), ' </option>';
+		}
+
+		echo '
+				</select>';
+
+		// Search within current topic?
+		if (!empty(Utils::$context['current_topic'])) {
+			echo '
+				<input type="hidden" name="sd_topic" value="', Utils::$context['current_topic'], '">';
+		}
+
+		// If we're on a certain board, limit it to this board ;).
+		elseif (!empty(Utils::$context['current_board'])) {
+			echo '
+				<input type="hidden" name="sd_brd" value="', Utils::$context['current_board'], '">';
+		}
+
+		echo '
+				<button type="submit" name="search2" value="1" title="', Lang::getTxt('search', file: 'General'), '"><span class="main_icons search"></span></button>
+				<input type="hidden" name="advanced" value="0">
+			</form>';
+	}
 
 	// If the user is logged in, display some things that might be useful.
 	if (!User::$me->is_guest) {
 		// Firstly, the user's menu
 		echo '
-			<ul class="floatleft" id="top_info">
+			<ul id="top_info">
 				<li>
 					<a href="', Config::$scripturl, '?action=profile"', !empty(Utils::$context['self_profile']) ? ' class="active"' : '', ' id="profile_menu_top">';
 
@@ -305,7 +553,7 @@ function template_body_above()
 			</ul>';
 		} else {
 			echo '
-			<ul class="floatleft" id="top_info">
+			<ul id="top_info">
 				<li class="welcome">
 					', Lang::getTxt('welcome_to_forum', ['forum_name' => Utils::$context['forum_name_html_safe']], file: 'General'), '
 				</li>
@@ -344,129 +592,34 @@ function template_body_above()
 			</ul>';
 	}
 
-	if (!empty(Config::$modSettings['userLanguage']) && !empty(Utils::$context['languages']) && count(Utils::$context['languages']) > 1) {
-		echo '
-			<form id="languages_form" method="get" class="floatright">
-				<select id="language_select" name="language" onchange="this.form.submit()">';
-
-		foreach (Utils::$context['languages'] as $language) {
-			echo '
-					<option value="', $language['filename'], '"', isset(User::$me->language) && User::$me->language == $language['filename'] ? ' selected="selected"' : '', '>', str_replace('-utf8', '', $language['name']), '</option>';
-		}
-
-		echo '
-				</select>
-				<noscript>
-					<input type="submit" value="', Lang::getTxt('quick_mod_go', file: 'General'), '">
-				</noscript>
-			</form>';
-	}
-
-	if (Utils::$context['allow_search']) {
-		echo '
-			<form id="search_form" class="floatright" action="', Config::$scripturl, '?action=search2" method="post" accept-charset="UTF-8">
-				<input type="search" name="search" value="">&nbsp;';
-
-		// Using the quick search dropdown?
-		$selected = !empty(Utils::$context['current_topic']) ? 'current_topic' : (!empty(Utils::$context['current_board']) ? 'current_board' : 'all');
-
-		echo '
-				<select name="search_selection">
-					<option value="all"', ($selected == 'all' ? ' selected' : ''), '>', Lang::getTxt('search_entireforum', file: 'General'), ' </option>';
-
-		// Can't limit it to a specific topic if we are not in one
-		if (!empty(Utils::$context['current_topic'])) {
-			echo '
-					<option value="topic"', ($selected == 'current_topic' ? ' selected' : ''), '>', Lang::getTxt('search_thistopic', file: 'General'), '</option>';
-		}
-
-		// Can't limit it to a specific board if we are not in one
-		if (!empty(Utils::$context['current_board'])) {
-			echo '
-					<option value="board"', ($selected == 'current_board' ? ' selected' : ''), '>', Lang::getTxt('search_thisboard', file: 'General'), '</option>';
-		}
-
-		// Can't search for members if we can't see the memberlist
-		if (!empty(Utils::$context['allow_memberlist'])) {
-			echo '
-					<option value="members"', ($selected == 'members' ? ' selected' : ''), '>', Lang::getTxt('search_members', file: 'General'), ' </option>';
-		}
-
-		echo '
-				</select>';
-
-		// Search within current topic?
-		if (!empty(Utils::$context['current_topic'])) {
-			echo '
-				<input type="hidden" name="sd_topic" value="', Utils::$context['current_topic'], '">';
-		}
-
-		// If we're on a certain board, limit it to this board ;).
-		elseif (!empty(Utils::$context['current_board'])) {
-			echo '
-				<input type="hidden" name="sd_brd" value="', Utils::$context['current_board'], '">';
-		}
-
-		echo '
-				<input type="submit" name="search2" value="', Lang::getTxt('search', file: 'General'), '" class="button">
-				<input type="hidden" name="advanced" value="0">
-			</form>';
-	}
-
 	echo '
-		</div><!-- .inner_wrap -->
-	</div><!-- #top_section -->';
-
-	echo '
-	<header id="header" class="content_wrapper">
-		<h1 class="forumtitle">
-			<a id="top" href="', Config::$scripturl, '">', empty(Utils::$context['header_logo_url_html_safe']) ? Utils::$context['forum_name_html_safe'] : '<img src="' . Utils::$context['header_logo_url_html_safe'] . '" alt="' . Utils::$context['forum_name_html_safe'] . '">', '</a>
-		</h1>';
-
-	echo '
-		', empty(Theme::$current->settings['site_slogan']) ? '<img id="smflogo" src="' . Theme::$current->settings['images_url'] . '/smflogo.svg" alt="Simple Machines Forum" title="Simple Machines Forum">' : '<div id="siteslogan">' . Theme::$current->settings['site_slogan'] . '</div>', '';
-
-	echo '
-	</header>';
+		</div><!-- #header -->
+	</header><!-- #top_section -->';
 
 	// The menu is a band of its own across the page, with its contents lined up
 	// with everything else by the wrapper inside it.
 	echo '
 	<nav id="main_menu" aria-label="', Lang::getTxt('mobile_user_menu', file: 'General'), '">
 		<div class="content_wrapper">
-			<a class="mobile_user_menu">
-				<span class="menu_icon"></span>
-				<span class="text_menu">', Lang::getTxt('mobile_user_menu', file: 'General'), '</span>
-			</a>
-			<div id="mobile_user_menu" class="popup_container">
-				<div class="popup_window description">
-					<div class="popup_heading">', Lang::getTxt('mobile_user_menu', file: 'General'), '
-						<a href="javascript:void(0);" class="main_icons hide_popup"></a>
-					</div>
-					', template_menu(), '
-				</div>
-			</div>
+			', template_menu(), '
 		</div>
 	</nav>
 	<div id="wrapper" class="content_wrapper">
-		<div id="inner_wrap"', User::$me->is_guest ? ' class="hide_720"' : '', '>
-			<div class="user">
-				<time datetime="', Time::gmstrftime('%FT%TZ'), '">', Utils::$context['current_time'], '</time>';
+		<div id="inner_wrap">';
+
+	theme_linktree();
 
 	if (!User::$me->is_guest) {
 		echo '
-				<ul class="unread_links">
-					<li>
-						<a href="', Config::$scripturl, '?action=unread" title="', Lang::getTxt('unread_since_visit', file: 'General'), '">', Lang::getTxt('view_unread_category', file: 'General'), '</a>
-					</li>
-					<li>
-						<a href="', Config::$scripturl, '?action=unreadreplies" title="', Lang::getTxt('show_unread_replies', file: 'General'), '">', Lang::getTxt('unread_replies', file: 'General'), '</a>
-					</li>
-				</ul>';
+			<ul class="unread_links">
+				<li>
+					<a href="', Config::$scripturl, '?action=unread" title="', Lang::getTxt('unread_since_visit', file: 'General'), '">', Lang::getTxt('view_unread_category', file: 'General'), '</a>
+				</li>
+				<li>
+					<a href="', Config::$scripturl, '?action=unreadreplies" title="', Lang::getTxt('show_unread_replies', file: 'General'), '">', Lang::getTxt('unread_replies', file: 'General'), '</a>
+				</li>
+			</ul>';
 	}
-
-	echo '
-			</div>';
 
 	// Show a random news item? (or you could pick one from news_lines...)
 	if (!empty(Theme::$current->settings['enable_news']) && !empty(Utils::$context['random_news_line'])) {
@@ -480,17 +633,39 @@ function template_body_above()
 	echo '
 		</div><!-- #inner_wrap -->';
 
-	theme_linktree();
-
 	// The main content should go here.
 	echo '
 		<div id="content_section">
 			<main id="main_content_section">';
 }
+}
+
+/**
+ * The logo: the one from the theme settings, or SMF's own, or simply the forum's name.
+ *
+ * @return string HTML for the link in the header.
+ */
+if (!function_exists('template_logo')) {
+function template_logo(): string
+{
+	$name = Utils::$context['forum_name_html_safe'];
+
+	if (!empty(Utils::$context['header_logo_url_html_safe'])) {
+		return '<img src="' . Utils::$context['header_logo_url_html_safe'] . '" alt="' . $name . '">';
+	}
+
+	if (!empty(Theme::$current->settings['header_show_name'])) {
+		return $name;
+	}
+
+	return '<img id="smflogo" src="' . Theme::$current->settings['images_url'] . '/smflogo.svg" width="288" height="37" alt="' . $name . '">';
+}
+}
 
 /**
  * The stuff shown immediately below the main content, including the footer
  */
+if (!function_exists('template_body_below')) {
 function template_body_below()
 {
 	echo '
@@ -504,15 +679,13 @@ function template_body_below()
 	<footer id="footer">
 		<div class="content_wrapper">';
 
-	// The copyright at one end, the help links and the "Go to top" link at the
-	// other. They used to be separated by literal pipes; the gap does that now.
+	// One short line: the copyright, help and the terms.
 	echo '
 		<ul>
 			<li class="copyright">', Theme::copyright(), '</li>
 			<li class="helplinks">
 				<a href="', Config::$scripturl, '?action=help">', Lang::getTxt('help', file: 'General'), '</a>', (!empty(Config::$modSettings['requireAgreement'])) ? '
 				<a href="' . Config::$scripturl . '?action=agreement">' . Lang::getTxt('terms_and_rules', file: 'General') . '</a>' : '', '
-				<a href="#top_section">', Lang::getTxt('go_up', file: 'General'), ' &#9650;</a>
 			</li>
 		</ul>';
 
@@ -534,10 +707,12 @@ function template_body_below()
 	</footer><!-- #footer -->';
 
 }
+}
 
 /**
  * This shows any deferred JavaScript and closes out the HTML
  */
+if (!function_exists('template_html_below')) {
 function template_html_below()
 {
 	// Load in any javascript that could be deferred to the end of the page
@@ -547,12 +722,14 @@ function template_html_below()
 </body>
 </html>';
 }
+}
 
 /**
  * Show a linktree. This is that thing that shows "My Community | General Category | General Discussion"..
  *
  * @param bool $force_show Whether to force showing it even if settings say otherwise
  */
+if (!function_exists('theme_linktree')) {
 function theme_linktree($force_show = false)
 {
 	global $shown_linktree;
@@ -615,10 +792,12 @@ function theme_linktree($force_show = false)
 
 	$shown_linktree = true;
 }
+}
 
 /**
  * Show the menu up top. Something like [home] [help] [profile] [logout]...
  */
+if (!function_exists('template_menu')) {
 function template_menu()
 {
 	echo '
@@ -672,8 +851,14 @@ function template_menu()
 						</li>';
 	}
 
+	// Items that do not fit on the row are moved in here. See smf_fitMenu() in theme.js.
 	echo '
+						<li class="menu_more" hidden>
+							<button type="button" aria-expanded="false">', Utils::ucfirst(Lang::getTxt('more', file: 'General')), '<span class="main_icons"></span></button>
+							<ul></ul>
+						</li>
 					</ul><!-- .menu_nav -->';
+}
 }
 
 /**
@@ -683,6 +868,7 @@ function template_menu()
  * @param string $direction The direction
  * @param array $strip_options Options for the button strip
  */
+if (!function_exists('template_button_strip')) {
 function template_button_strip($button_strip, $direction = '', $strip_options = [])
 {
 	if (!is_array($strip_options)) {
@@ -742,6 +928,7 @@ function template_button_strip($button_strip, $direction = '', $strip_options = 
 			', implode('', $buttons), '
 		</div>';
 }
+}
 
 /**
  * Generate a list of quickbuttons.
@@ -751,6 +938,7 @@ function template_button_strip($button_strip, $direction = '', $strip_options = 
  * @param string $output_method The output method. If 'echo', simply displays the buttons, otherwise returns the HTML for them
  * @return void|string Returns nothing unless output_method is something other than 'echo'
  */
+if (!function_exists('template_quickbuttons')) {
 function template_quickbuttons($list_items, $list_class = null, $output_method = 'echo')
 {
 	// Enable manipulation with hooks
@@ -839,10 +1027,12 @@ function template_quickbuttons($list_items, $list_class = null, $output_method =
 	return $output;
 	}
 }
+}
 
 /**
  * The upper part of the maintenance warning box
  */
+if (!function_exists('template_maint_warning_above')) {
 function template_maint_warning_above()
 {
 	echo '
@@ -857,15 +1047,19 @@ function template_maint_warning_above()
 		</dl>
 	</div>';
 }
+}
 
 /**
  * The lower part of the maintenance warning box.
  */
+if (!function_exists('template_maint_warning_below')) {
 function template_maint_warning_below() {}
+}
 
 /**
  * The upper part of the security warning box
  */
+if (!function_exists('template_security_warning_above')) {
 function template_security_warning_above()
 {
 	echo '
@@ -891,15 +1085,19 @@ function template_security_warning_above()
 	echo '
 	</div>';
 }
+}
 
 /**
  * The lower part of the security warning box.
  */
+if (!function_exists('template_security_warning_below')) {
 function template_security_warning_below() {}
+}
 
 /**
  * The upper part of the ban warning box
  */
+if (!function_exists('template_banned_warning_above')) {
 function template_banned_warning_above()
 {
 	echo '
@@ -924,8 +1122,11 @@ function template_banned_warning_above()
 	echo '
 	</div>';
 }
+}
 
 /**
  * The lower part of the ban warning box.
  */
+if (!function_exists('template_banned_warning_below')) {
 function template_banned_warning_below() {}
+}

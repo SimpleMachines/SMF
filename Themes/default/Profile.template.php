@@ -23,6 +23,7 @@ use SMF\Utils;
 /**
  * Minor stuff shown above the main profile - mostly used for error messages and showing that the profile update was successful.
  */
+if (!function_exists('template_profile_above')) {
 function template_profile_above()
 {
 	// Prevent Chrome from auto completing fields when viewing/editing other members profiles
@@ -45,15 +46,19 @@ function template_profile_above()
 			</div>';
 	}
 }
+}
 
 /**
  * Template for any HTML needed below the profile (closing off divs/tables, etc.)
  */
+if (!function_exists('template_profile_below')) {
 function template_profile_below() {}
+}
 
 /**
  * Template for showing off the spiffy popup of the menu
  */
+if (!function_exists('template_profile_popup')) {
 function template_profile_popup()
 {
 	// Unlike almost every other template, this is designed to be included into the HTML directly via $().load()
@@ -84,10 +89,12 @@ function template_profile_popup()
 			</ol>
 		</div><!-- .profile_user_links -->';
 }
+}
 
 /**
  * The "popup" showing the user's alerts
  */
+if (!function_exists('template_alerts_popup')) {
 function template_alerts_popup()
 {
 	// Unlike almost every other template, this is designed to be included into the HTML directly via $().load()
@@ -139,18 +146,22 @@ function template_alerts_popup()
 			}
 		</script>';
 }
+}
 
 /**
  * A simple template to say "You don't have any unread alerts".
  */
+if (!function_exists('template_alerts_all_read')) {
 function template_alerts_all_read()
 {
 	echo '<div class="no_unread">', Lang::getTxt('alerts_no_unread', file: 'Alerts'), '</div>';
+}
 }
 
 /**
  * This template displays a user's details without any option to edit them.
  */
+if (!function_exists('template_summary')) {
 function template_summary()
 {
 	// Display the basic information about the user
@@ -543,10 +554,12 @@ function template_summary()
 		</div><!-- #detailedinfo -->
 	</div><!-- #profileview -->';
 }
+}
 
 /**
  * Template for showing all the posts of the user, in chronological order.
  */
+if (!function_exists('template_showPosts')) {
 function template_showPosts()
 {
 	echo '
@@ -632,10 +645,12 @@ function template_showPosts()
 		</div>';
 	}
 }
+}
 
 /**
  * Template for showing all alerts
  */
+if (!function_exists('template_showAlerts')) {
 function template_showAlerts()
 {
 	// Do we have an update message?
@@ -724,10 +739,12 @@ function template_showAlerts()
 		}
 	}
 }
+}
 
 /**
  * Template for showing all of a user's drafts
  */
+if (!function_exists('template_showDrafts')) {
 function template_showDrafts()
 {
 	echo '
@@ -790,10 +807,12 @@ function template_showDrafts()
 			<div class="pagelinks">', Utils::$context['page_index'], '</div>
 		</div>';
 }
+}
 
 /**
  * Template for showing and managing the buddy list.
  */
+if (!function_exists('template_editBuddies')) {
 function template_editBuddies()
 {
 	if (!empty(Utils::$context['saved_successful'])) {
@@ -920,10 +939,12 @@ function template_editBuddies()
 		});
 	</script>';
 }
+}
 
 /**
  * Template for showing the ignore list of the current user.
  */
+if (!function_exists('template_editIgnoreList')) {
 function template_editIgnoreList()
 {
 	if (!empty(Utils::$context['saved_successful'])) {
@@ -1032,10 +1053,12 @@ function template_editIgnoreList()
 		});
 	</script>';
 }
+}
 
 /**
  * This template shows an admin information on a users IP addresses used and errors attributed to them.
  */
+if (!function_exists('template_trackActivity')) {
 function template_trackActivity()
 {
 	// The first table shows IP information about the user.
@@ -1088,10 +1111,12 @@ function template_trackActivity()
 	// Show the track user list.
 	template_show_list('track_user_list');
 }
+}
 
 /**
  * The template for trackIP, allowing the admin to see where/who a certain IP has been used.
  */
+if (!function_exists('template_trackIP')) {
 function template_trackIP()
 {
 	// This function always defaults to the last IP used by a member but can be set to track any IP.
@@ -1186,10 +1211,12 @@ function template_trackIP()
 		}
 	}
 }
+}
 
 /**
  * This template shows an admin which permissions a user have and which group(s) give them each permission.
  */
+if (!function_exists('template_showPermissions')) {
 function template_showPermissions()
 {
 	echo '
@@ -1342,10 +1369,12 @@ function template_showPermissions()
 		</div><!-- #permissions -->';
 	}
 }
+}
 
 /**
  * Template for user statistics, showing graphs and the like.
  */
+if (!function_exists('template_statPanel')) {
 function template_statPanel()
 {
 	// First, show a few text statistics such as post/topic count.
@@ -1481,10 +1510,12 @@ function template_statPanel()
 	echo '
 	</div><!-- #profileview -->';
 }
+}
 
 /**
  * Template for editing profile options.
  */
+if (!function_exists('template_edit_options')) {
 function template_edit_options()
 {
 	// The main header!
@@ -1710,10 +1741,12 @@ function template_edit_options()
 		<form name="spell_form" id="spell_form" method="post" accept-charset="UTF-8" target="spellWindow" action="', Config::$scripturl, '?action=spellcheck"><input type="hidden" name="spellstring" value=""></form>';
 	}
 }
+}
 
 /**
  * Personal Message settings.
  */
+if (!function_exists('template_profile_pm_settings')) {
 function template_profile_pm_settings()
 {
 	echo '
@@ -1773,10 +1806,12 @@ function template_profile_pm_settings()
 					</dd>';
 
 }
+}
 
 /**
  * Template for showing theme settings. Note: template_options() actually adds the theme specific options.
  */
+if (!function_exists('template_profile_theme_settings')) {
 function template_profile_theme_settings()
 {
 	$skeys = array_keys(Utils::$context['theme_options']);
@@ -1917,10 +1952,12 @@ function template_profile_theme_settings()
 					</dd>';
 	}
 }
+}
 
 /**
  * The template for configuring alerts
  */
+if (!function_exists('template_alert_configuration')) {
 function template_alert_configuration()
 {
 	echo '
@@ -2080,10 +2117,12 @@ function template_alert_configuration()
 		</form>
 		<br>';
 }
+}
 
 /**
  * Template for showing which topics you're subscribed to
  */
+if (!function_exists('template_alert_notifications_topics')) {
 function template_alert_notifications_topics()
 {
 	// The main containing header.
@@ -2098,10 +2137,12 @@ function template_alert_notifications_topics()
 
 	template_show_list('topic_notification_list');
 }
+}
 
 /**
  * Template for showing which boards you're subscribed to
  */
+if (!function_exists('template_alert_notifications_boards')) {
 function template_alert_notifications_boards()
 {
 	echo '
@@ -2115,10 +2156,12 @@ function template_alert_notifications_boards()
 
 	template_show_list('board_notification_list');
 }
+}
 
 /**
  * Template for choosing group membership.
  */
+if (!function_exists('template_groupMembership')) {
 function template_groupMembership()
 {
 	// The main containing header.
@@ -2236,10 +2279,12 @@ function template_groupMembership()
 			<input type="hidden" name="u" value="', Utils::$context['id_member'], '">
 		</form>';
 }
+}
 
 /**
  * Template for managing ignored boards
  */
+if (!function_exists('template_ignoreboards')) {
 function template_ignoreboards()
 {
 	// The main containing header.
@@ -2309,10 +2354,12 @@ function template_ignoreboards()
 	</form>
 	<br>';
 }
+}
 
 /**
  * Simply loads some theme variables common to several warning templates.
  */
+if (!function_exists('template_load_warning_variables')) {
 function template_load_warning_variables()
 {
 	// Setup the warning mode
@@ -2332,10 +2379,12 @@ function template_load_warning_variables()
 		}
 	}
 }
+}
 
 /**
  * Template for viewing a user's warnings
  */
+if (!function_exists('template_viewWarning')) {
 function template_viewWarning()
 {
 	template_load_warning_variables();
@@ -2382,10 +2431,12 @@ function template_viewWarning()
 
 	template_show_list('view_warnings');
 }
+}
 
 /**
  * Template for issuing warnings
  */
+if (!function_exists('template_issueWarning')) {
 function template_issueWarning()
 {
 	template_load_warning_variables();
@@ -2520,10 +2571,12 @@ function template_issueWarning()
 	// Previous warnings?
 	template_show_list('view_warnings');
 }
+}
 
 /**
  * Template to show for deleting a user's account - now with added delete post capability!
  */
+if (!function_exists('template_deleteAccount')) {
 function template_deleteAccount()
 {
 	// The main containing header.
@@ -2655,10 +2708,12 @@ function template_deleteAccount()
 			<br>
 		</form>';
 }
+}
 
 /**
  * Template for the password box/save button stuck at the bottom of every profile page.
  */
+if (!function_exists('template_profile_save')) {
 function template_profile_save()
 {
 	echo '
@@ -2694,10 +2749,12 @@ function template_profile_save()
 						<input type="hidden" name="sa" value="', Utils::$context['menu_item_selected'], '">
 					</div>';
 }
+}
 
 /**
  * Small template for showing an error message upon a save problem in the profile.
  */
+if (!function_exists('template_error_message')) {
 function template_error_message()
 {
 	echo '
@@ -2727,10 +2784,12 @@ function template_error_message()
 	echo '
 		</div><!-- #profile_error -->';
 }
+}
 
 /**
  * Display a load of drop down selectors for allowing the user to change group.
  */
+if (!function_exists('template_profile_group_manage')) {
 function template_profile_group_manage()
 {
 	echo '
@@ -2779,10 +2838,12 @@ function template_profile_group_manage()
 							</dd>';
 
 }
+}
 
 /**
  * Show the signature editing box?
  */
+if (!function_exists('template_profile_signature_modify')) {
 function template_profile_signature_modify()
 {
 	echo '
@@ -2834,10 +2895,12 @@ function template_profile_signature_modify()
 	echo '
 							</dd>';
 }
+}
 
 /**
  * Template for selecting an avatar
  */
+if (!function_exists('template_profile_avatar_select')) {
 function template_profile_avatar_select()
 {
 	// Start with the upper menu
@@ -2974,12 +3037,14 @@ function template_profile_avatar_select()
 	echo '
 							</dd>';
 }
+}
 
 /**
  * This is just a really little helper to avoid duplicating code unnecessarily
  *
  * @param string $type The type of avatar
  */
+if (!function_exists('template_max_size')) {
 function template_max_size($type)
 {
 	$w = !empty(Config::$modSettings['avatar_max_width_' . $type]) ? Lang::numberFormat(Config::$modSettings['avatar_max_width_' . $type]) : 0;
@@ -2994,10 +3059,12 @@ function template_max_size($type)
 	echo '
 								<div class="smalltext">', Lang::getTxt('avatar_max_size_' . $suffix, ['w' => $w, 'h' => $h], file: 'Profile'), '</div>';
 }
+}
 
 /**
  * Select the time format!
  */
+if (!function_exists('template_profile_timeformat_modify')) {
 function template_profile_timeformat_modify()
 {
 	echo '
@@ -3027,10 +3094,12 @@ function template_profile_timeformat_modify()
 								<input type="text" name="time_format" id="time_format" value="', Utils::$context['member']['time_format'], '" onchange="document.forms.creator.easyformat.value = \'other\'" size="30">
 							</dd>';
 }
+}
 
 /**
  * Template for picking a theme
  */
+if (!function_exists('template_profile_theme_pick')) {
 function template_profile_theme_pick()
 {
 	echo '
@@ -3041,10 +3110,12 @@ function template_profile_theme_pick()
 								', Utils::$context['member']['theme']['name'], ' <a class="button" href="', Config::$scripturl, '?action=themechooser;u=', Utils::$context['id_member'], '">', Lang::getTxt('change', file: 'Profile'), '</a>
 							</dd>';
 }
+}
 
 /**
  * Smiley set picker.
  */
+if (!function_exists('template_profile_smiley_pick')) {
 function template_profile_smiley_pick()
 {
 	echo '
@@ -3064,10 +3135,12 @@ function template_profile_smiley_pick()
 								<img id="smileypr" class="centericon" src="', Utils::$context['member']['smiley_set']['preview'], '" alt=":)">
 							</dd>';
 }
+}
 
 /**
  * Template for setting up and managing Two-Factor Authentication.
  */
+if (!function_exists('template_tfasetup')) {
 function template_tfasetup()
 {
 	echo '
@@ -3148,10 +3221,12 @@ function template_tfasetup()
 				</div>
 			</div><!-- .roundframe -->';
 }
+}
 
 /**
  * Template for disabling two-factor authentication.
  */
+if (!function_exists('template_tfadisable')) {
 function template_tfadisable()
 {
 	echo '
@@ -3182,10 +3257,12 @@ function template_tfadisable()
 				</form>
 			</div><!-- .roundframe -->';
 }
+}
 
 /**
  * Template for setting up 2FA backup code
  */
+if (!function_exists('template_tfasetup_backup')) {
 function template_tfasetup_backup()
 {
 	echo '
@@ -3199,10 +3276,12 @@ function template_tfasetup_backup()
 				</div>
 			</div>';
 }
+}
 
 /**
  * Simple template for showing the 2FA area when editing a profile.
  */
+if (!function_exists('template_profile_tfa')) {
 function template_profile_tfa()
 {
 	echo '
@@ -3226,10 +3305,12 @@ function template_profile_tfa()
 	echo '
 							</dd>';
 }
+}
 
 /**
  * Template for initiating and retrieving profile data exports
  */
+if (!function_exists('template_export_profile_data')) {
 function template_export_profile_data()
 {
 	$default_settings = ['included' => [], 'format' => ''];
@@ -3434,10 +3515,12 @@ function template_export_profile_data()
 			</form>
 		</div><!-- .windowbg -->';
 }
+}
 
 /**
  * Template for allowing the member to choose their time zone.
  */
+if (!function_exists('template_profile_timezone')) {
 function template_profile_timezone()
 {
 	// Just in case...
@@ -3457,4 +3540,5 @@ function template_profile_timezone()
 
 	echo '
 							</dd>';
+}
 }

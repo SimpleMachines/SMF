@@ -17,6 +17,7 @@ use SMF\Utils;
 /**
  * The template for displaying a diff in a popup or overlay.
  */
+if (!function_exists('template_diff')) {
 function template_diff()
 {
 	echo '<!DOCTYPE html>
@@ -36,4 +37,5 @@ function template_diff()
 		</div>
 	</body>
 </html>';
+}
 }

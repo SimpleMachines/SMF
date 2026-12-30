@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * Add or edit a ban
  */
+if (!function_exists('template_ban_edit')) {
 function template_ban_edit()
 {
 	echo '
@@ -236,10 +237,12 @@ function template_ban_edit()
 	</script>';
 	}
 }
+}
 
 /**
  * Add or edit a ban trigger
  */
+if (!function_exists('template_ban_edit_trigger')) {
 function template_ban_edit_trigger()
 {
 	echo '
@@ -333,4 +336,5 @@ function template_ban_edit_trigger()
 		}
 		oAddMemberSuggest.registerCallback(\'onBeforeUpdate\', \'onUpdateName\');
 	</script>';
+}
 }

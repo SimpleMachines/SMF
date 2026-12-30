@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * Download a new language file.
  */
+if (!function_exists('template_download_language')) {
 function template_download_language()
 {
 	// Actually finished?
@@ -129,10 +130,12 @@ function template_download_language()
 			</div>
 		</form>';
 }
+}
 
 /**
  * Edit language entries. Note that this doesn't always work because of PHP's max_post_vars setting.
  */
+if (!function_exists('template_modify_language_entries')) {
 function template_modify_language_entries()
 {
 	echo '
@@ -314,11 +317,13 @@ function template_modify_language_entries()
 	echo '
 		</form>';
 }
+}
 
 /**
  * Add a new language
  *
  */
+if (!function_exists('template_add_language')) {
 function template_add_language()
 {
 	echo '
@@ -363,4 +368,5 @@ function template_add_language()
 
 	echo '
 		</form>';
+}
 }

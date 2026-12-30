@@ -23,6 +23,7 @@ use SMF\Utils;
  *
  * Used by Calendar.template.php and Post.template.php
  */
+if (!function_exists('template_event_options')) {
 function template_event_options()
 {
 	echo '
@@ -54,10 +55,12 @@ function template_event_options()
 	echo '
 				</fieldset>';
 }
+}
 
 /**
  * Template for linking an existing topic to an event.
  */
+if (!function_exists('template_event_link_to')) {
 function template_event_link_to()
 {
 	// If user cannot edit existing events, we don't need to bother showing these options at all.
@@ -96,10 +99,12 @@ function template_event_link_to()
 						</dd>
 					</dl>';
 }
+}
 
 /**
  * Template for unlinking a topic and an event.
  */
+if (!function_exists('template_event_unlink')) {
 function template_event_unlink()
 {
 	if (empty(Utils::$context['event']->topic) || empty(Config::$modSettings['cal_allow_unlinked'])) {
@@ -117,10 +122,12 @@ function template_event_unlink()
 					</dl>
 					<hr class="clear">';
 }
+}
 
 /**
  * Template for choosing a board to create a linked topic in.
  */
+if (!function_exists('template_event_board')) {
 function template_event_board()
 {
 	// If user cannot create new events, skip this.
@@ -200,10 +207,12 @@ function template_event_board()
 					</dl>
 					<hr class="clear">';
 }
+}
 
 /**
  * Template for entering info about a new event.
  */
+if (!function_exists('template_event_new')) {
 function template_event_new()
 {
 	// If user cannot create new events, skip this.
@@ -284,10 +293,12 @@ function template_event_new()
 					</div>';
 
 }
+}
 
 /**
  * Template used when editing a single occurrence of an event.
  */
+if (!function_exists('template_occurrence_options')) {
 function template_occurrence_options()
 {
 	if (Utils::$context['event']->selected_occurrence->can_affect_future) {
@@ -310,10 +321,12 @@ function template_occurrence_options()
 						</dl>';
 	}
 }
+}
 
 /**
  * Template for the recurrence rule options for events.
  */
+if (!function_exists('template_rrule')) {
 function template_rrule()
 {
 	// Recurring event options.
@@ -648,10 +661,12 @@ function template_rrule()
 	echo '
 						</details>';
 }
+}
 
 /**
  * Template to show linked events.
  */
+if (!function_exists('template_linked_events')) {
 function template_linked_events()
 {
 	if (empty(Utils::$context['linked_calendar_events'])) {
@@ -731,4 +746,5 @@ function template_linked_events()
 	echo '
 					</ul>
 				</div>';
+}
 }

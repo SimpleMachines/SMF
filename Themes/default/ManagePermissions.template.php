@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * The main manage permissions page
  */
+if (!function_exists('template_permission_index')) {
 function template_permission_index()
 {
 	// Not allowed to edit?
@@ -279,10 +280,12 @@ function template_permission_index()
 		</form>
 	</div><!-- #admin_form_wrapper -->';
 }
+}
 
 /**
  * THe page that shows which permissions profile applies to each board
  */
+if (!function_exists('template_by_board')) {
 function template_by_board()
 {
 	echo '
@@ -363,10 +366,12 @@ function template_by_board()
 			</div><!-- .windowbg -->
 		</form>';
 }
+}
 
 /**
  * Edit permission profiles (predefined).
  */
+if (!function_exists('template_edit_profiles')) {
 function template_edit_profiles()
 {
 	echo '
@@ -461,10 +466,12 @@ function template_edit_profiles()
 		</form>
 	</div><!-- #admin_form_wrapper -->';
 }
+}
 
 /**
  * Modify a group's permissions
  */
+if (!function_exists('template_modify_group')) {
 function template_modify_group()
 {
 	// Cannot be edited?
@@ -534,12 +541,14 @@ function template_modify_group()
 			<input type="hidden" name="', Utils::$context['admin-mp_token_var'], '" value="', Utils::$context['admin-mp_token'], '">
 		</form>';
 }
+}
 
 /**
  * The way of looking at permissions.
  *
  * @param string $type The permissions type
  */
+if (!function_exists('template_modify_group_display')) {
 function template_modify_group_display($type)
 {
 	$permission_type = &Utils::$context['permissions'][$type];
@@ -671,10 +680,12 @@ function template_modify_group_display($type)
 	echo '
 					<br class="clear">';
 }
+}
 
 /**
  * A form for displaying inline permissions, such as on a settings page.
  */
+if (!function_exists('template_inline_permissions')) {
 function template_inline_permissions()
 {
 	// This looks really weird, but it keeps things nested properly...
@@ -752,10 +763,12 @@ function template_inline_permissions()
 												document.getElementById("', Utils::$context['current_permission'], '_groups_link").style.display = "";
 											</script>';
 }
+}
 
 /**
  * Edit post moderation permissions.
  */
+if (!function_exists('template_postmod_permissions')) {
 function template_postmod_permissions()
 {
 	echo '
@@ -935,4 +948,5 @@ function template_postmod_permissions()
 								<input type="hidden" name="', Utils::$context['admin-mppm_token_var'], '" value="', Utils::$context['admin-mppm_token'], '">
 						</form>
 					</div><!-- #admin_form_wrapper -->';
+}
 }

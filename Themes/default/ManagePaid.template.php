@@ -20,6 +20,7 @@ use SMF\Utils;
 /**
  * The template for adding or editing a subscription.
  */
+if (!function_exists('template_modify_subscription')) {
 function template_modify_subscription()
 {
 	echo '
@@ -191,10 +192,12 @@ function template_modify_subscription()
 		</div><!-- .windowbg -->
 	</form>';
 }
+}
 
 /**
  * The page for deleting a subscription.
  */
+if (!function_exists('template_delete_subscription')) {
 function template_delete_subscription()
 {
 	echo '
@@ -210,10 +213,12 @@ function template_delete_subscription()
 		</div>
 	</form>';
 }
+}
 
 /**
  * Add or edit an existing subscriber.
  */
+if (!function_exists('template_modify_user_subscription')) {
 function template_modify_user_subscription()
 {
 	// The year lists below have to reach whatever dates this subscription
@@ -391,10 +396,12 @@ function template_modify_user_subscription()
 	echo '
 	</div>';
 }
+}
 
 /**
  * Template for a user to edit/pick their subscriptions.
  */
+if (!function_exists('template_user_subscription')) {
 function template_user_subscription()
 {
 	echo '
@@ -519,10 +526,12 @@ function template_user_subscription()
 		</table>
 	</div><!-- #paid_subscription -->';
 }
+}
 
 /**
  * The "choose payment" dialog.
  */
+if (!function_exists('template_choose_payment')) {
 function template_choose_payment()
 {
 	echo '
@@ -583,10 +592,12 @@ function template_choose_payment()
 	</div><!-- #paid_subscription -->
 	<br class="clear">';
 }
+}
 
 /**
  * The "thank you" bit...
  */
+if (!function_exists('template_paid_done')) {
 function template_paid_done()
 {
 	echo '
@@ -600,4 +611,5 @@ function template_paid_done()
 			<a href="', Config::$scripturl, '?action=profile;u=', Utils::$context['member']['id'], ';area=subscriptions">', Lang::getTxt('paid_sub_return', file: 'ManagePaid'), '</a>
 		</div>
 	</div>';
+}
 }

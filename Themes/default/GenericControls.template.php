@@ -34,6 +34,7 @@ use SMF\Verifier;
  *   - `true`: Generates the container dynamically using JavaScript.
  *   - `string`: Specifies the HTML element ID for the BBC container.
  */
+if (!function_exists('template_control_richedit')) {
 function template_control_richedit(string $editor_id, bool|string|null $smiley_container = null, bool|string|null $bbc_container = null): void
 {
 	$editor_context = Editor::$loaded[$editor_id];
@@ -48,6 +49,7 @@ function template_control_richedit(string $editor_id, bool|string|null $smiley_c
 			});
 		</script>';
 }
+}
 
 /**
  * Renders the buttons section below a rich-text editor.
@@ -57,6 +59,7 @@ function template_control_richedit(string $editor_id, bool|string|null $smiley_c
  *
  * @param string $editor_id The unique ID of the editor for which buttons are displayed.
  */
+if (!function_exists('template_control_richedit_buttons')) {
 function template_control_richedit_buttons(string $editor_id): void
 {
 	$editor_context = Editor::$loaded[$editor_id];
@@ -92,6 +95,7 @@ function template_control_richedit_buttons(string $editor_id): void
 		</span>';
 	}
 }
+}
 
 /**
  * Displays a verification form with CAPTCHA or question-based challenges.
@@ -107,6 +111,7 @@ function template_control_richedit_buttons(string $editor_id): void
  *
  * @return ?bool Returns `false` if no items are left to display, `true` if displaying a single item, and `null` otherwise.
  */
+if (!function_exists('template_control_verification')) {
 function template_control_verification(int|string $verify_id, string $display_type = 'all', bool $reset = false): ?bool
 {
 	$verify_context = Verifier::$loaded[$verify_id];
@@ -208,4 +213,5 @@ function template_control_verification(int|string $verify_id, string $display_ty
 	}
 
 	return null;
+}
 }

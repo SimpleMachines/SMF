@@ -20,6 +20,7 @@ use SMF\Utils;
 /**
  * Before showing users a registration form, show them the registration agreement.
  */
+if (!function_exists('template_registration_agreement')) {
 function template_registration_agreement()
 {
 	echo '
@@ -66,10 +67,12 @@ function template_registration_agreement()
 			</div>
 		</form>';
 }
+}
 
 /**
  * Before registering - get their information.
  */
+if (!function_exists('template_registration_form')) {
 function template_registration_form()
 {
 	echo '
@@ -337,10 +340,12 @@ function template_registration_form()
 			var verificationHandle = new smfRegister("registration", ', empty(Config::$modSettings['password_strength']) ? 0 : Config::$modSettings['password_strength'], ', regTextStrings);
 		</script>';
 }
+}
 
 /**
  * After registration... all done ;).
  */
+if (!function_exists('template_after')) {
 function template_after()
 {
 	// Not much to see here, just a quick... "you're now registered!" or what have you.
@@ -354,10 +359,12 @@ function template_after()
 			</div>
 		</div>';
 }
+}
 
 /**
  * Template for giving instructions about COPPA activation.
  */
+if (!function_exists('template_coppa')) {
 function template_coppa()
 {
 	// Formulate a nice complicated message!
@@ -399,10 +406,12 @@ function template_coppa()
 	echo '
 			</div><!-- #coppa -->';
 }
+}
 
 /**
  * An easily printable form for giving permission to access the forum for a minor.
  */
+if (!function_exists('template_coppa_form')) {
 function template_coppa_form()
 {
 	// Show the form (As best we can)
@@ -433,10 +442,12 @@ function template_coppa_form()
 		</table>
 		<br>';
 }
+}
 
 /**
  * Show a window containing the spoken verification code.
  */
+if (!function_exists('template_verification_sound')) {
 function template_verification_sound()
 {
 	echo '<!DOCTYPE html>
@@ -479,10 +490,12 @@ function template_verification_sound()
 	</body>
 </html>';
 }
+}
 
 /**
  * The template for the form allowing an admin to register a user from the admin center.
  */
+if (!function_exists('template_admin_register')) {
 function template_admin_register()
 {
 	echo '
@@ -585,10 +598,12 @@ function template_admin_register()
 		</div><!-- #admin_form_wrapper -->
 	<br class="clear">';
 }
+}
 
 /**
  * Form for editing the agreement shown for people registering to the forum.
  */
+if (!function_exists('template_edit_agreement')) {
 function template_edit_agreement()
 {
 	if (!empty(Utils::$context['saved_successful'])) {
@@ -685,10 +700,12 @@ function template_edit_agreement()
 			</div><!-- #registration_agreement -->
 		</div><!-- #admin_form_wrapper -->';
 }
+}
 
 /**
  * Template for editing reserved words.
  */
+if (!function_exists('template_edit_reserved_words')) {
 function template_edit_reserved_words()
 {
 	if (!empty(Utils::$context['saved_successful'])) {
@@ -739,8 +756,10 @@ function template_edit_reserved_words()
 		</div><!-- .windowbg -->
 	</form>';
 }
+}
 
 // Form for editing the privacy policy shown to people registering to the forum.
+if (!function_exists('template_edit_privacy_policy')) {
 function template_edit_privacy_policy()
 {
 	if (!empty(Utils::$context['saved_successful'])) {
@@ -828,4 +847,5 @@ function template_edit_privacy_policy()
 				</div>
 			</form>
 		</div>';
+}
 }

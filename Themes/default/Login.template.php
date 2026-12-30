@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * This is just the basic "login" form.
  */
+if (!function_exists('template_login')) {
 function template_login()
 {
 	echo '
@@ -127,10 +128,12 @@ function template_login()
 			</div><!-- .roundframe -->
 		</div><!-- .login -->';
 }
+}
 
 /**
  * TFA authentication form
  */
+if (!function_exists('template_login_tfa')) {
 function template_login_tfa()
 {
 	echo '
@@ -237,10 +240,12 @@ function template_login_tfa()
 			</div><!-- .roundframe -->
 		</div><!-- .login -->';
 }
+}
 
 /**
  * Tell a guest to get lost or login!
  */
+if (!function_exists('template_kick_guest')) {
 function template_kick_guest()
 {
 	// This isn't that much... just like normal login but with a message at the top.
@@ -301,10 +306,12 @@ function template_kick_guest()
 		document.forms.frmLogin.user.focus();
 	</script>';
 }
+}
 
 /**
  * This is for maintenance mode.
  */
+if (!function_exists('template_maintenance')) {
 function template_maintenance()
 {
 	// Display the administrator's message at the top.
@@ -343,10 +350,12 @@ function template_maintenance()
 		</div><!-- #maintenance_mode -->
 	</form>';
 }
+}
 
 /**
  * This is for the security stuff - makes administrators login every so often.
  */
+if (!function_exists('template_admin_login')) {
 function template_admin_login()
 {
 	// Since this should redirect to whatever they were doing, send all the get data.
@@ -386,10 +395,12 @@ function template_admin_login()
 		document.forms.frmLogin.', Utils::$context['sessionCheckType'], '_pass.focus();
 	</script>';
 }
+}
 
 /**
  * Activate your account manually?
  */
+if (!function_exists('template_retry_activate')) {
 function template_retry_activate()
 {
 	// Just ask them for their code so they can try it again...
@@ -416,10 +427,12 @@ function template_retry_activate()
 			</div>
 		</form>';
 }
+}
 
 /**
  * The form for resending the activation code.
  */
+if (!function_exists('template_resend')) {
 function template_resend()
 {
 	// Just ask them for their code so they can try it again...
@@ -455,10 +468,12 @@ function template_resend()
 			</div><!-- .roundframe -->
 		</form>';
 }
+}
 
 /**
  * Confirm a logout.
  */
+if (!function_exists('template_logout')) {
 function template_logout()
 {
 	// This isn't that much... just like normal login but with a message at the top.
@@ -480,4 +495,5 @@ function template_logout()
 			</div>
 		</div><!-- .logout -->
 	</form>';
+}
 }

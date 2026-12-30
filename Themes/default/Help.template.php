@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * This displays a help popup thingy
  */
+if (!function_exists('template_popup')) {
 function template_popup()
 {
 	// reqOverlayDiv() asks for this with ';ajax' on the end and shows whatever
@@ -52,10 +53,12 @@ function template_popup()
 	</body>
 </html>';
 }
+}
 
 /**
  * The main help page
  */
+if (!function_exists('template_manual')) {
 function template_manual()
 {
 	echo '
@@ -78,4 +81,5 @@ function template_manual()
 					<p>', Lang::getTxt('manual_docs_and_credits', ['wiki_url' => Utils::$context['wiki_url'], 'credits_url' => Config::$scripturl . '?action=credits'], file: 'Manual'), '</p>
 				</div><!-- #helpmain -->
 			</div><!-- #help_container -->';
+}
 }

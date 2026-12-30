@@ -21,6 +21,7 @@ use SMF\Utils;
 /**
  * This is the administration center home.
  */
+if (!function_exists('template_admin')) {
 function template_admin()
 {
 	// Is there an update available?
@@ -32,7 +33,7 @@ function template_admin()
 
 	// Display the "live news" from simplemachines.org.
 	echo '
-							<div id="live_news" class="floatleft">
+							<div id="live_news">
 								<div class="cat_bar">
 									<h3 class="catbg">
 										<a href="', Config::$scripturl, '?action=helpadmin;help=live_news" onclick="return reqOverlayDiv(this.href);" class="help"><span class="main_icons help" title="', Lang::getTxt('help', file: 'General'), '"></span></a> ', Lang::getTxt('live', file: 'Admin'), '
@@ -45,7 +46,7 @@ function template_admin()
 
 	// Show the user version information from their server.
 	echo '
-							<div id="support_info" class="floatright">
+							<div id="support_info">
 								<div class="cat_bar">
 									<h3 class="catbg">
 										<a href="', Config::$scripturl, '?action=admin;area=credits">', Lang::getTxt('support_title', file: 'Admin'), '</a>
@@ -79,8 +80,11 @@ function template_admin()
 
 	foreach (Utils::$context[Utils::$context['admin_menu_name']]['sections'] as $area_id => $area) {
 		echo '
-						<fieldset id="group_', $area_id, '" class="windowbg admin_group">
-							<legend>', $area['title'], '</legend>';
+						<section id="group_', $area_id, '" class="admin_group">
+							<div class="cat_bar">
+								<h3 class="catbg">', $area['title'], '</h3>
+							</div>
+							<div class="windowbg">';
 
 		foreach ($area['areas'] as $item_id => $item) {
 			// No point showing the 'home' page here, we're already on it!
@@ -100,7 +104,8 @@ function template_admin()
 		}
 
 		echo '
-						</fieldset>';
+							</div>
+						</section>';
 	}
 
 	// The below functions include all the scripts needed from the simplemachines.org site. The language and format are passed for internationalization.
@@ -152,10 +157,12 @@ function template_admin()
 						});
 					</script>';
 }
+}
 
 /**
  * Show some support information and credits to those who helped make this.
  */
+if (!function_exists('template_credits')) {
 function template_credits()
 {
 	// Show the user version information from their server.
@@ -290,10 +297,12 @@ function template_credits()
 						addLoadEvent(smfCurrentVersion)
 					</script>';
 }
+}
 
 /**
  * Displays information about file versions installed, and compares them to current version.
  */
+if (!function_exists('template_view_versions')) {
 function template_view_versions()
 {
 	echo '
@@ -602,10 +611,12 @@ function template_view_versions()
 					</script>';
 
 }
+}
 
 /**
  * Form for stopping people using naughty words, etc.
  */
+if (!function_exists('template_edit_censored')) {
 function template_edit_censored()
 {
 	if (!empty(Utils::$context['saved_successful'])) {
@@ -696,10 +707,12 @@ function template_edit_censored()
 							<input type="hidden" name="', Utils::$context['admin-censor_token_var'], '" value="', Utils::$context['admin-censor_token'], '">
 						</form>';
 }
+}
 
 /**
  * This is the page shown when we've temporarily paused things such as during maintenance tasks, sending newsletters, etc.
  */
+if (!function_exists('template_not_done')) {
 function template_not_done()
 {
 	echo '
@@ -745,10 +758,12 @@ function template_not_done()
 						doAutoSubmit(', Utils::$context['continue_countdown'], ', "', Lang::getTxt('not_done_continue', file: 'Admin'), '");
 					</script>';
 }
+}
 
 /**
  * Template for showing settings (Of any kind really!)
  */
+if (!function_exists('template_show_settings')) {
 function template_show_settings()
 {
 	if (!empty(Utils::$context['saved_successful'])) {
@@ -1116,10 +1131,12 @@ function template_show_settings()
 		});
 	', true);
 }
+}
 
 /**
  * Template for showing custom profile fields.
  */
+if (!function_exists('template_show_custom_profile')) {
 function template_show_custom_profile()
 {
 	if (!empty(Utils::$context['saved_successful'])) {
@@ -1142,10 +1159,12 @@ function template_show_custom_profile()
 	// Custom fields.
 	template_show_list('custom_profile_fields');
 }
+}
 
 /**
  * Template for editing a custom profile field
  */
+if (!function_exists('template_edit_profile_field')) {
 function template_edit_profile_field()
 {
 	// All the javascript for this page - quite a bit in script.js!
@@ -1381,10 +1400,12 @@ function template_edit_profile_field()
 						updateInputBoxes();
 					</script>';
 }
+}
 
 /**
  * Results page for an admin search.
  */
+if (!function_exists('template_admin_search_results')) {
 function template_admin_search_results()
 {
 	echo '
@@ -1442,10 +1463,12 @@ function template_admin_search_results()
 	echo '
 						</div><!-- .generic_list_wrapper -->';
 }
+}
 
 /**
  * This little beauty shows questions and answer from the captcha type feature.
  */
+if (!function_exists('template_callback_question_answer_list')) {
 function template_callback_question_answer_list()
 {
 	foreach (Utils::$context['languages'] as $lang_id => $lang) {
@@ -1493,10 +1516,12 @@ function template_callback_question_answer_list()
 						</fieldset>';
 	}
 }
+}
 
 /**
  * Repairing boards.
  */
+if (!function_exists('template_repair_boards')) {
 function template_repair_boards()
 {
 	echo '
@@ -1566,10 +1591,12 @@ function template_repair_boards()
 					</script>';
 	}
 }
+}
 
 /**
  * Retrieves info from the php_info function, scrubs and preps it for display
  */
+if (!function_exists('template_php_info')) {
 function template_php_info()
 {
 	echo '
@@ -1641,15 +1668,19 @@ function template_php_info()
 	echo '
 					</div><!-- #admin_form_wrapper -->';
 }
+}
 
 /**
  * Content shown above the clean cache button
  */
+if (!function_exists('template_clean_cache_button_above')) {
 function template_clean_cache_button_above() {}
+}
 
 /**
  * Content shown below the clean cache button?
  */
+if (!function_exists('template_clean_cache_button_below')) {
 function template_clean_cache_button_below()
 {
 	echo '
@@ -1665,16 +1696,17 @@ function template_clean_cache_button_below()
 						</form>
 					</div>';
 }
+}
 
 /**
  * This shows the admin search form
  */
+if (!function_exists('template_admin_quick_search')) {
 function template_admin_quick_search()
 {
 	if (User::$me->is_admin) {
 		echo '
 								<form action="' . Config::$scripturl . '?action=admin;area=search" method="post" accept-charset="UTF-8" class="admin_search">
-									<span class="main_icons filter centericon"></span>
 									<input type="search" name="search_term" placeholder="', Lang::getTxt('admin_search', file: 'Admin'), '"', isset(Utils::$context['search_term']) ? ' value="' . Utils::$context['search_term'] . '"' : '','>
 									<select name="search_type">
 										<option value="internal"', (empty(Utils::$context['admin_preferences']['sb']) || Utils::$context['admin_preferences']['sb'] == 'internal' ? ' selected' : ''), '>', Lang::getTxt('admin_search_type_internal', file: 'Admin'), '</option>
@@ -1684,4 +1716,5 @@ function template_admin_quick_search()
 									<input type="submit" name="search_go" id="search_go" value="', Lang::getTxt('admin_search_go', file: 'Admin'), '" class="button">
 								</form>';
 	}
+}
 }

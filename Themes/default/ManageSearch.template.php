@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * Modify the search weights.
  */
+if (!function_exists('template_modify_weights')) {
 function template_modify_weights()
 {
 	echo '
@@ -103,10 +104,12 @@ function template_modify_weights()
 		</div><!-- .windowbg -->
 	</form>';
 }
+}
 
 /**
  * Select the search method.
  */
+if (!function_exists('template_select_search_method')) {
 function template_select_search_method()
 {
 	echo '
@@ -273,10 +276,12 @@ function template_select_search_method()
 		</div><!-- .windowbg -->
 	</form>';
 }
+}
 
 /**
  * Create a search index.
  */
+if (!function_exists('template_create_index')) {
 function template_create_index()
 {
 	echo '
@@ -303,10 +308,12 @@ function template_create_index()
 		</div>
 	</form>';
 }
+}
 
 /**
  * Display a progress page while creating a search index.
  */
+if (!function_exists('template_create_index_progress')) {
 function template_create_index_progress()
 {
 	echo '
@@ -334,10 +341,12 @@ function template_create_index_progress()
 		doAutoSubmit(10, ', Utils::escapeJavaScript(Lang::getTxt('search_create_index_continue', file: 'Search')), ');
 	</script>';
 }
+}
 
 /**
  * Done creating a search index.
  */
+if (!function_exists('template_create_index_done')) {
 function template_create_index_done()
 {
 	echo '
@@ -351,10 +360,12 @@ function template_create_index_done()
 		</p>
 	</div>';
 }
+}
 
 /**
  * Add or edit a search engine spider.
  */
+if (!function_exists('template_spider_edit')) {
 function template_spider_edit()
 {
 	echo '
@@ -396,10 +407,12 @@ function template_spider_edit()
 		</div><!-- .windowbg -->
 	</form>';
 }
+}
 
 /**
  * Show... spider... logs...
  */
+if (!function_exists('template_show_spider_logs')) {
 function template_show_spider_logs()
 {
 	// Standard fields.
@@ -422,10 +435,12 @@ function template_show_spider_logs()
 		</div>
 	</form>';
 }
+}
 
 /**
  * Show... spider... stats...
  */
+if (!function_exists('template_show_spider_stats')) {
 function template_show_spider_stats()
 {
 	// Standard fields.
@@ -446,4 +461,5 @@ function template_show_spider_stats()
 				<br>
 			</div>
 		</form>';
+}
 }

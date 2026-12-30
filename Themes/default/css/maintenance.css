@@ -3,8 +3,8 @@ a:link, a:hover, a:visited {
 }
 /* These divisions wrap the forum sections when a forum width is set. */
 h1.forumtitle {
-	color: #a85400;
-	text-shadow: -1px -1px 0 rgba(0, 0, 0, 0.5), 1px 1px 0 #fff;
+	color: var(--link);
+	
 }
 
 #inner_wrap {
@@ -26,7 +26,7 @@ h1.forumtitle {
 	margin: 2px;
 	padding-top: 1em;
 	border-radius: 6px;
-	background: linear-gradient(to bottom, #e2e9f3 0%, #fff 90px);
+	background: var(--panel-2);
 }
 #main_steps {
 	order: 0;
@@ -34,21 +34,21 @@ h1.forumtitle {
 }
 #main_steps h2 {
 	font-size: 1.2em;
-	border-bottom: 1px solid #d05800;
+	border-bottom: 1px solid var(--link);
 	line-height: 1.6em;
 	margin: 0 1em 0.5em 0;
-	color: #d05800;
+	color: var(--link);
 }
 ul.steps_list {
 	line-height: 1.8em;
-	color: #c2c2c2;
+	color: var(--ink-2);
 }
 ul.steps_list li.stepcurrent {
-	color: #222;
+	color: var(--ink);
 	font-weight: bold;
 }
 ul.steps_list .stepcurrent ~ li {
-	color: #666;
+	color: var(--ink-2);
 }
 #install_progress {
 	order: -1;
@@ -85,10 +85,10 @@ ul.steps_list .stepcurrent ~ li {
 }
 #main_screen h2 {
 	font-size: 1.2em;
-	border-bottom: 1px solid #d05800;
+	border-bottom: 1px solid var(--link);
 	line-height: 1.6em;
 	margin: 0 0 0.5em 0;
-	color: #d05800;
+	color: var(--link);
 }
 .panel form div {
 	max-height: 560px;

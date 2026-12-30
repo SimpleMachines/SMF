@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * The main search form
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	echo '
@@ -229,10 +230,12 @@ function template_main()
 		});
 	</script>';
 }
+}
 
 /**
  * The search results page.
  */
+if (!function_exists('template_results')) {
 function template_results()
 {
 	if (isset(Utils::$context['did_you_mean']) || empty(Utils::$context['topics']) || !empty(Utils::$context['search_ignored'])) {
@@ -438,4 +441,5 @@ function template_results()
 			});
 		</script>
 	</div>';
+}
 }

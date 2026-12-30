@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * The main notification bar.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	echo '
@@ -34,10 +35,12 @@ function template_main()
 			</p>
 		</div>';
 }
+}
 
 /**
  * Board notification bar.
  */
+if (!function_exists('template_notify_board')) {
 function template_notify_board()
 {
 	echo '
@@ -54,10 +57,12 @@ function template_notify_board()
 			</p>
 		</div>';
 }
+}
 
 /**
  *
  */
+if (!function_exists('template_notify_announcements')) {
 function template_notify_announcements()
 {
 	echo '
@@ -74,10 +79,12 @@ function template_notify_announcements()
 			</p>
 		</div>';
 }
+}
 
 /**
  * Displays a message indicating the user's notification preferences were successfully changed
  */
+if (!function_exists('template_notify_pref_changed')) {
 function template_notify_pref_changed()
 {
 	echo '
@@ -90,4 +97,5 @@ function template_notify_pref_changed()
 		<div class="roundframe centertext">
 			<p>', Utils::$context['notify_success_msg'], '</p>
 		</div>';
+}
 }

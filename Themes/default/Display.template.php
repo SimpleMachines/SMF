@@ -21,6 +21,7 @@ use SMF\Utils;
 /**
  * This template handles displaying a topic
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	// Let them know, if their report was a success!
@@ -382,12 +383,14 @@ function template_main()
 			});
 		</script>';
 }
+}
 
 /**
  * Template for displaying a single post.
  *
  * @param array $message An array of information about the message to display. Should have 'id' and 'member'. Can also have 'first_new', 'is_ignored' and 'css_class'.
  */
+if (!function_exists('template_single_post')) {
 function template_single_post($message)
 {
 	$ignoring = false;
@@ -908,10 +911,12 @@ function template_single_post($message)
 				</div><!-- $message[css_class] -->
 				<hr class="post_separator">';
 }
+}
 
 /**
  * The template for displaying the quick reply box.
  */
+if (!function_exists('template_quickreply')) {
 function template_quickreply()
 {
 	echo '
@@ -1030,4 +1035,5 @@ function template_quickreply()
 			});
 			var oEditorID = "', Utils::$context['post_box_name'], '";
 		</script>';
+}
 }

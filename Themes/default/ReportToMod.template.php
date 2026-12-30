@@ -32,6 +32,7 @@ use SMF\Utils;
 /**
  * The main "report this to the moderator" page
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	// Want to see your master piece?
@@ -94,4 +95,5 @@ function template_main()
 			</div><!-- .windowbg -->
 		</form>
 	</div><!-- #report_form -->';
+}
 }

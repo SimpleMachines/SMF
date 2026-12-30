@@ -19,6 +19,7 @@ use SMF\Utils;
 /**
  * Template for listing all the current categories and boards.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	// Table header.
@@ -105,10 +106,12 @@ function template_main()
 		</div><!-- .windowbg -->
 	</div><!-- #manage_boards -->';
 }
+}
 
 /**
  * Template for editing/adding a category on the forum.
  */
+if (!function_exists('template_modify_category')) {
 function template_modify_category()
 {
 	// Print table header.
@@ -207,10 +210,12 @@ function template_modify_category()
 		</form>
 	</div><!-- #manage_boards -->';
 }
+}
 
 /**
  * A template to confirm if a user wishes to delete a category - and whether they want to save the boards.
  */
+if (!function_exists('template_confirm_category_delete')) {
 function template_confirm_category_delete()
 {
 	// Print table header.
@@ -261,10 +266,12 @@ function template_confirm_category_delete()
 		</form>
 	</div><!-- #manage_boards -->';
 }
+}
 
 /**
  * Below is the template for adding/editing a board on the forum.
  */
+if (!function_exists('template_modify_board')) {
 function template_modify_board()
 {
 	// The main table header.
@@ -724,10 +731,12 @@ function template_modify_board()
 		refreshOptions();
 	</script>';
 }
+}
 
 /**
  * A template used when a user is deleting a board with child boards in it - to see what they want to do with them.
  */
+if (!function_exists('template_confirm_board_delete')) {
 function template_confirm_board_delete()
 {
 	// Print table header.
@@ -778,4 +787,5 @@ function template_confirm_board_delete()
 			</div><!-- .windowbg -->
 		</form>
 	</div><!-- #manage_boards -->';
+}
 }

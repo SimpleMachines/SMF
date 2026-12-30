@@ -21,11 +21,14 @@ use SMF\Utils;
 /**
  * The main template
  */
+if (!function_exists('template_main')) {
 function template_main() {}
+}
 
 /**
  * View package details when installing/uninstalling
  */
+if (!function_exists('template_view_package')) {
 function template_view_package()
 {
 	echo '
@@ -431,10 +434,12 @@ function template_view_package()
 	echo '
 	</script>';
 }
+}
 
 /**
  * Extract package contents
  */
+if (!function_exists('template_extract_package')) {
 function template_extract_package()
 {
 	echo '
@@ -504,10 +509,12 @@ function template_extract_package()
 		template_show_list('restore_file_permissions');
 	}
 }
+}
 
 /**
  * List files in a package
  */
+if (!function_exists('template_list')) {
 function template_list()
 {
 	echo '
@@ -531,10 +538,12 @@ function template_list()
 			<a href="', Config::$scripturl, '?action=admin;area=packages" class="button floatnone">', Lang::getTxt('back', file: 'General'), '</a>
 		</div>';
 }
+}
 
 /**
  * Examine a single file within a package
  */
+if (!function_exists('template_examine')) {
 function template_examine()
 {
 	echo '
@@ -549,10 +558,12 @@ function template_examine()
 			<a href="', Config::$scripturl, '?action=admin;area=packages;sa=list;package=', Utils::$context['package'], '" class="button floatnone">', Lang::getTxt('list_files', file: 'Packages'), '</a>
 		</div>';
 }
+}
 
 /**
  * List all packages
  */
+if (!function_exists('template_browse')) {
 function template_browse()
 {
 	echo '
@@ -698,10 +709,12 @@ function template_browse()
 		}
 	</script>';
 }
+}
 
 /**
  * List package servers
  */
+if (!function_exists('template_servers')) {
 function template_servers()
 {
 	if (!empty(Utils::$context['package_ftp']['error'])) {
@@ -850,10 +863,12 @@ function template_servers()
 		</div><!-- .new_package_content -->
 	</div><!-- #admin_form_wrapper -->';
 }
+}
 
 /**
  * Confirm package operation
  */
+if (!function_exists('template_package_confirm')) {
 function template_package_confirm()
 {
 	echo '
@@ -865,10 +880,12 @@ function template_package_confirm()
 			<a href="', Utils::$context['proceed_href'], '" class="button floatnone">', Lang::getTxt('package_confirm_proceed', file: 'Packages'), '</a> <a href="JavaScript:history.go(-1);" class="button floatnone">', Lang::getTxt('package_confirm_go_back', file: 'Packages'), '</a>
 		</div>';
 }
+}
 
 /**
  * List packages.
  */
+if (!function_exists('template_package_list')) {
 function template_package_list()
 {
 	echo '
@@ -1047,10 +1064,12 @@ function template_package_list()
 	</script>';
 	}
 }
+}
 
 /**
  * Confirmation page showing a package was uploaded/downloaded successfully.
  */
+if (!function_exists('template_downloaded')) {
 function template_downloaded()
 {
 	echo '
@@ -1072,10 +1091,12 @@ function template_downloaded()
 			<p><a href="', Config::$scripturl, '?action=admin;area=packages;get', (isset(Utils::$context['package_server']) ? ';sa=browse;server=' . Utils::$context['package_server'] : ''), '" class="button floatnone">', Lang::getTxt('back', file: 'General'), '</a></p>
 		</div>';
 }
+}
 
 /**
  * Installation options - FTP info and backup settings
  */
+if (!function_exists('template_install_options')) {
 function template_install_options()
 {
 	if (!empty(Utils::$context['saved_successful'])) {
@@ -1130,12 +1151,14 @@ function template_install_options()
 			</form>
 		</div><!-- .windowbg -->';
 }
+}
 
 /**
  * CHMOD control form
  *
  * @return bool False if nothing to do.
  */
+if (!function_exists('template_control_chmod')) {
 function template_control_chmod()
 {
 	// Nothing to do? Brilliant!
@@ -1299,10 +1322,12 @@ function template_control_chmod()
 					generateFTPTest();
 				</script>';
 }
+}
 
 /**
  * Wrapper for the above template function showing that FTP is required
  */
+if (!function_exists('template_ftp_required')) {
 function template_ftp_required()
 {
 	echo '
@@ -1315,10 +1340,12 @@ function template_ftp_required()
 			</div>
 		</fieldset>';
 }
+}
 
 /**
  * View operation details.
  */
+if (!function_exists('template_view_operations')) {
 function template_view_operations()
 {
 	echo '<!DOCTYPE html>
@@ -1344,10 +1371,12 @@ function template_view_operations()
 	</body>
 </html>';
 }
+}
 
 /**
  * The file permissions page.
  */
+if (!function_exists('template_file_permissions')) {
 function template_file_permissions()
 {
 	// This will handle expanding the selection.
@@ -1679,6 +1708,7 @@ function template_file_permissions()
 	</form>
 	<br>';
 }
+}
 
 /**
  * Shows permissions for items within a directory (called from template_file_permissions)
@@ -1688,6 +1718,7 @@ function template_file_permissions()
  * @param int $level How far to go inside the directory
  * @param bool $has_more Whether there are more files to display besides what's in $contents
  */
+if (!function_exists('template_permission_show_contents')) {
 function template_permission_show_contents($ident, $contents, $level, $has_more = false)
 {
 	$js_ident = preg_replace('~[^A-Za-z0-9_\-=:]~', ':-:', $ident);
@@ -1767,10 +1798,12 @@ function template_permission_show_contents($ident, $contents, $level, $has_more 
 		}
 	}
 }
+}
 
 /**
  * A progress page showing what permissions changes are being applied
  */
+if (!function_exists('template_action_permissions')) {
 function template_action_permissions()
 {
 	$countDown = 3;
@@ -1880,4 +1913,5 @@ function template_action_permissions()
 	<script>
 		doAutoSubmit(', $countDown, ', ', Utils::escapeJavaScript(Lang::getTxt('not_done_continue', file: 'Admin')), ', "perm_submit", "go");
 	</script>';
+}
 }

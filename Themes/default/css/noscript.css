@@ -1,9 +1,17 @@
-/* This file holds CSS that is only used when JavaScript is disabled */
+@layer smf.base, smf.look, smf.responsive, smf.rtl;
 
-/* Fallback method to show spoiler content */
-.bbc_inline_spoiler:hover {
-	background-color: transparent;
+@layer smf.base {
+	/* This file holds CSS that is only used when JavaScript is disabled */
+
+	/* Fallback method to show spoiler content */
+	.bbc_inline_spoiler:hover {
+		background-color: transparent;
+	}
+	.bbc_inline_spoiler:hover > span {
+		visibility: visible !important;
+	}
 }
-.bbc_inline_spoiler:hover > span {
-	visibility: visible !important;
-}
+
+/* Without scripts the side menu cannot be folded away, so show it. */
+.side_toggle { display: none }
+.side_nav { display: block }

@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * Show an interface for selecting which board to move a post to.
  */
+if (!function_exists('template_move')) {
 function template_move()
 {
 	echo '
@@ -84,12 +85,14 @@ function template_move()
 		</form>
 	</div><!-- #move_topic -->';
 }
+}
 
 /**
  * Redirection topic options
  *
  * @param string $type What type of topic this is for - currently 'merge' or 'move'. Used to display appropriate text strings...
  */
+if (!function_exists('template_redirect_options')) {
 function template_redirect_options($type)
 {
 	echo '
@@ -135,10 +138,12 @@ function template_redirect_options($type)
 						</dl>
 					</fieldset>';
 }
+}
 
 /**
  * Confirmation page shown when finished merging topics.
  */
+if (!function_exists('template_merge_done')) {
 function template_merge_done()
 {
 	echo '
@@ -161,10 +166,12 @@ function template_merge_done()
 		</div>
 		<br class="clear">';
 }
+}
 
 /**
  * Merge topic page.
  */
+if (!function_exists('template_merge')) {
 function template_merge()
 {
 	echo '
@@ -275,10 +282,12 @@ function template_merge()
 			</form>
 		</div><!-- #merge_topics -->';
 }
+}
 
 /**
  * Extra options related to merging topics.
  */
+if (!function_exists('template_merge_extra_options')) {
 function template_merge_extra_options()
 {
 	echo '
@@ -391,4 +400,5 @@ function template_merge_extra_options()
 			</div><!-- .windowbg -->
 		</form>
 	</div><!-- #merge_topics -->';
+}
 }

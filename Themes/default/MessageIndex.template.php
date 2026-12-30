@@ -20,6 +20,7 @@ use SMF\Utils;
 /**
  * The main messageindex.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	echo '<div id="display_head" class="information">
@@ -132,7 +133,10 @@ function template_main()
 		}
 
 		echo '
-		<div id="messageindex">';
+		<div id="messageindex">
+			<div class="cat_bar">
+				<h3 class="catbg">', Lang::getTxt('topics', file: 'General'), '</h3>
+			</div>';
 
 		echo '
 			<div class="title_bar" id="topic_header">';
@@ -177,7 +181,7 @@ function template_main()
 			echo '
 				<div class="', $topic['css_class'], '">
 					<div class="board_icon">
-						<img src="', $topic['first_post']['icon_url'], '" alt="">
+						', !empty($topic['first_post']['member']['avatar']) ? $topic['first_post']['member']['avatar']['image'] : '<img src="' . $topic['first_post']['icon_url'] . '" alt="">', '
 						', $topic['is_posted_in'] ? '<span class="main_icons profile_sm"></span>' : '', '
 					</div>
 					<div class="info', !empty(Utils::$context['can_quick_mod']) ? '' : ' info_block', '">
@@ -186,6 +190,12 @@ function template_main()
 			// Now we handle the icons
 			echo '
 							<div id="icons', $topic['first_post']['id'], '" class="icons floatright">';
+
+			// The usual icon says nothing, so only show one that somebody picked.
+			if (!empty($topic['first_post']['member']['avatar']) && $topic['first_post']['icon'] !== 'xx') {
+				echo '
+								<img src="', $topic['first_post']['icon_url'], '" alt="">';
+			}
 
 			if ($topic['is_watched']) {
 				echo '
@@ -380,10 +390,12 @@ function template_main()
 		</div>
 	</div>';
 }
+}
 
 /**
  * Shows a legend for topic icons.
  */
+if (!function_exists('template_topic_legend')) {
 function template_topic_legend()
 {
 	echo '
@@ -428,4 +440,5 @@ function template_topic_legend()
 	echo '
 		</div><!-- .information -->
 	</div><!-- #topic_icons -->';
+}
 }

@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * The template for sending newsletters
  */
+if (!function_exists('template_email_members')) {
 function template_email_members()
 {
 	// Are we done sending the newsletter?
@@ -173,10 +174,12 @@ function template_email_members()
 		});
 	</script>';
 }
+}
 
 /**
  * The form for composing a newsletter
  */
+if (!function_exists('template_email_members_compose')) {
 function template_email_members_compose()
 {
 	echo '
@@ -373,10 +376,12 @@ function template_email_members_compose()
 			</script>
 		</form>';
 }
+}
 
 /**
  * The page shown while the newsletter is being sent
  */
+if (!function_exists('template_email_members_send')) {
 function template_email_members_send()
 {
 	echo '
@@ -417,10 +422,12 @@ function template_email_members_send()
 			doAutoSubmit(2, ', Utils::escapeJavaScript(Lang::getTxt('email_continue', file: 'Admin')), ');
 		</script>';
 }
+}
 
 /**
  * The settings page.
  */
+if (!function_exists('template_news_lists')) {
 function template_news_lists()
 {
 	if (!empty(Utils::$context['saved_successful'])) {
@@ -429,4 +436,5 @@ function template_news_lists()
 	}
 
 	template_show_list('news_lists');
+}
 }

@@ -1,0 +1,13 @@
+/* Your changes go here.
+ *
+ * In the default theme this file is empty on purpose. A theme of your own only
+ * needs its own copy of this file, and only with what is different:
+ *
+ *     :root {
+ *         --brand: #4a7c59;
+ *         --radius: 4px;
+ *     }
+ *
+ * It is loaded last and sits outside the theme's cascade layers, so a plain rule
+ * here beats the default without !important.
+ */

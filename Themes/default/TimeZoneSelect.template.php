@@ -27,6 +27,7 @@ use SMF\Utils;
  *    the value to true.
  *    Default: ''.
  */
+if (!function_exists('template_timezone_select')) {
 function template_timezone_select(string $name, string $selection, int $disabled = 0, array $extra = [])
 {
 	$timezone_list = Utils::$context['all_timezones'] ?? TimeZone::list();
@@ -84,4 +85,5 @@ function template_timezone_select(string $name, string $selection, int $disabled
 
 	echo '
 								</select>';
+}
 }

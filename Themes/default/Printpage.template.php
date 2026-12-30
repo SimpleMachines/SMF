@@ -20,6 +20,7 @@ use SMF\Utils;
 /**
  * The header. Defines the look and layout of the page as well as a form for choosing print options.
  */
+if (!function_exists('template_print_above')) {
 function template_print_above()
 {
 	echo '<!DOCTYPE html>
@@ -150,10 +151,12 @@ function template_print_above()
 		<h2 id="linktree">', Utils::$context['category_name'], ' ▸ ', (!empty(Utils::$context['parent_boards']) ? implode(' ▸ ', Utils::$context['parent_boards']) . ' ▸ ' : ''), Utils::$context['board_name'], ' ▸ ', Lang::getTxt('started_by_member_time', ['member' => Utils::$context['poster_name'], 'time' => Utils::$context['post_time']], file: 'General'), '</h2>
 		<div id="posts">';
 }
+}
 
 /**
  * The main page. This shows the relevant info in a printer-friendly format
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	if (!empty(Utils::$context['poll'])) {
@@ -202,10 +205,12 @@ function template_main()
 			</div><!-- .postbody -->';
 	}
 }
+}
 
 /**
  * The footer.
  */
+if (!function_exists('template_print_below')) {
 function template_print_below()
 {
 	echo '
@@ -218,10 +223,12 @@ function template_print_below()
 	</body>
 </html>';
 }
+}
 
 /**
  * Displays the print page options
  */
+if (!function_exists('template_print_options')) {
 function template_print_options()
 {
 	$url_text = Config::$scripturl . '?action=printpage;topic=' . Topic::$topic_id . '.0';
@@ -241,4 +248,5 @@ function template_print_options()
 
 	echo '
 		</div><!-- .print_options -->';
+}
 }

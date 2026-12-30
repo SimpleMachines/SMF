@@ -17,6 +17,7 @@ use SMF\Time;
 use SMF\Utils;
 
 // The main sub template - show the agreement and/or privacy policy
+if (!function_exists('template_main')) {
 function template_main()
 {
 	if (!empty(Utils::$context['accept_doc'])) {
@@ -87,4 +88,5 @@ function template_main()
 		</div>
 	</form>';
 	}
+}
 }

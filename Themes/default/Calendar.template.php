@@ -18,6 +18,7 @@ use SMF\Utils;
 /**
  * Our main calendar template, which encapsulates weeks and months.
  */
+if (!function_exists('template_main')) {
 function template_main()
 {
 	// The main calendar wrapper.
@@ -56,6 +57,7 @@ function template_main()
 	echo '
 		</div><!-- #calendar -->';
 }
+}
 
 /**
  * Display a list of upcoming events, birthdays, and holidays.
@@ -63,6 +65,7 @@ function template_main()
  * @param string $grid_name The grid name
  * @return void|bool Returns false if the grid doesn't exist.
  */
+if (!function_exists('template_show_upcoming_list')) {
 function template_show_upcoming_list($grid_name)
 {
 	// Bail out if we have nothing to work with
@@ -249,6 +252,7 @@ function template_show_upcoming_list($grid_name)
 			</div>';
 	}
 }
+}
 
 /**
  * Display a monthly calendar grid.
@@ -257,6 +261,7 @@ function template_show_upcoming_list($grid_name)
  * @param bool $is_mini Is this a mini grid?
  * @return void|bool Returns false if the grid doesn't exist.
  */
+if (!function_exists('template_show_month_grid')) {
 function template_show_month_grid($grid_name, $is_mini = false)
 {
 	// If the grid doesn't exist, no point in proceeding.
@@ -557,6 +562,7 @@ function template_show_month_grid($grid_name, $is_mini = false)
 	echo '
 			</table>';
 }
+}
 
 /**
  * Shows a weekly grid
@@ -564,6 +570,7 @@ function template_show_month_grid($grid_name, $is_mini = false)
  * @param string $grid_name The name of the grid
  * @return void|bool Returns false if the grid doesn't exist
  */
+if (!function_exists('template_show_week_grid')) {
 function template_show_week_grid($grid_name)
 {
 	// We might have no reason to proceed, if the variable isn't there.
@@ -816,6 +823,7 @@ function template_show_week_grid($grid_name)
 				</table>';
 	}
 }
+}
 
 /**
  * Calendar controls under the title
@@ -826,6 +834,7 @@ function template_show_week_grid($grid_name)
  *
  * @param array $calendar_data The data for the calendar grid that this is for
  */
+if (!function_exists('template_calendar_top')) {
 function template_calendar_top($calendar_data)
 {
 	echo '
@@ -852,10 +861,12 @@ function template_calendar_top($calendar_data)
 			</form>
 		</div><!-- .calendar_top -->';
 }
+}
 
 /**
  * Template for posting a calendar event.
  */
+if (!function_exists('template_event_post')) {
 function template_event_post()
 {
 	echo '
@@ -916,10 +927,12 @@ function template_event_post()
 			</div><!-- #post_event -->
 		</form>';
 }
+}
 
 /**
  * Displays a clock
  */
+if (!function_exists('template_bcd')) {
 function template_bcd()
 {
 	template_geek_clock('bcd', 'BCD Clock');
@@ -930,10 +943,12 @@ function template_bcd()
 			</div>
 		</div><!-- .roundframe -->';
 }
+}
 
 /**
  * Displays the hours, minutes and seconds for our clock
  */
+if (!function_exists('template_hms')) {
 function template_hms()
 {
 	template_geek_clock('hms', 'Binary Clock');
@@ -944,10 +959,12 @@ function template_hms()
 			</div>
 		</div><!-- .roundframe -->';
 }
+}
 
 /**
  * Displays a binary clock
  */
+if (!function_exists('template_omfg')) {
 function template_omfg()
 {
 	template_geek_clock('omfg', 'OMFG Binary Clock');
@@ -955,10 +972,12 @@ function template_omfg()
 	echo '
 		</div><!-- .roundframe -->';
 }
+}
 
 /**
  * Displays the time
  */
+if (!function_exists('template_thetime')) {
 function template_thetime()
 {
 	echo '
@@ -989,6 +1008,7 @@ function template_thetime()
 			</ul>
 		</div><!-- .roundframe -->';
 }
+}
 
 /**
  * Draws the lamps of one of the geek clocks.
@@ -1001,6 +1021,7 @@ function template_thetime()
  * @param string $style Which clock this is. calendar.js reads the digits to show from it.
  * @param string $title Heading to put above the clock.
  */
+if (!function_exists('template_geek_clock')) {
 function template_geek_clock(string $style, string $title): void
 {
 	echo '
@@ -1027,4 +1048,5 @@ function template_geek_clock(string $style, string $title): void
 
 	echo '
 			</ul>';
+}
 }
