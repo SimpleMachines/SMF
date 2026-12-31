@@ -768,7 +768,7 @@ function loadUserSettings()
 					'id_msg' => $user_settings['id_msg_last_visit'],
 				)
 			);
-			list ($visitTime) = $smcFunc['db_fetch_row']($result);
+			$visitTime = $smcFunc['db_fetch_row']($result)[0] ?? 0;
 			$smcFunc['db_free_result']($result);
 
 			$_SESSION['id_msg_last_visit'] = $user_settings['id_msg_last_visit'];
