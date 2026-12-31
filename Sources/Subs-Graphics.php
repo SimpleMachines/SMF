@@ -324,7 +324,7 @@ function checkSvgContents($fileName)
 
 		foreach ($patterns as $pattern)
 		{
-			if (preg_match($pattern, $prev_chunk . $cur_chunk))
+			if (preg_match($pattern, $prev_chunk . $cur_chunk) || ($prev_chunk . $cur_chunk) !== html_entity_decode($prev_chunk . $cur_chunk))
 			{
 				fclose($fp);
 				return false;
