@@ -224,6 +224,10 @@ class ProxyServer
 		header('cache-control: public, max-age=' . $max_age);
 		header('last-modified: ' . gmdate('D, d M Y H:i:s', $this->cachedtime) . ' GMT');
 		header('etag: ' . $eTag);
+
+		if ($this->cachedtype === 'image/svg+xml') {
+			header('content-security-policy: sandbox');
+		}
 		echo base64_decode($this->cachedbody);
 	}
 
