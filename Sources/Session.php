@@ -171,7 +171,7 @@ class SmfSessionHandler extends SessionHandler implements SessionHandlerInterfac
 				)
 			);
 
-			list ($sess_data) = $smcFunc['db_fetch_row']($result);
+			$sess_data = $smcFunc['db_fetch_row']($result)[0] ?? null;
 			$smcFunc['db_free_result']($result);
 
 			if ($sess_data !== null)
