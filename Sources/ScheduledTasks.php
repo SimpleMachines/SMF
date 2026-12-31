@@ -876,8 +876,6 @@ function ReduceMailQueue($number = false, $override_limit = false, $force_send =
 			continue;
 		}
 
-		++$email['priority'];
-
 		// Don't send if it's too soon.
 		if (time() < $next_send_time) {
 			if ($email['priority'] < $max_priority) {
@@ -909,8 +907,11 @@ function ReduceMailQueue($number = false, $override_limit = false, $force_send =
 			$result = smtp_mail(array($email['to']), $email['subject'], $email['body'], $email['headers']);
 
 		// If we failed, and we haven't already hit the limit, schedule this for another attempt.
-		if (empty($result) && $email['priority'] < $max_priority) {
-			$failed_emails[] = array($email['to'], $email['body'], $email['subject'], $email['headers'], $email['send_html'], $email['time_sent'], $email['private'], $email['priority']);
+		if (empty($result)) {
+			++$email['priority'];
+			if ($email['priority'] < $max_priority) {
+				$failed_emails[] = array($email['to'], $email['body'], $email['subject'], $email['headers'], $email['send_html'], $email['time_sent'], $email['private'], $email['priority']);
+			}
 		}
 	}
 
