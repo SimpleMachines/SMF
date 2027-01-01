@@ -492,7 +492,7 @@ function AddMembergroup()
 					DELETE FROM {db_prefix}board_permissions_view
 					WHERE id_board IN ({array_int:board_list})
 						AND id_group = {int:group_id}
-						AND deny = {int:deny}',
+						AND {db_prefix}board_permissions_view.deny = {int:deny}',
 					array(
 						'board_list' => $changed_boards[$board_action],
 						'group_id' => $id_group,
