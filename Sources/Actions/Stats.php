@@ -610,7 +610,8 @@ class Stats implements ActionInterface, Routable
 				'SELECT m.id_msg, m.subject, m.likes, m.id_board, m.id_topic, t.approved
 				FROM (
 					SELECT n.id_msg, n.subject, n.likes, n.id_board, n.id_topic
-					FROM {db_prefix}messages as n
+					FROM {db_prefix}messages as n' . (Config::$modSettings['postmod_active'] ? '
+					WHERE n.approved = {int:is_approved}' : '') . '
 					ORDER BY n.likes DESC
 					LIMIT 1000
 				) AS m
