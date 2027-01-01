@@ -1099,7 +1099,7 @@ class Attachment implements \ArrayAccess
 			}
 
 			// If there's no errors to this point. We still do need to apply some additional checks before we are finished.
-			if (empty($_SESSION['temp_attachments'][$attachID]['errors']) && is_int($attachID)) {
+			if (empty($_SESSION['temp_attachments'][$attachID]['errors']) && \is_int($attachID)) {
 				self::check((int) $attachID);
 			}
 		}
