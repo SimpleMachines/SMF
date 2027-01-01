@@ -105,6 +105,8 @@ abstract class IntegrationTestCase extends TestCase
 		$this->mod_settings_backup = Config::$modSettings;
 
 		$this->error_watermark = $this->lastErrorId();
+
+		User::loadMe();
 	}
 
 	protected function tearDown(): void

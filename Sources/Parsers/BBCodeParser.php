@@ -1169,10 +1169,10 @@ class BBCodeParser extends Parser
 					elseif (!\in_array($href->scheme, ['http', 'https']) && isset($our_url->host)) {
 						$base_url = ($our_url->scheme ?? 'http') . '://' . $our_url->host . (empty($our_url->port) ? '' : ':' . $our_url->port);
 
-						if (str_starts_with((string) $href, '/')) {
-							$href = $base_url . $href;
+						if (isset($our_url->path)) {
+							$href = $base_url . '/' . trim($our_url->path, '/') . '/' . ltrim((string) $href, '/');
 						} else {
-							$href = $base_url . '/' . trim($our_url->path, '/') . '/' . $href;
+							$href = $base_url . '/' . ltrim((string) $href, '/');
 						}
 					}
 				}
