@@ -2916,7 +2916,7 @@ class User implements \ArrayAccess
 
 			// Verify that the user is who they claim to be.
 			// If verification fails, self::$my_id will be reset to 0.
-			self::$me->verifyPassword();
+			$locked_out_member = self::$me->verifyPassword();
 			self::$me->verifyTfa();
 
 			if (empty(self::$my_id) && !isset(self::$profiles[0])) {
@@ -2939,12 +2939,18 @@ class User implements \ArrayAccess
 				self::$me->setLastVisit();
 			}
 
-			// Now set all the properties.
-			self::$me->setProperties();
+			// Now set all the properties. Do not redirect a locked-out guest.
+			self::$me->setProperties(allow_language_redirect: $locked_out_member === null);
 
 			// Backward compatibility.
 			self::$info = self::$me;
 			Utils::$context['user'] = self::$me;
+
+			// The flood check has already run. The error page can now safely load the theme.
+			if ($locked_out_member !== null) {
+				ErrorHandler::fatalLang('login_threshold_brute_fail', 'login', [$locked_out_member]);
+			}
+
 			self::integrateUserInfo();
 		}
 
@@ -4053,8 +4059,10 @@ class User implements \ArrayAccess
 	 *
 	 * @param bool $reset If true, discards all property values and sets them
 	 *    afresh.
+	 * @param bool $allow_language_redirect Whether to allow a language change
+	 *    to redirect the request.
 	 */
-	protected function setProperties(bool $reset = false): void
+	protected function setProperties(bool $reset = false, bool $allow_language_redirect = true): void
 	{
 		// For developer convenience.
 		$profile = &self::$profiles[$this->id];
@@ -4203,7 +4211,7 @@ class User implements \ArrayAccess
 		}
 
 		// Localization.
-		$this->setLanguage($reset);
+		$this->setLanguage($reset, $allow_language_redirect);
 
 		if ($reset || !isset($this->real_time_format)) {
 			$this->real_time_format = $profile['time_format'] ?? '';
@@ -4577,8 +4585,11 @@ class User implements \ArrayAccess
 	 *
 	 * If not, User::$my_id is set to 0, and we take steps to prevent brute
 	 * force hacking attempts.
+	 *
+	 * @return ?string The locked-out member's name if the flood threshold was
+	 *    exceeded, otherwise null. The caller renders any lockout error.
 	 */
-	protected function verifyPassword(): void
+	protected function verifyPassword(): ?string
 	{
 		// This only applies to the current user.
 		if (!$this->is_me) {
@@ -4588,7 +4599,7 @@ class User implements \ArrayAccess
 
 		// Do nothing if this is a guest.
 		if (empty(self::$my_id)) {
-			return;
+			return null;
 		}
 
 		// Can't log into an account that doesn't exist.
@@ -4602,7 +4613,7 @@ class User implements \ArrayAccess
 		) {
 			self::$my_id = 0;
 
-			return;
+			return null;
 		}
 
 		// Did they supply the correct password? (Assume true if already verified.)
@@ -4622,13 +4633,18 @@ class User implements \ArrayAccess
 			$id = self::$my_id;
 			self::$my_id = 0;
 
-			Security::validatePasswordFlood(
+			// Check the threshold and expire the cookie before initializing the guest.
+			// Defer only the error page, which requires a fully initialized user.
+			if (!Security::checkPasswordFlood(
 				$id,
-				self::$profiles[$id]['member_name'],
 				self::$profiles[$id]['passwd_flood'],
 				$password_correct,
-			);
+			)) {
+				return self::$profiles[$id]['member_name'];
+			}
 		}
+
+		return null;
 	}
 
 	/**
@@ -5009,8 +5025,9 @@ class User implements \ArrayAccess
 	 *
 	 * @param bool $reset If true, discard current value of $this->language and
 	 *    set it afresh.
+	 * @param bool $allow_redirect Whether to redirect after a language change.
 	 */
-	protected function setLanguage(bool $reset = false): void
+	protected function setLanguage(bool $reset = false, bool $allow_redirect = true): void
 	{
 		if (!$reset && isset($this->language)) {
 			return;
@@ -5047,7 +5064,7 @@ class User implements \ArrayAccess
 			}
 
 			// Reload same URL with new language, if applicable.
-			if (isset($_SESSION['old_url'])) {
+			if ($allow_redirect && isset($_SESSION['old_url'])) {
 				Utils::redirectexit(preg_replace('~language=[^;&$]+~i', '', $_SESSION['old_url']));
 			}
 		}
