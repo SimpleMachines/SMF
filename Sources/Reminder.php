@@ -181,7 +181,7 @@ function setPassword()
 	loadLanguage('Login');
 
 	// You need a code!
-	if (!isset($_REQUEST['code']))
+	if (!isset($_REQUEST['code']) || preg_match('~^([A-Za-z0-9]{10})$~', $_REQUEST['code']) === 0)
 		fatal_lang_error('no_access', false);
 
 	// Fill the context array.
