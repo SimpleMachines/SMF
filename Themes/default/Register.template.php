@@ -322,8 +322,14 @@ function template_registration_form()
 			<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 			<input type="hidden" name="', Utils::$context['register_token_var'], '" value="', Utils::$context['register_token'], '">
 			<input type="hidden" name="step" value="2">
+			<input type="hidden" name="timezone" id="registration_timezone" value="">
 		</form>
 		<script>
+			try {
+				document.getElementById("registration_timezone").value = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+			} catch (e) {
+				// Keep the forum default if browser detection is unavailable.
+			}
 			var regTextStrings = {
 				"username_valid": "', Lang::getTxt('registration_username_available', file: 'Login'), '",
 				"username_invalid": "', Lang::getTxt('registration_username_unavailable', file: 'Login'), '",

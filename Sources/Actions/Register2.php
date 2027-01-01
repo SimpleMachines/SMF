@@ -164,6 +164,11 @@ class Register2 extends Register
 			}
 		}
 
+		// Ignore malformed or empty browser time zone values.
+		if (isset($_POST['timezone']) && (!\is_string($_POST['timezone']) || $_POST['timezone'] === '')) {
+			unset($_POST['timezone']);
+		}
+
 		array_walk_recursive(
 			$_POST,
 			function (&$value, $key) {
@@ -699,8 +704,8 @@ class Register2 extends Register
 		// Verify that timezone is correct, if provided.
 		if (
 			!empty($reg_options['extra_register_vars'])
-			&& !empty($reg_options['extra_register_vars']['timezone'])
-			&& !\array_key_exists($reg_options['extra_register_vars']['timezone'], TimeZone::list(flat: true))
+			&& \array_key_exists('timezone', $reg_options['extra_register_vars'])
+			&& (!\is_string($reg_options['extra_register_vars']['timezone']) || !\array_key_exists($reg_options['extra_register_vars']['timezone'], TimeZone::list(flat: true)))
 		) {
 			unset($reg_options['extra_register_vars']['timezone']);
 		}
