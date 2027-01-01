@@ -602,7 +602,8 @@ class TaskRunner
 		$bgtask = new $task_class($details);
 
 		if (!$bgtask->canExecute()) {
-			return true;
+			// The task has not run. Leave it claimed so it can be retried later.
+			return false;
 		}
 
 		$success = $bgtask->execute();
