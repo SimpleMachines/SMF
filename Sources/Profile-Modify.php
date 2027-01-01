@@ -1291,7 +1291,7 @@ function makeCustomFieldChanges($memID, $area, $sanitize = true, $returnErrors =
 				if (empty($value) && !is_numeric($value))
 					$value = '';
 
-				if ($row['mask'] == 'nohtml' && $value !== strip_tags($value))
+				if ($row['mask'] == 'nohtml' && ($value !== strip_tags($value) || strpos($value, '"') !== false))
 				{
 					if ($returnErrors)
 						$errors[] = 'custom_field_nohtml_fail';
