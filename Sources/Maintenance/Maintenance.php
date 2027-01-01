@@ -248,6 +248,21 @@ class Maintenance
 			self::parseCliArguments();
 		}
 
+		// Only the web installer relies on the session to track its progress.
+		$is_web_install = $type === self::INSTALL && !Sapi::isCLI();
+
+		if ($is_web_install && !isset($_GET['delete'])) {
+			if (\function_exists('session_start') && session_status() === PHP_SESSION_NONE) {
+				@session_start(['use_strict_mode' => 1, 'use_only_cookies' => 1]);
+			}
+
+			if (($redirect_step = InstallProgress::getRedirectStep($_GET['step'] ?? 0)) !== null) {
+				header('Location: ?step=' . $redirect_step, true, 303);
+
+				exit;
+			}
+		}
+
 		$tool_class = __NAMESPACE__ . '\\Tools\\' . self::$valid_tools[$type];
 		self::$tool = new $tool_class();
 
@@ -309,6 +324,17 @@ class Maintenance
 			&& self::$sub_template === ''
 		) {
 			self::$sub_template = self::$tool->getSteps()[self::getCurrentStep()]->getTemplate();
+		}
+
+		// Remember the page actually reached, not a step supplied by the browser.
+		if ($is_web_install && \function_exists('session_status') && session_status() === PHP_SESSION_ACTIVE) {
+			$step = self::getCurrentStep();
+
+			if (self::$overall_percent >= 100 || ($step === 0 && (!empty(self::$errors) || self::$fatal_error !== ''))) {
+				InstallProgress::saveStep(null);
+			} else {
+				InstallProgress::saveStep($step);
+			}
 		}
 
 		// Make a final call before we are done..
