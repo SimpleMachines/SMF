@@ -147,6 +147,11 @@ class Poll implements \ArrayAccess
 	public array $choices = [];
 
 	/**
+	 * @var array Choices queued for deletion when an authorized edit is saved.
+	 */
+	protected array $removed_choices = [];
+
+	/**
 	 * @var int
 	 *
 	 * Total number of votes cast in this poll.
@@ -550,6 +555,53 @@ class Poll implements \ArrayAccess
 	}
 
 	/**
+	 * Applies validated edits to an existing poll's choices.
+	 *
+	 * Keep existing choice IDs: both the vote totals and the log_polls rows
+	 * belong to those IDs, not to the positions of the submitted answers.
+	 *
+	 * @param array $options Non-empty, sanitized labels keyed by form choice ID.
+	 */
+	public function applyChoiceEdits(array $options): void
+	{
+		// Existing choices that are still present retain their IDs and votes.
+		$kept = array_intersect_key($this->choices, $options);
+		$removed = array_diff_key($this->choices, $options);
+		$added = array_diff_key($options, $this->choices);
+
+		// Choice IDs are unsigned tinyints. Prefer unused IDs above the
+		// current maximum, then fill gaps if the range has been exhausted.
+		$maximum = empty($this->choices) ? -1 : max(array_keys($this->choices));
+		$available = array_diff(range(0, 255), array_keys($this->choices));
+		$available = array_merge(
+			array_filter($available, static fn(int $id): bool => $id > $maximum),
+			array_filter($available, static fn(int $id): bool => $id <= $maximum),
+			array_keys($removed),
+		);
+
+		foreach ($kept as $id => $choice) {
+			$choice->label = $options[$id];
+		}
+
+		// Defer the database changes until save() has checked edit permission.
+		$this->removed_choices = $removed;
+
+		$this->choices = $kept;
+
+		foreach ($added as $label) {
+			$this->addChoice([
+				'id' => array_shift($available),
+				'poll' => $this->id,
+				'label' => $label,
+				'votes' => 0,
+				'new' => true,
+			]);
+		}
+
+		ksort($this->choices);
+	}
+
+	/**
 	 * Saves this poll to the database.
 	 */
 	public function save(): void
@@ -616,6 +668,12 @@ class Poll implements \ArrayAccess
 			if (!self::checkEditPermission($this)) {
 				return;
 			}
+
+			// Remove obsolete rows and vote logs before saving replacement choices.
+			foreach ($this->removed_choices as $choice) {
+				$choice->delete();
+			}
+			$this->removed_choices = [];
 
 			$set = [
 				'question = {string:question}',
