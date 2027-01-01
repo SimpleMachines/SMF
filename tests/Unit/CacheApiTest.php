@@ -17,6 +17,8 @@ namespace SMF\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use SMF\Cache\APIs\Apcu;
 use SMF\Cache\APIs\FileBased;
@@ -336,9 +338,110 @@ final class CacheApiTest extends TestCase
 		$this->assertTrue((new MemcachedImplementation())->connect());
 	}
 
+	/**
+	 * A working fallback is registered as the active cache.
+	 *
+	 * Expected: load() returns the file-based cache, registers it for
+	 *           put() and get(), and reuses it on subsequent calls.
+	 * Guards:   the recursive fallback load used an explicit override,
+	 *           so it returned an instance without activating it.
+	 */
+	#[DataProvider('fallbackFailures')]
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
+	public function testFallbackBecomesTheActiveCache(string $failure): void
+	{
+		$accelerator = 'SMF\\Cache\\APIs\\FailingCacheForTest';
+
+		if ($failure === 'unsupported') {
+			$fixture = new class extends FileBased {
+				public function isSupported(bool $test = false): bool
+				{
+					return false;
+				}
+			};
+
+			class_alias($fixture::class, $accelerator);
+		} elseif ($failure === 'connection') {
+			$fixture = new class extends FileBased {
+				public function connect(): bool
+				{
+					return false;
+				}
+			};
+
+			class_alias($fixture::class, $accelerator);
+		} elseif ($failure === 'invalid') {
+			$fixture = new class {};
+
+			class_alias($fixture::class, $accelerator);
+		}
+
+		CacheApi::$accelerator = 'FailingCacheForTest';
+		CacheApi::$loadedApi = null;
+
+		$api = CacheApi::load();
+
+		$this->assertInstanceOf(FileBased::class, $api);
+		$this->assertSame($api, CacheApi::$loadedApi);
+		$this->assertSame($api, CacheApi::load());
+
+		CacheApi::put('fallback_round_trip', ['cached' => true], 120);
+
+		$this->assertSame(['cached' => true], CacheApi::get('fallback_round_trip', 120));
+	}
+
+	/**
+	 * An explicit override must not replace the active cache.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
+	public function testExplicitOverrideDoesNotReplaceActiveCache(): void
+	{
+		CacheApi::$accelerator = 'FileBased';
+		CacheApi::$loadedApi = null;
+
+		$active = CacheApi::load();
+		$override = CacheApi::load(FileBased::class);
+
+		$this->assertInstanceOf(FileBased::class, $active);
+		$this->assertInstanceOf(FileBased::class, $override);
+		$this->assertNotSame($active, $override);
+		$this->assertSame($active, CacheApi::$loadedApi);
+	}
+
+	/**
+	 * A caller can disable the fallback.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
+	public function testFallbackCanBeDisabled(): void
+	{
+		CacheApi::$accelerator = 'MissingCacheForTest';
+		CacheApi::$loadedApi = null;
+
+		$this->assertFalse(CacheApi::load(fallbackSMF: false));
+		$this->assertFalse(CacheApi::$loadedApi);
+	}
+
 	/***********************
 	 * Public static methods
 	 ***********************/
+
+	/**
+	 * Provides ways the configured accelerator may fail to load.
+	 *
+	 * @return array Accelerator failure modes.
+	 */
+	public static function fallbackFailures(): array
+	{
+		return [
+			'missing class' => ['missing'],
+			'unsupported accelerator' => ['unsupported'],
+			'failed connection' => ['connection'],
+			'invalid accelerator class' => ['invalid'],
+		];
+	}
 
 	public static function accelerators(): array
 	{

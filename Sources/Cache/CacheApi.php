@@ -383,11 +383,6 @@ abstract class CacheApi
 
 			// No Support?  NEXT!
 			if ($cache_api && !$cache_api->isSupported()) {
-				// Can we save ourselves?
-				if (!empty($fallbackSMF) && $overrideCache == '' && $cache_class_name !== self::APIS_DEFAULT) {
-					return self::load(self::APIS_NAMESPACE . self::APIS_DEFAULT, false);
-				}
-
 				$cache_api = false;
 			}
 
@@ -404,7 +399,8 @@ abstract class CacheApi
 		}
 
 		if (!$cache_api && !empty($fallbackSMF) && $overrideCache == '' && $cache_class_name !== self::APIS_DEFAULT) {
-			$cache_api = self::load(self::APIS_NAMESPACE . self::APIS_DEFAULT, false);
+			// A fallback is the active cache, not an explicit override by the caller.
+			self::$loadedApi = $cache_api = self::load(self::APIS_NAMESPACE . self::APIS_DEFAULT, false);
 		}
 
 		return $cache_api;
