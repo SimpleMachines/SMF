@@ -324,6 +324,11 @@ function loadProfileFields($force_reload = false)
 				if (!isset($_POST['passwrd2']) || $value != $_POST['passwrd2'])
 					return 'bad_new_password';
 
+				// Not even you have this power.
+				if ($cur_profile['id_member'] != $user_info['id'] && !allowedTo('admin_forum') && ($cur_profile['id_group'] == 1 || in_array(1, explode(',', $cur_profile['additional_groups'])))) {
+					return false;
+				}
+
 				// Let's get the validation function into play...
 				require_once($sourcedir . '/Subs-Auth.php');
 				$passwordErrors = validatePassword(un_htmlspecialchars($value), $cur_profile['member_name'], array($cur_profile['real_name'], $user_info['username'], $user_info['name'], $user_info['email']));
@@ -4517,6 +4522,11 @@ function tfadisable($memID)
 			// They belong to a membergroup that requires tfa.
 			if (!empty($tfa_required_groups))
 				fatal_lang_error('cannot_disable_tfa2', false);
+		}
+
+		// Can't disable TFA for an admin if your not an admin.
+		if ($cur_profile['id_member'] != $user_info['id'] && !allowedTo('admin_forum') && ($cur_profile['id_group'] == 1 || in_array(1, explode(',', $cur_profile['additional_groups'])))) {
+			fatal_lang_error('cannot_disable_tfa', false);
 		}
 	}
 	else

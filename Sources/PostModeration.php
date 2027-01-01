@@ -657,10 +657,8 @@ function ApproveMessage()
 
 	require_once($sourcedir . '/Subs-Post.php');
 
-	isAllowedTo('approve_posts');
-
 	$request = $smcFunc['db_query']('', '
-		SELECT t.id_member_started, t.id_first_msg, m.id_member, m.subject, m.approved
+		SELECT t.id_member_started, t.id_first_msg, m.id_member, m.subject, m.approved, m.id_board
 		FROM {db_prefix}messages AS m
 			INNER JOIN {db_prefix}topics AS t ON (t.id_topic = {int:current_topic})
 		WHERE m.id_msg = {int:id_msg}
@@ -671,8 +669,10 @@ function ApproveMessage()
 			'id_msg' => $_REQUEST['msg'],
 		)
 	);
-	list ($starter, $first_msg, $poster, $subject, $approved) = $smcFunc['db_fetch_row']($request);
+	list ($starter, $first_msg, $poster, $subject, $approved, $board) = $smcFunc['db_fetch_row']($request);
 	$smcFunc['db_free_result']($request);
+
+	isAllowedTo('approve_posts', $board);
 
 	// If it's the first in a topic then the whole topic gets approved!
 	if ($first_msg == $_REQUEST['msg'])
@@ -704,9 +704,17 @@ function approveMessages($messages, $messageDetails, $current_view = 'replies')
 {
 	global $sourcedir;
 
+	$approve_boards = boardsAllowedTo('approve_posts');
+
 	require_once($sourcedir . '/Subs-Post.php');
 	if ($current_view == 'topics')
 	{
+		foreach ($messages as $key => $topic) {
+			if (!isset($messageDetails[$topic]['board']) || !in_array($messageDetails[$topic]['board'], $approve_boards)) {
+				unset($messages[$key]);
+			}
+		}
+
 		approveTopics($messages);
 		// and tell the world about it
 		foreach ($messages as $topic)
@@ -716,6 +724,12 @@ function approveMessages($messages, $messageDetails, $current_view = 'replies')
 	}
 	else
 	{
+		foreach ($messages as $key => $post) {
+			if (!isset($messageDetails[$post]['board']) || !in_array($messageDetails[$post]['board'], $approve_boards)) {
+				unset($messages[$key]);
+			}
+		}
+
 		approvePosts($messages);
 		// and tell the world about it again
 		foreach ($messages as $post)
@@ -732,9 +746,11 @@ function approveAllData()
 {
 	global $smcFunc, $sourcedir;
 
+	$approve_boards = boardsAllowedTo('approve_posts');
+
 	// Start with messages and topics.
 	$request = $smcFunc['db_query']('', '
-		SELECT id_msg
+		SELECT id_msg, id_board
 		FROM {db_prefix}messages
 		WHERE approved = {int:not_approved}',
 		array(
@@ -742,8 +758,11 @@ function approveAllData()
 		)
 	);
 	$msgs = array();
-	while ($row = $smcFunc['db_fetch_row']($request))
-		$msgs[] = $row[0];
+	while ($row = $smcFunc['db_fetch_row']($request)) {
+		if (in_array($row[1], $approve_boards)) {
+			$msgs[] = $row[0];
+		}
+	}
 	$smcFunc['db_free_result']($request);
 
 	if (!empty($msgs))
@@ -754,16 +773,20 @@ function approveAllData()
 
 	// Now do attachments
 	$request = $smcFunc['db_query']('', '
-		SELECT id_attach
-		FROM {db_prefix}attachments
-		WHERE approved = {int:not_approved}',
+		SELECT a.id_attach, m.id_board
+		FROM {db_prefix}attachments AS a
+			LEFT JOIN {db_prefix}messages AS b ON (a.id_msg = m.id_msg)
+		WHERE a.approved = {int:not_approved}',
 		array(
 			'not_approved' => 0,
 		)
 	);
 	$attaches = array();
-	while ($row = $smcFunc['db_fetch_row']($request))
-		$attaches[] = $row[0];
+	while ($row = $smcFunc['db_fetch_row']($request)) {
+		if (in_array($row[1], $approve_boards)) {
+			$attaches[] = $row[0];
+		}
+	}
 	$smcFunc['db_free_result']($request);
 
 	if (!empty($attaches))
@@ -784,11 +807,19 @@ function removeMessages($messages, $messageDetails, $current_view = 'replies')
 {
 	global $sourcedir, $modSettings;
 
+	$approve_boards = boardsAllowedTo('approve_posts');
+
 	// @todo something's not right, removeMessage() does check permissions,
 	// removeTopics() doesn't
 	require_once($sourcedir . '/RemoveTopic.php');
 	if ($current_view == 'topics')
 	{
+		foreach ($messages as $key => $topic) {
+			if (!isset($messageDetails[$topic]['board']) || !in_array($messageDetails[$topic]['board'], $approve_boards)) {
+				unset($messages[$key]);
+			}
+		}
+	
 		removeTopics($messages);
 		// and tell the world about it
 		foreach ($messages as $topic)
@@ -800,6 +831,10 @@ function removeMessages($messages, $messageDetails, $current_view = 'replies')
 	{
 		foreach ($messages as $post)
 		{
+			if (!isset($messageDetails[$topic]['board']) || !in_array($messageDetails[$topic]['board'], $approve_boards)) {
+				continue;
+			}
+
 			removeMessage($post);
 			logAction('delete', array(
 				(empty($modSettings['recycle_enable']) || $modSettings['recycle_board'] != $messageDetails[$post]['board'] ? 'topic' : 'old_topic_id') => $messageDetails[$post]['topic'], 'subject' => $messageDetails[$post]['subject'], 'member' => $messageDetails[$post]['member'], 'board' => $messageDetails[$post]['board']));
