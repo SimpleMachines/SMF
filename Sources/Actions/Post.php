@@ -1138,7 +1138,7 @@ class Post implements ActionInterface, Routable
 
 			if (!empty(Config::$modSettings['attachmentEnable'])) {
 				Utils::$context['current_attachments'] = Attachment::loadByMsg($_REQUEST['msg'], Attachment::APPROVED_ANY);
-				Utils::$context['unchecked_attachments'] = array_map(fn ($row) => (isset($_POST['attach_del']) && is_array($_POST['attach_del']) && !in_array($row['id_attach'], $_POST['attach_del'])), Utils::$context['current_attachments']);
+				Utils::$context['unchecked_attachments'] = array_map(fn($row) => (isset($_POST['attach_del']) && \is_array($_POST['attach_del']) && !\in_array($row['id_attach'], $_POST['attach_del'])), Utils::$context['current_attachments']);
 			}
 
 			// Allow moderators to change names....
@@ -1568,7 +1568,7 @@ class Post implements ActionInterface, Routable
 		// We need to make sure *all* of these are in Utils::$context['current_attachments'], otherwise they won't show in dropzone during edits.
 		if (!empty($_SESSION['already_attached'])) {
 			Utils::$context['current_attachments'] = Attachment::load($_SESSION['already_attached'], Attachment::APPROVED_ANY, Attachment::TYPE_STANDARD);
-			Utils::$context['unchecked_attachments'] = array_map(fn ($row) => (isset($_POST['attach_del']) && is_array($_POST['attach_del']) && !in_array($row['id_attach'], $_POST['attach_del'])), Utils::$context['current_attachments']);
+			Utils::$context['unchecked_attachments'] = array_map(fn($row) => (isset($_POST['attach_del']) && \is_array($_POST['attach_del']) && !\in_array($row['id_attach'], $_POST['attach_del'])), Utils::$context['current_attachments']);
 		}
 
 		// If the user can post attachments prepare the warning labels.
