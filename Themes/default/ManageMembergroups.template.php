@@ -253,7 +253,7 @@ function template_edit_group()
 						<span class="smalltext">', Lang::getTxt('membergroups_edit_inherit_permissions_desc', file: 'ManageMembers'), '</span>
 					</dt>
 					<dd>
-						<select name="group_inherit" id="group_inherit_input">
+						<select name="group_inherit" id="group_inherit_input"', !Utils::$context['group']['can_change_permissions'] ? ' readonly' : '', '>
 							<option value="-2">', Lang::getTxt('membergroups_edit_inherit_permissions_no', file: 'ManageMembers'), '</option>
 							<option value="-1"', Utils::$context['group']['inherited_from'] == -1 ? ' selected' : '', '>', Lang::getTxt('membergroups_edit_inherit_permissions_from', ['group' => Lang::getTxt('membergroups_guests', file: 'Admin')]), '</option>
 							<option value="0"', Utils::$context['group']['inherited_from'] == 0 ? ' selected' : '', '>', Lang::getTxt('membergroups_edit_inherit_permissions_from', ['group' => Lang::getTxt('membergroups_members', file: 'Admin')]), '</option>';

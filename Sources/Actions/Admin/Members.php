@@ -1165,16 +1165,24 @@ class Members implements ActionInterface
 				AND id_member IN ({array_int:members})';
 		}
 
+		// Needs to be an approved filter.
+		if (!\in_array($current_filter, [User::NOT_ACTIVATED, User::UNVALIDATED, User::UNAPPROVED, User::REQUESTED_DELETE, User::NEED_COPPA])) {
+			redirectexit('action=admin;area=viewmembers;sa=browse;type=' . $_REQUEST['type'] . ';sort=' . $_REQUEST['sort'] . ';filter=' . $current_filter . ';start=' . $_REQUEST['start']);
+		}
+
 		// Get information on each of the members, things that are important to us, like email address...
 		$request = Db::$db->query(
 			'SELECT id_member, member_name, real_name, email_address, validation_code, lngfile
 			FROM {db_prefix}members
 			WHERE is_activated = {int:activated_status}' . $condition . '
+				AND id_group != {int:admin_group}
+				AND FIND_IN_SET({int:admin_group}, additional_groups) = 0
 			ORDER BY lngfile',
 			[
 				'activated_status' => $current_filter,
 				'time_before' => empty($timeBefore) ? 0 : $timeBefore,
 				'members' => empty($members) ? [] : $members,
+				'admin_group' => Group::ADMIN,
 			],
 		);
 

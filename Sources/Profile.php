@@ -605,6 +605,11 @@ class Profile extends User implements \ArrayAccess
 						return 'bad_new_password';
 					}
 
+					// Not even you have this power.
+					if (!$this->is_me && !User::$me->allowedTo('admin_forum') && ($this->group_id == 1 || \in_array(1, $this->additional_groups))) {
+						return false;
+					}
+
 					// Let's get the validation function into play...
 					$password_error = Security::validatePassword(Utils::htmlspecialcharsDecode($value), $this->username, [$this->name, User::$me->username, User::$me->name, User::$me->email]);
 
