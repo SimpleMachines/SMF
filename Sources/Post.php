@@ -1092,6 +1092,7 @@ function Post($post_errors = array())
 				'name' => $smcFunc['htmlspecialchars']($row['filename']),
 				'size' => $row['filesize'],
 				'attachID' => $row['id_attach'],
+				'unchecked' => isset($_POST['attach_del']) && !in_array($row['id_attach'], (array) $_POST['attach_del']),
 				'approved' => $row['approved'],
 				'mime_type' => $row['mime_type'],
 				'thumb' => $row['id_thumb'],
@@ -1704,46 +1705,8 @@ function Post2()
 	if (!empty($modSettings['drafts_post_enabled']) && (isset($_POST['save_draft']) || isset($_POST['id_draft'])))
 		require_once($sourcedir . '/Drafts.php');
 
-	// First check to see if they are trying to delete any current attachments.
-	if (isset($_POST['attach_del']))
-	{
-		$keep_temp = array();
-		$keep_ids = array();
-		foreach ($_POST['attach_del'] as $dummy)
-			if (strpos($dummy, 'post_tmp_' . $user_info['id']) !== false)
-				$keep_temp[] = $dummy;
-			else
-				$keep_ids[] = (int) $dummy;
-
-		if (isset($_SESSION['temp_attachments']))
-			foreach ($_SESSION['temp_attachments'] as $attachID => $attachment)
-			{
-				if ((isset($_SESSION['temp_attachments']['post']['files'], $attachment['name']) && in_array($attachment['name'], $_SESSION['temp_attachments']['post']['files'])) || in_array($attachID, $keep_temp) || strpos($attachID, 'post_tmp_' . $user_info['id']) === false)
-					continue;
-
-				unset($_SESSION['temp_attachments'][$attachID]);
-				unlink($attachment['tmp_name']);
-			}
-
-		if (!empty($_REQUEST['msg']))
-		{
-			require_once($sourcedir . '/ManageAttachments.php');
-			$attachmentQuery = array(
-				'attachment_type' => 0,
-				'id_msg' => (int) $_REQUEST['msg'],
-				'not_id_attach' => $keep_ids,
-			);
-			removeAttachments($attachmentQuery);
-		}
-	}
-
 	// Then try to upload any attachments.
 	$context['can_post_attachment'] = !empty($modSettings['attachmentEnable']) && $modSettings['attachmentEnable'] == 1 && (allowedTo('post_attachment') || ($modSettings['postmod_active'] && allowedTo('post_unapproved_attachments')));
-	if ($context['can_post_attachment'] && empty($_POST['from_qr']))
-	{
-		require_once($sourcedir . '/Subs-Attachments.php');
-		processAttachments();
-	}
 
 	// They've already uploaded some attachments, but they don't have permission to post them
 	// This can sometimes happen when they came from ?action=calendar;sa=post
@@ -2163,6 +2126,46 @@ function Post2()
 	{
 		$_POST['guestname'] = $user_info['name'];
 		$_POST['email'] = $user_info['email'];
+	}
+
+	// First check to see if they are trying to delete any current attachments.
+	if (isset($_POST['attach_del']))
+	{
+		$keep_temp = array();
+		$keep_ids = array();
+		foreach ($_POST['attach_del'] as $dummy)
+			if (strpos($dummy, 'post_tmp_' . $user_info['id']) !== false)
+				$keep_temp[] = $dummy;
+			else
+				$keep_ids[] = (int) $dummy;
+
+		if (isset($_SESSION['temp_attachments']))
+			foreach ($_SESSION['temp_attachments'] as $attachID => $attachment)
+			{
+				if ((isset($_SESSION['temp_attachments']['post']['files'], $attachment['name']) && in_array($attachment['name'], $_SESSION['temp_attachments']['post']['files'])) || in_array($attachID, $keep_temp) || strpos($attachID, 'post_tmp_' . $user_info['id']) === false)
+					continue;
+
+				unset($_SESSION['temp_attachments'][$attachID]);
+				unlink($attachment['tmp_name']);
+			}
+
+		// First check to see if they are trying to delete any current attachments.
+		if (!empty($keep_ids) && !empty($_REQUEST['msg']))
+		{
+			require_once($sourcedir . '/ManageAttachments.php');
+			$attachmentQuery = array(
+				'attachment_type' => 0,
+				'id_msg' => (int) $_REQUEST['msg'],
+				'not_id_attach' => $keep_ids,
+			);
+			removeAttachments($attachmentQuery);
+		}
+	}
+
+	if ($context['can_post_attachment'] && empty($_POST['from_qr']))
+	{
+		require_once($sourcedir . '/Subs-Attachments.php');
+		processAttachments();
 	}
 
  	call_integration_hook('integrate_post2_pre', array(&$post_errors));
