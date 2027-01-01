@@ -32,6 +32,9 @@ class Svg
 	 * @var array
 	 */
 	private static array $patterns = [
+		// Excessive whitespace is uncessary.
+		'/\s{100,}/',
+
 		// No external or embedded scripts allowed.
 		'/<(\S*:)?script\b/i',
 		'/\b(\S:)?href\s*=\s*["\']\s*javascript:/i',
