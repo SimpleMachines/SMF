@@ -127,7 +127,7 @@ class PostgreSQL extends DatabaseApi implements DatabaseApiInterface
 	 * @var mixed
 	 *
 	 * If not empty, overrides the returned value of $this->affected_rows().
-	 * @todo This never seem to be used. Remove it?
+	 * Stores the affected-row total for a compound insert.
 	 */
 	protected $replace_result;
 
@@ -221,7 +221,7 @@ class PostgreSQL extends DatabaseApi implements DatabaseApiInterface
 		// One more query....
 		self::$count++;
 
-		$this->replace_result = 0;
+		$this->replace_result = null;
 
 		if (!$this->disableQueryCheck && str_contains($db_string, '\'') && empty($db_values['security_override'])) {
 			$this->error_backtrace('Invalid query string', 'Illegal character (\') used in query:' . "\n" . $db_string, true, __FILE__, __LINE__);
@@ -475,7 +475,10 @@ class PostgreSQL extends DatabaseApi implements DatabaseApiInterface
 		}
 
 		// PostgreSQL doesn't support replace: we implement a MySQL-compatible behavior instead
-		if ($method == InsertType::Replace || $method == InsertType::Ignore) {
+		if ($method === InsertType::Ignore) {
+			// Ignore conflicts on any unique constraint, not just one selected index.
+			$replace = ' ON CONFLICT DO NOTHING';
+		} elseif ($method === InsertType::Replace) {
 			// The columns in an ON CONFLICT statement must exactly match the columns
 			// of some primary or unique index.
 			$possibly_conflicting_columns = [];
@@ -566,6 +569,55 @@ class PostgreSQL extends DatabaseApi implements DatabaseApiInterface
 				}
 
 				$insertRows[] = $this->quote($insertData, array_combine($indexed_columns, $dataRow), $connection);
+			}
+
+			// RETURNING omits ignored rows. Resolve those IDs using their supplied values.
+			if ($method === InsertType::Ignore && $with_returning) {
+				$return_var = $returnmode === ReturnMode::MultiRow ? [] : null;
+				$affected_rows = 0;
+
+				foreach (array_values($data) as $i => $data_row) {
+					$request = $this->query(
+						'INSERT INTO ' . $table . '("' . implode('", "', $indexed_columns) . '")
+						VALUES ' . $insertRows[$i] . $replace . $returning,
+						[
+							'security_override' => true,
+							'db_error_skip' => true,
+						],
+						$connection,
+					);
+					$id = null;
+
+					if ($request !== false) {
+						$affected_rows += pg_affected_rows($request);
+						$row = $this->fetch_row($request);
+						$this->free_result($request);
+
+						if (isset($row[0])) {
+							if (!is_numeric($row[0])) {
+								throw new \TypeError('postgres_id_not_int');
+							}
+
+							$id = (int) $row[0];
+						} else {
+							$id = $this->getExistingInsertId($table, $columns, $data_row, $keys[0], $connection);
+						}
+					}
+
+					if ($returnmode === ReturnMode::MultiRow) {
+						if ($id !== null) {
+							$return_var[] = $id;
+						}
+					} else {
+						$return_var = $id;
+					}
+				}
+
+				// The lookups must not change the affected-row count of the insert.
+				$this->last_result = false;
+				$this->replace_result = $affected_rows;
+
+				return $return_var === [] ? null : $return_var;
 			}
 
 			// Do the insert.
@@ -741,7 +793,7 @@ class PostgreSQL extends DatabaseApi implements DatabaseApiInterface
 	 */
 	public function affected_rows(?object $connection = null): int
 	{
-		if ($this->replace_result) {
+		if ($connection === null && isset($this->replace_result)) {
 			return $this->replace_result;
 		}
 

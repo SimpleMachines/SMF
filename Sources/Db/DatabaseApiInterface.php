@@ -88,6 +88,10 @@ interface DatabaseApiInterface
 	 * Inserts one or more rows of data into a database table and optionally
 	 * returns the resulting IDs.
 	 *
+	 * With InsertType::Ignore, matching existing rows may also supply IDs.
+	 * If an ID cannot be resolved, SingleRow returns null for the last row,
+	 * and MultiRow omits unresolved rows (returning null if none resolve).
+	 *
 	 * @param string|InsertType $method InsertType::Insert, InsertType::Replace, or InsertType::Ignore.
 	 * @param string $table The table.
 	 * @param array $columns Array of the columns we're inserting the data into.
