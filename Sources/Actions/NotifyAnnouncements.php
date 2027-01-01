@@ -66,9 +66,28 @@ class NotifyAnnouncements extends Notify
 		// What do we do?  Better ask if they didn't say..
 		if (!isset($_GET['mode'])) {
 			$this->ask();
-		} else {
-			$this->mode = $_GET['mode'];
+			return;
 		}
+
+		// Query parameters are strings, while saToMode() supplies integers.
+		// Reject malformed modes rather than coercing them into a preference.
+		$mode = $_GET['mode'];
+
+		if (!\is_int($mode) && (!\is_string($mode) || !preg_match('~^-?[0-3]$~D', $mode))) {
+			Utils::sendHttpStatus(400);
+
+			exit;
+		}
+
+		$mode = (int) $mode;
+
+		if ($mode < self::MODE_NO_EMAIL || $mode > self::MODE_BOTH) {
+			Utils::sendHttpStatus(400);
+
+			exit;
+		}
+
+		$this->mode = $mode;
 	}
 
 	/**
@@ -97,10 +116,21 @@ class NotifyAnnouncements extends Notify
 	}
 
 	/**
+	 * Announcements have a single preference, not a board or topic ID.
+	 */
+	protected function getCurrentPref(): int
+	{
+		$member = (int) self::$member_info['id'];
+		$prefs = self::getNotifyPrefs($member, 'announcements', true);
+
+		return (int) ($prefs[$member]['announcements'] ?? self::PREF_NONE);
+	}
+
+	/**
 	 * Gets the success message to display.
 	 */
 	protected function getSuccessMsg(): string
 	{
-		return Lang::getTxt('notify_announcements' . (!empty($this->mode) ? '_subscribed' : '_unsubscribed'), self::$member_info, file: 'General');
+		return Lang::getTxt('notify_announcements' . (!empty($this->alert_pref) ? '_subscribed' : '_unsubscribed'), self::$member_info, file: 'General');
 	}
 }
