@@ -254,7 +254,7 @@ function template_main()
 			foreach (Utils::$context['current_attachments'] as $attachment) {
 				echo '
 									<div class="attached">
-										<input type="checkbox" id="attachment_', $attachment['attachID'], '" name="attach_del[]" value="', $attachment['attachID'], '"', empty($attachment['unchecked']) ? ' checked' : '', '>';
+										<input type="checkbox" id="attachment_', $attachment['attachID'], '" name="attach_del[]" value="', $attachment['attachID'], '"', empty(Utils::$context['unchecked_attachments'][$attachment['attachID']]) ? ' checked' : '', '>';
 
 				if (!empty(Config::$modSettings['attachmentShowImages'])) {
 					if (str_starts_with($attachment['mime_type'], 'image')) {
@@ -745,12 +745,12 @@ function template_quotefast()
 	} else {
 		// Lucky for us, Internet Explorer has an "innerText" feature which basically converts entities <--> text. Use it if possible ;)
 		echo '
-			var quote = \'', Utils::$context['quote']['text'], '\';
+			var quote = ', Utils::$context['quote']['text'], ';
 			var stage = \'createElement\' in document ? document.createElement("DIV") : document.getElementById("temporary_posting_area");
 
 			if (\'DOMParser\' in window && !(\'opera\' in window))
 			{
-				var xmldoc = new DOMParser().parseFromString("<temp>" + \'', Utils::$context['quote']['mozilla'], '\'.replace(/\n/g, "_SMF-BREAK_").replace(/\t/g, "_SMF-TAB_") + "</temp>", "text/xml");
+				var xmldoc = new DOMParser().parseFromString("<temp>" + ', Utils::$context['quote']['mozilla'], '.replace(/\n/g, "_SMF-BREAK_").replace(/\t/g, "_SMF-TAB_") + "</temp>", "text/xml");
 				quote = xmldoc.childNodes[0].textContent.replace(/_SMF-BREAK_/g, "\n").replace(/_SMF-TAB_/g, "\t");
 			}
 			else if (\'innerText\' in stage)

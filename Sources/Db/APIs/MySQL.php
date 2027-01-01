@@ -1300,25 +1300,59 @@ class MySQL extends DatabaseApi implements DatabaseApiInterface
 	{
 		$db = $db == false ? $this->name : $db;
 		$db = trim($db);
-		$filter = $filter == false ? '' : ' LIKE \'' . $filter . '\'';
 
 		$request = $this->query(
-			'SHOW TABLES
+			'SHOW FULL TABLES
 			FROM {identifier:db}
-			{raw:filter}',
+			WHERE Table_type != {literal:VIEW}' . (!\is_string($filter) ? '' : '
+				AND {identifier:tables_in_db} LIKE {string:filter}'),
 			[
 				'db' => strtr($db, ['`' => '']),
+				'tables_in_db' => 'Tables_in_' . strtr($db, ['`' => '']),
 				'filter' => $filter,
 			],
 		);
+
 		$tables = [];
 
 		while ($row = $this->fetch_row($request)) {
 			$tables[] = $row[0];
 		}
+
 		$this->free_result($request);
 
 		return $tables;
+	}
+
+	/**
+	 *
+	 */
+	public function list_views(string|bool $db = false, string|bool $filter = false): array
+	{
+		$db = $db == false ? $this->name : $db;
+		$db = trim($db);
+
+		$request = $this->query(
+			'SHOW FULL TABLES
+			FROM {identifier:db}
+			WHERE Table_type = {literal:VIEW}' . (!\is_string($filter) ? '' : '
+				AND {identifier:tables_in_db} LIKE {string:filter}'),
+			[
+				'db' => strtr($db, ['`' => '']),
+				'tables_in_db' => 'Tables_in_' . strtr($db, ['`' => '']),
+				'filter' => $filter,
+			],
+		);
+
+		$views = [];
+
+		while ($row = $this->fetch_row($request)) {
+			$views[] = $row[0];
+		}
+
+		$this->free_result($request);
+
+		return $views;
 	}
 
 	/**
@@ -1851,6 +1885,31 @@ class MySQL extends DatabaseApi implements DatabaseApiInterface
 				],
 			);
 		}
+
+		return $result !== false;
+	}
+
+	/**
+	 *
+	 */
+	public function create_view(string $view_name, string $select, array $db_values = []): bool
+	{
+		$result = Db::$db->query(
+			'CREATE OR REPLACE VIEW ' . str_replace('{db_prefix}', $this->prefix, $view_name) . ' AS (
+				' . $select . '
+			)',
+			$db_values,
+		);
+
+		return $result !== false;
+	}
+
+	/**
+	 *
+	 */
+	public function drop_view(string $view_name): bool
+	{
+		$result = Db::$db->query('DROP VIEW IF EXISTS ' . str_replace('{db_prefix}', $this->prefix, $view_name));
 
 		return $result !== false;
 	}

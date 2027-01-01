@@ -582,6 +582,12 @@ class Membergroups implements ActionInterface
 			User::$me->checkSession();
 			SecurityToken::validate('admin-mmg');
 
+			// You must also have the ability to edit permissions to assign permissions.
+			if (!User::$me->allowedTo('manage_permissions')) {
+				@list($group_inherit) = Group::load($_POST['group_inherit']);
+				$_POST['group_inherit'] = $group_inherit->id;
+			}
+
 			// Can they really inherit from this group?
 			if ($group->id > Group::ADMIN && $group->id != Group::MOD && isset($_POST['group_inherit']) && $_POST['group_inherit'] != Group::NONE && !User::$me->allowedTo('admin_forum')) {
 				$_POST['group_inherit'] = (int) $_POST['group_inherit'];
@@ -599,7 +605,7 @@ class Membergroups implements ActionInterface
 			$group->set([
 				'max_messages' => isset($_POST['max_messages']) ? (int) $_POST['max_messages'] : 0,
 				'min_posts' => isset($_POST['min_posts']) && isset($_POST['group_type']) && $_POST['group_type'] == -1 && $group->id > Group::MOD ? abs((int) $_POST['min_posts']) : ($group->id == Group::NEWBIE ? 0 : -1),
-				'icons' => (empty($_POST['icon_count']) || $_POST['icon_count'] < 0 || !\in_array($_POST['icon_image'], Utils::$context['possible_icons'])) ? '' : min((int) $_POST['icon_count'], 99) . '#' . $_POST['icon_image'],
+				'icons' => (empty($_POST['icon_count']) || $_POST['icon_count'] < 0 || !\in_array($_POST['icon_image'], Utils::$context['possible_icons'])) ? '' : min((int) $_POST['icon_count'], 99) . '#' . Utils::htmlspecialchars($_POST['icon_image']),
 				'name' => Utils::htmlspecialchars($_POST['group_name']),
 				'description' => isset($_POST['group_desc']) && ($group->id == Group::ADMIN || (isset($_POST['group_type']) && $_POST['group_type'] != -1)) ? Utils::htmlTrim(Utils::sanitizeChars(Utils::normalize($_POST['group_desc']))) : '',
 				'type' => !isset($_POST['group_type']) || $_POST['group_type'] < Group::TYPE_PRIVATE || $_POST['group_type'] > Group::TYPE_FREE || ($_POST['group_type'] == Group::TYPE_PROTECTED && !User::$me->allowedTo('admin_forum')) ? Group::TYPE_PRIVATE : (int) $_POST['group_type'],
@@ -696,6 +702,7 @@ class Membergroups implements ActionInterface
 		}
 
 		Utils::$context['group'] = $group;
+		Utils::$context['group']['can_change_permissions'] = User::$me->allowedTo('manage_permissions');
 
 		// Get a list of boards this membergroup is allowed to see.
 		Utils::$context['boards'] = [];

@@ -371,6 +371,17 @@ interface DatabaseApiInterface
 	public function list_tables(string|bool $db = false, string|bool $filter = false): array;
 
 	/**
+	 * This function lists all views in the database.
+	 *
+	 * The listing can be filtered according to $filter.
+	 *
+	 * @param string|bool $db The database name or false to use the current DB.
+	 * @param string|bool $filter String to filter by or false to list all.
+	 * @return array An array of view names.
+	 */
+	public function list_views(string|bool $db = false, string|bool $filter = false): array;
+
+	/**
 	 *  Get the version number.
 	 *
 	 * @return string The version
@@ -483,6 +494,24 @@ interface DatabaseApiInterface
 	 * @return bool Whether the operation was successful.
 	 */
 	public function rename_index(string $table_name, string $old_name, string $new_name): bool;
+
+	/**
+	 * Creates a view.
+	 *
+	 * @param string $view_name The name of the view.
+	 * @param string $select The SELECT statement used to populate the view.
+	 * @param array $db_values Values to be inserted into the SELECT statement.
+	 * @return bool Whether the operation was successful.
+	 */
+	public function create_view(string $view_name, string $select, array $db_values = []): bool;
+
+	/**
+	 * Drops a view.
+	 *
+	 * @param string $view_name The name of the view.
+	 * @return bool Whether the operation was successful.
+	 */
+	public function drop_view(string $view_name): bool;
 
 	/**
 	 * This function can be used to create a table without worrying about schema

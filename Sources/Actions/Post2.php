@@ -179,7 +179,8 @@ class Post2 extends Post
 
 		IntegrationHook::call('integrate_post2_start', [&$this->errors]);
 
-		$this->submitAttachments();
+		// Then try to upload any attachments.
+		Utils::$context['can_post_attachment'] = !empty(Config::$modSettings['attachmentEnable']) && Config::$modSettings['attachmentEnable'] == 1 && (User::$me->allowedTo('post_attachment') || (Config::$modSettings['postmod_active'] && User::$me->allowedTo('post_unapproved_attachments')));
 
 		// Replies to unapproved topics are unapproved by default (but not for moderators)
 		// There is no topic yet when starting a new one, so Topic::$info is null
@@ -337,6 +338,8 @@ class Post2 extends Post
 			$_POST['guestname'] = User::$me->name;
 			$_POST['email'] = User::$me->email;
 		}
+
+		$this->submitAttachments();
 
 		IntegrationHook::call('integrate_post2_pre', [&$this->errors]);
 
@@ -767,14 +770,25 @@ class Post2 extends Post
 	}
 
 	/**
-	 * Handles adding/updating/deleting attachments
+	 * Actually Handles adding/updating/deleting attachments.
 	 */
 	protected function submitAttachments(): void
 	{
+		// They've already uploaded some attachments, but they don't have permission to post them
+		// This can sometimes happen when they came from ?action=calendar;sa=post
+		if (!Utils::$context['can_post_attachment'] && !empty($_SESSION['already_attached'])) {
+			foreach ($_SESSION['already_attached'] as $attachID => $attachment) {
+				Attachment::remove(['id_attach' => $attachID]);
+			}
+
+			unset($_SESSION['already_attached']);
+
+			$this->errors[] = ['cannot_post_attachment', ['board' => Board::$info->name]];
+		}
+
 		// First check to see if they are trying to delete any current attachments.
 		if (isset($_POST['attach_del'])) {
-			$keep_temp = [];
-			$keep_ids = [];
+			$keep_temp = $keep_ids = [];
 
 			foreach ($_POST['attach_del'] as $dummy) {
 				if (str_contains($dummy, 'post_tmp_' . User::$me->id)) {
@@ -801,34 +815,20 @@ class Post2 extends Post
 					unlink($attachment['tmp_name']);
 				}
 			}
-
-			if (!empty($_REQUEST['msg'])) {
-				$attachmentQuery = [
-					'attachment_type' => Attachment::TYPE_STANDARD,
-					'id_msg' => (int) $_REQUEST['msg'],
-					'not_id_attach' => $keep_ids,
-				];
-				Attachment::remove($attachmentQuery);
-			}
 		}
 
-		// Then try to upload any attachments.
-		Utils::$context['can_post_attachment'] = !empty(Config::$modSettings['attachmentEnable']) && Config::$modSettings['attachmentEnable'] == 1 && (User::$me->allowedTo('post_attachment') || (Config::$modSettings['postmod_active'] && User::$me->allowedTo('post_unapproved_attachments')));
+		// First check to see if they are trying to delete any current attachments.
+		if (!empty($keep_ids) && !empty($_REQUEST['msg'])) {
+			$attachmentQuery = [
+				'attachment_type' => Attachment::TYPE_STANDARD,
+				'id_msg' => (int) $_REQUEST['msg'],
+				'not_id_attach' => $keep_ids,
+			];
+			Attachment::remove($attachmentQuery);
+		}
 
 		if (Utils::$context['can_post_attachment'] && empty($_POST['from_qr'])) {
 			Attachment::process();
-		}
-
-		// They've already uploaded some attachments, but they don't have permission to post them
-		// This can sometimes happen when they came from ?action=calendar;sa=post
-		if (!Utils::$context['can_post_attachment'] && !empty($_SESSION['already_attached'])) {
-			foreach ($_SESSION['already_attached'] as $attachID => $attachment) {
-				Attachment::remove(['id_attach' => $attachID]);
-			}
-
-			unset($_SESSION['already_attached']);
-
-			$this->errors[] = ['cannot_post_attachment', ['board' => Board::$info->name]];
 		}
 	}
 

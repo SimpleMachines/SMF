@@ -56,38 +56,18 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #7.0.1
 
-    - name: Get PHP version
-      id: php-version
-      run: |
-        php -v
-        PHP_VERSION=$(php -r "echo PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;")
-        echo "version=${PHP_VERSION}" >> $GITHUB_OUTPUT
-
     - name: Setup PHP ${{ matrix.php }}
       uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 #2.40.0
-      if: ${{ matrix.php != steps.php-version.outputs.version }}
       with:
         php-version: ${{ matrix.php }}
         coverage: none
 
-    - name: Cache Composer packages
-      id: composer-cache
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 #6.1.0
-      with:
-        path: vendor
-        key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
-        restore-keys: ${{ runner.os }}-php-
+    - name: Setup problem matchers for PHP
+      run: echo "::add-matcher::${{ runner.tool_cache }}/php.json"
 
-    - name: Install dependencies
-      if: steps.composer-cache.outputs.cache-hit != 'true'
-      run: composer install --prefer-dist --no-progress --ansi
-
-    - name: Lint PHP files
-      if: ${{ matrix.php == 8 }}
-      run: vendor/bin/phplint -w --exclude .git --exclude vendor --ansi .
-
-    - name: Check PHP syntax errors
-      if: ${{ matrix.php != 8 }}
-      uses: overtrue/phplint@47af9f81a55d48ca1123c589b5f12c9b2d4766d6 #9.8.3
-      with:
-        options: --exclude .git --exclude vendor
+    - name: Check PHP syntax
+      run: |
+        find . -type f -name '*.php' \
+          -not -path './.git/*' \
+          -not -path './vendor/*' \
+          -exec php -l {} +

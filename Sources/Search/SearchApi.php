@@ -1625,7 +1625,8 @@ abstract class SearchApi implements SearchApiInterface
 					$subject_query['inner_join'][] = '{db_prefix}messages AS m ON (m.id_topic = t.id_topic)';
 				}
 
-				$subject_query['where'][] = $this->userQuery;
+				$subject_query['where'][] = '{raw:user_query}';
+				$subject_query_params['user_query'] = $this->userQuery;
 			}
 
 			if (!empty($this->params['topic'])) {

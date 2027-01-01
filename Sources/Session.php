@@ -228,6 +228,23 @@ class Session extends \SessionHandler implements \SessionHandlerInterface, \Sess
 	}
 
 	/**
+	 *  Creates a session ID. This simply wraps up to PHP's session_create_id.
+	 *
+	 * @interface SessionIdInterface
+	 * @return string The session ID.
+	 */
+	public function create_sid(): string
+	{
+		$id = session_create_id();
+
+		if ($id === false) {
+			throw new \RuntimeException('Unable to create a session ID.');
+		}
+
+		return $id;
+	}
+
+	/**
 	 *  Validates a given session ID. A session ID is valid, if a session with that ID already exists.
 	 *  This function is automatically executed when a session is to be started, a session ID is supplied
 	 *  and session.use_strict_mode is enabled.
