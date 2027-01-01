@@ -1167,7 +1167,8 @@ function PlushSearch2()
 							$subject_query['inner_join'][] = '{db_prefix}messages AS m ON (m.id_topic = t.id_topic)';
 						}
 
-						$subject_query['where'][] = $userQuery;
+						$subject_query['where'][] = '{raw:user_query}';
+						$subject_query_params['user_query'] = $userQuery;
 					}
 
 					if (!empty($search_params['topic']))
