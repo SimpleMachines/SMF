@@ -183,11 +183,22 @@ function smf_db_create_table($table_name, $columns, $indexes = array(), $paramet
 			$c .= '(191)';
 		}
 
-		$idx_columns = implode(',', $index['columns']);
+		$idx_columns = [];
+
+		foreach ($index['columns'] as $index_column) {
+			// Quote the name, but leave any prefix length outside the quotes.
+			if (preg_match('~^(.+)\((\d+)\)$~', $index_column, $matches) === 1) {
+				$idx_columns[] = '`' . $matches[1] . '`(' . $matches[2] . ')';
+			} else {
+				$idx_columns[] = '`' . $index_column . '`';
+			}
+		}
+
+		$idx_columns = implode(',', $idx_columns);
 
 		// Is it the primary?
 		if (isset($index['type']) && $index['type'] == 'primary')
-			$table_query .= "\n\t" . 'PRIMARY KEY (' . implode(',', $index['columns']) . '),';
+			$table_query .= "\n\t" . 'PRIMARY KEY (' . $idx_columns . '),';
 		else
 		{
 			if (empty($index['name']))
@@ -553,7 +564,18 @@ function smf_db_add_index($table_name, $index_info, $parameters = array(), $if_e
 		$c .= '(191)';
 	}
 
-	$columns = implode(',', $index_info['columns']);
+	$index_columns = [];
+
+	foreach ($index_info['columns'] as $index_column) {
+		// Quote the name, but leave any prefix length outside the quotes.
+		if (preg_match('~^(.+)\((\d+)\)$~', $index_column, $matches) === 1) {
+			$index_columns[] = '`' . $matches[1] . '`(' . $matches[2] . ')';
+		} else {
+			$index_columns[] = '`' . $index_column . '`';
+		}
+	}
+
+	$columns = implode(',', $index_columns);
 
 	// No name - make it up!
 	if (empty($index_info['name']))

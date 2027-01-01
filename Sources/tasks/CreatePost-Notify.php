@@ -124,9 +124,9 @@ class CreatePost_Notify_Background extends SMF_BackgroundTask
 			'denied' => array(),
 		);
 		$request = $smcFunc['db_query']('', '
-			SELECT id_group, deny
-			FROM {db_prefix}board_permissions_view
-			WHERE id_board = {int:current_board}',
+			SELECT bpv.id_group, bpv.deny
+			FROM {db_prefix}board_permissions_view AS bpv
+			WHERE bpv.id_board = {int:current_board}',
 			array(
 				'current_board' => $topicOptions['board'],
 			)
