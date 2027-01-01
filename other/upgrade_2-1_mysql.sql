@@ -3971,7 +3971,7 @@ if ($doChange)
 	upgrade_query("ALTER TABLE {$db_prefix}messages CHANGE COLUMN poster_ip_old poster_ip_old varchar(255) AFTER poster_ip;");
 
 if ($doChange)
-	upgrade_query("CREATE INDEX {$db_prefix}temp_old_poster_ip ON {$db_prefix}messages (poster_ip_old);");
+	upgrade_query("CREATE INDEX temp_old_poster_ip ON {$db_prefix}messages (poster_ip_old);");
 ---}
 ---#
 
