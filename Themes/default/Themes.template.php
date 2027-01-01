@@ -152,6 +152,7 @@ function template_main()
 						<input type="hidden" name="', Utils::$context['session_var'], '" value="', Utils::$context['session_id'], '">
 						<input type="hidden" name="', Utils::$context['admin-t-copy_token_var'], '" value="', Utils::$context['admin-t-copy_token'], '">
 						<input type="text" name="copy" id="copy" value="', Utils::$context['new_theme_name'], '" size="40">
+						<label for="inherit_assets"><input type="checkbox" name="inherit_assets" id="inherit_assets" value="1"> ', Lang::getTxt('theme_install_inherit_assets', file: 'Themes'), '</label>
 						<input type="submit" name="save_copy" value="' . Lang::getTxt('save', file: 'General') . '" class="button">
 					</form>
 				</fieldset>';
