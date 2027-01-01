@@ -489,6 +489,7 @@ class Members implements ActionInterface
 				)
 			) {
 				foreach ($search_params['membergroups'][2] as $mg) {
+					$mg = (int) $mg;
 					$mg_query_parts[] = 'FIND_IN_SET({int:add_group_' . $mg . '}, mem.additional_groups) != 0';
 					$where_params['add_group_' . $mg] = $mg;
 				}
