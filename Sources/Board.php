@@ -685,13 +685,6 @@ class Board implements \ArrayAccess, Routable
 				$child_level = self::$loaded[$target_board]->child_level + 1;
 				$id_parent = $target_board;
 
-				// People can be creative, in many ways...
-				if (self::isChildOf($id_parent, $this->id)) {
-					ErrorHandler::fatalLang('mboards_parent_own_child_error', false);
-				} elseif ($id_parent == $this->id) {
-					ErrorHandler::fatalLang('mboards_board_own_child_error', false);
-				}
-
 				$after = self::$loaded[$target_board]->order;
 
 				// Check if there are already children and (if so) get the max board order.
@@ -713,6 +706,15 @@ class Board implements \ArrayAccess, Routable
 
 			default:
 				throw new \Exception(Lang::getTxt('modify_board_move_to_incorrect', [$move_to], file: 'Errors'));
+		}
+
+		// No move may make a board its own parent or a child of a descendant.
+		if ($id_parent !== 0) {
+			if (self::isChildOf($id_parent, $this->id)) {
+				ErrorHandler::fatalLang('mboards_parent_own_child_error', false);
+			} elseif ($id_parent === $this->id) {
+				ErrorHandler::fatalLang('mboards_board_own_child_error', false);
+			}
 		}
 
 		// Get a list of children of this board.
