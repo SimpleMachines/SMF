@@ -156,11 +156,11 @@ class Reminder implements ActionInterface, Routable
 
 			$emaildata = Mail::loadEmailTemplate('forgot_password', $replacements, empty($this->member->lngfile) || empty(Config::$modSettings['userLanguage']) ? Config::$language : $this->member->lngfile);
 
-			Mail::send($this->member->email, $emaildata['subject'], $emaildata['body'], null, 'reminder', $emaildata['is_html'], 1);
-
 			// Set the validation code in the database.
 			$this->member->validation_code = $code . '|' . time();
 			$this->member->save();
+
+			Mail::send($this->member->email, $emaildata['subject'], $emaildata['body'], null, 'reminder', $emaildata['is_html'], 1);
 
 			// Set up the template.
 			Utils::$context['description'] = Lang::getTxt('reminder_sent', file: 'Profile');
