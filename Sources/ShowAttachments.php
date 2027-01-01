@@ -311,6 +311,9 @@ function showAttachment()
 	header('accept-ranges: bytes');
 	header('connection: close');
 	header('etag: "' . $file['etag'] . '"');
+	if (strpos($file['mime_type'], 'image/svg') === 0) {	
+		header('content-security-policy: sandbox');
+	}
 
 	// Make sure the mime type warrants an inline display.
 	if (isset($_REQUEST['image']) && !empty($file['mime_type']) && strpos($file['mime_type'], 'image/') !== 0)
