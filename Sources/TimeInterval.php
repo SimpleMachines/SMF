@@ -393,7 +393,12 @@ class TimeInterval extends \DateInterval implements \Stringable
 	 */
 	public static function createFromDateInterval(\DateInterval $interval): static
 	{
-		return new self($interval->format('P' . ($interval->days !== false ? '%aD' : '%yY%mM%dD') . 'T%hH%iM%s.%FS'));
+		$new = new self($interval->format('P' . ($interval->days !== false ? '%aD' : '%yY%mM%dD') . 'T%hH%iM%s.%FS'));
+
+		// The duration string cannot say which way the interval points.
+		$new->invert = $interval->invert;
+
+		return $new;
 	}
 
 	/**

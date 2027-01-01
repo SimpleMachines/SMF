@@ -89,6 +89,29 @@ class TimeIntervalTest extends TestCase
 	}
 
 	/**
+	 * An interval that points backwards still does after conversion.
+	 *
+	 * Expected: createFromDateInterval() on the \DateInterval from 2026-01-10
+	 *           back to 2026-01-07 21:00 UTC has an invert of 1, and adding it
+	 *           to 2026-01-10 gives 2026-01-07T21:00:00+00:00.
+	 * Guards:   the direction was dropped, so adding the difference between two
+	 *           dates moved away from the second one when it was the earlier.
+	 *
+	 * @link https://github.com/SimpleMachines/SMF/commit/7b31585f8 Introduced by "Improves SMF\TimeInterval thanks to property hooks"
+	 * @link https://github.com/SimpleMachines/SMF/issues/9982
+	 */
+	public function testItKeepsTheDirectionOfAPlainDateInterval(): void
+	{
+		$start = new \DateTimeImmutable('2026-01-10 00:00:00', new \DateTimeZone('UTC'));
+		$end = new \DateTimeImmutable('2026-01-07 21:00:00', new \DateTimeZone('UTC'));
+
+		$interval = TimeInterval::createFromDateInterval($start->diff($end));
+
+		$this->assertSame(1, $interval->invert);
+		$this->assertSame('2026-01-07T21:00:00+00:00', $start->add($interval)->format('c'));
+	}
+
+	/**
 	 * The length of an interval in seconds is measured from a given moment.
 	 *
 	 * Expected: new TimeInterval('PT1H') asked toSeconds() from the epoch
