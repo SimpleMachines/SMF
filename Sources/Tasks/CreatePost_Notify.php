@@ -158,10 +158,11 @@ class CreatePost_Notify extends BackgroundTask
 			'denied' => [],
 		];
 
+		// MariaDB 13.1 has a new keyword, DENY.  Do not remove the table alias
 		$request = Db::$db->query(
-			'SELECT id_group, deny
-			FROM {db_prefix}board_permissions_view
-			WHERE id_board = {int:current_board}',
+			'SELECT bpv.id_group, bpv.deny
+			FROM {db_prefix}board_permissions_view AS bpv
+			WHERE bpv.id_board = {int:current_board}',
 			[
 				'current_board' => $topicOptions['board'],
 			],
