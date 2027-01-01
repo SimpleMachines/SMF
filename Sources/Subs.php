@@ -3127,6 +3127,9 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 							{
 								$url = array_shift($matches);
 
+								// Keep the original text in case we have to refuse this URL below.
+								$original_url = $url;
+
 								// If this isn't a clean URL, bail out
 								if ($url != sanitize_iri($url))
 									return $url;
@@ -3163,7 +3166,7 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 
 								// Make sure that $fullUrl really is valid
 								if (in_array($parsedurl['scheme'], $schemes['forbidden']) || (!in_array($parsedurl['scheme'], $schemes['no_authority']) && validate_iri((strpos($fullUrl, '//') === 0 ? 'http:' : '') . $fullUrl) === false))
-									return $url;
+									return $original_url;
 
 								return '[url=&quot;' . str_replace(array('[', ']'), array('&#91;', '&#93;'), iri_to_url($fullUrl)) . '&quot;]' . $url . '[/url]';
 							},
@@ -8188,7 +8191,26 @@ function sanitize_iri($iri)
 }
 
 /**
- * Performs Unicode normalization on IRIs.
+ * Checks that a host name is still safe to use after Unicode normalization or IDNA mapping.
+ *
+ * Both mappings turn compatibility characters into ASCII ones, e.g. U+FF1C into
+ * "<" and U+FF02 into a double quote. That happens after the text was escaped.
+ *
+ * @param string $original The host name before the mapping.
+ * @param string|bool $mapped The host name after the mapping.
+ * @return bool Whether the mapped host name can be used.
+ */
+function is_mapped_host_safe($original, $mapped)
+{
+	// A host name that was pure ASCII to begin with can't gain any new characters.
+	if (!preg_match('~[^\x00-\x7F]~', $original))
+		return true;
+
+	// The only ASCII characters allowed are letters, digits, "-", ".", and "_".
+	return is_string($mapped) && !preg_match('~[\x00-\x2C\x2F\x3A-\x40\x5B-\x5E\x60\x7B-\x7F]~', $mapped);
+}
+
+/** * Performs Unicode normalization on IRIs.
  *
  * Internally calls sanitize_iri(), then performs Unicode normalization on the
  * IRI as a whole, using NFKC normalization for the domain name (see RFC 3491)
@@ -8214,6 +8236,11 @@ function normalize_iri($iri)
 	if (!empty($host))
 	{
 		$normalized_host = utf8_normalize_kc_casefold($host);
+
+		// Don't let compatibility characters become HTML or BBC syntax.
+		if (!is_mapped_host_safe($host, $normalized_host))
+			$normalized_host = $host;
+
 		$pos = strpos($iri, $host);
 	}
 	else
@@ -8259,6 +8286,10 @@ function iri_to_url($iri)
 
 		// Convert the host using the Punycode algorithm
 		$encoded_host = idn_to_ascii($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
+
+		// Don't let compatibility characters become HTML or BBC syntax.
+		if ($encoded_host !== false && !is_mapped_host_safe($host, $encoded_host))
+			$encoded_host = rawurlencode($host);
 
 		$pos = strpos($iri, $host);
 	}
