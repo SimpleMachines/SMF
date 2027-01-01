@@ -568,6 +568,7 @@ class Mail
 					'send_html' => 'string',
 					'time_sent' => 'string',
 					'private' => 'int',
+					'priority' => 'int',
 					'next_try' => 'int',
 					'tries' => 'int',
 					'extra' => 'string',
@@ -923,7 +924,7 @@ class Mail
 		$next = time();
 
 		for ($i = 0; $i < ($tries + 1); $i++) {
-			$next_send_time += $i * self::DELAY_MULTIPLIER;
+			$next += $i * self::DELAY_MULTIPLIER;
 		}
 
 		return $next;
