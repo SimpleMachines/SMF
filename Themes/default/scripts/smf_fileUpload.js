@@ -274,14 +274,17 @@ function smf_fileUpload(oOptions) {
 				.prop('disabled', false)
 				.prop('title', myDropzone.options.text_deleteAttach)
 				.text(!isNewTemplate ? myDropzone.options.text_deleteAttach : '')
-				.one('click', function (e) {
+				.on('click', function deleteAttachment(e) {
 
-					$this = $(this);
+					var $this = $(this);
 
 					// Perform the action only after receiving the confirmation.
 					if (!confirm(smf_you_sure)) {
 						return;
 					}
+
+					// Prevent duplicate deletion requests once the user confirms.
+					$this.off('click', deleteAttachment);
 
 					// Let the server know you want to delete the file you just recently uploaded...
 					$.ajax({
