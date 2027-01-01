@@ -652,11 +652,11 @@ function loadUserSettings()
 			call_integration_hook('integrate_force_tfasetup', array(&$force_tfasetup));
 		}
 
-		// If we no longer have the member maybe they're being all hackey, stop brute force!
+		// If we no longer have the member, defer the brute force check until $user_info is initialized.
+		// Its lockout error page needs the guest's user context.
 		if (!$id_member)
 		{
-			require_once($sourcedir . '/LogInOut.php');
-			validatePasswordFlood(
+			$password_flood_check = array(
 				!empty($user_settings['id_member']) ? $user_settings['id_member'] : $id_member,
 				!empty($user_settings['member_name']) ? $user_settings['member_name'] : '',
 				!empty($user_settings['passwd_flood']) ? $user_settings['passwd_flood'] : false,
@@ -846,7 +846,8 @@ function loadUserSettings()
 		$user_info = array('groups' => array(-1));
 		$user_settings = array();
 
-		if (isset($_COOKIE[$cookiename]) && empty($context['tfa_member']) && (!isset($_REQUEST['action']) || !in_array($_REQUEST['action'], array('signup', 'signup2', 'login', 'login2'))))
+		$clear_guest_cookie = empty($context['tfa_member']) && (!isset($_REQUEST['action']) || !in_array($_REQUEST['action'], array('signup', 'signup2', 'login', 'login2')));
+		if ($clear_guest_cookie && !isset($password_flood_check) && isset($_COOKIE[$cookiename]))
 			$_COOKIE[$cookiename] = '';
 
 		// Expire the 2FA cookie
@@ -931,6 +932,17 @@ function loadUserSettings()
 	// Make sure that the last item in the ignore boards array is valid. If the list was too long it could have an ending comma that could cause problems.
 	if (!empty($user_info['ignoreboards']) && empty($user_info['ignoreboards'][$tmp = count($user_info['ignoreboards']) - 1]))
 		unset($user_info['ignoreboards'][$tmp]);
+
+	// Check the invalid login cookie now that the guest context is available, before any language redirect.
+	if (isset($password_flood_check))
+	{
+		require_once($sourcedir . '/LogInOut.php');
+		validatePasswordFlood(...$password_flood_check);
+
+		// Preserve the normal guest cookie cleanup after validation has expired the cookie.
+		if ($clear_guest_cookie)
+			$_COOKIE[$cookiename] = '';
+	}
 
 	// Allow the user to change their language.
 	if (!empty($modSettings['userLanguage']))
