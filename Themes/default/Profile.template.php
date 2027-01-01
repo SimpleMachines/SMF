@@ -2394,7 +2394,7 @@ function template_issueWarning()
 	// level. profile.js does the rest; all it needs from here is the data.
 	echo '
 	<script>
-		var notification_templates = ', json_encode(array_column(Utils::$context['notification_templates'], 'body'), JSON_UNESCAPED_SLASHES), ';
+		var notification_templates = ', json_encode(array_column(Utils::$context['notification_templates'], 'body'), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP), ';
 		var level_effects = ', json_encode(Utils::$context['level_effects'], JSON_UNESCAPED_SLASHES | JSON_FORCE_OBJECT), ';
 	</script>';
 
