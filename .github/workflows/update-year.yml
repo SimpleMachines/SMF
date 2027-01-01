@@ -36,9 +36,17 @@ jobs:
 
     - name: Update year in PHP files
       run: |
-        for file in SSI.php proxy.php cron.php index.php other/*.php; do
+        for file in SSI.php proxy.php cron.php index.php ssi_examples.php subscriptions.php other/*.php Other/**/*.php; do
           sed -i "s/@copyright [0-9]\{4\}/@copyright ${{ env.CURRENT_YEAR }}/" $file
           sed -i "s/define('SMF_SOFTWARE_YEAR', '[0-9]\{4\}');/define('SMF_SOFTWARE_YEAR', '${{ env.CURRENT_YEAR }}');/" $file
+        done
+
+    - name: Update year in Tests/
+      if: env.PRE_RELEASE == 'true'
+      run: |
+        shopt -s globstar
+        for file in Tests/**/*.php; do
+          sed -i "s/@copyright [0-9]\{4\}/@copyright ${{ env.CURRENT_YEAR }}/" $file
         done
 
     - name: Create Pull Request
