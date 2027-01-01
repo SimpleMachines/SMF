@@ -533,7 +533,7 @@ class Alert implements \ArrayAccess
 
 			if ($update_count) {
 				User::load($this->member, dataset: UserDataset::None);
-				User::$loaded[$this->member]->alerts = self::count($this->member);
+				User::$loaded[$this->member]->alerts = self::count($this->member, true);
 				User::$loaded[$this->member]->save();
 			}
 		}
@@ -569,7 +569,7 @@ class Alert implements \ArrayAccess
 			// Has the is_read value changed since we loaded this alert?
 			if ($update_count && $this->is_read !== $this->initial_is_read) {
 				User::load($this->member, dataset: UserDataset::None);
-				User::$loaded[$this->member]->alerts = self::count($this->member);
+				User::$loaded[$this->member]->alerts = self::count($this->member, true);
 				User::$loaded[$this->member]->save();
 			}
 		}
@@ -736,7 +736,7 @@ class Alert implements \ArrayAccess
 		$members = User::load($members, dataset: UserDataset::None);
 
 		foreach ($members as $member) {
-			$member->alerts = self::count($member->id);
+			$member->alerts = self::count($member->id, true);
 		}
 
 		User::saveBatch($members);
@@ -957,24 +957,69 @@ class Alert implements \ArrayAccess
 	 */
 	public static function count(int $memID, bool $unread = false): int
 	{
-		// We can't use db_num_rows here, as we have to determine which boards
-		// the user can see. Because of that, counting requires doing all the
-		// same queries and checks as loading.
-		self::loadForMember($memID, !$unread, 0, 0, true);
+		if ($memID <= 0) {
+			return 0;
+		}
+
+		// Counting is not pagination. Read persisted IDs in bounded batches
+		// independent of the display limit and the in-memory alert cache.
+		$where = ['a.id_member = {int:id_member}'];
+		$params = ['id_member' => $memID];
+
+		if ($unread) {
+			$where[] = 'a.is_read = 0';
+		}
 
 		$count = 0;
+		$batch_size = 1000;
+		$cursor = null;
 
-		foreach (self::$loaded as $alert) {
-			if ($alert->member !== $memID) {
-				continue;
+		do {
+			$ids = [];
+			$batch_where = $where;
+			$batch_params = $params;
+
+			if ($cursor !== null) {
+				$batch_where[] = 'a.id_alert < {int:before}';
+				$batch_params['before'] = $cursor;
 			}
 
-			if ($unread && $alert->is_read > 0) {
-				continue;
+			foreach (self::queryData(['a.id_alert'], $batch_params, where: $batch_where, order: ['a.id_alert DESC'], limit: $batch_size) as $row) {
+				$ids[] = (int) $row['id_alert'];
 			}
 
-			$count++;
-		}
+			if ($ids === []) {
+				break;
+			}
+
+			// Advance using the selected IDs, not the visible result. Loading
+			// can delete invisible alerts, including an entire batch.
+			$cursor = min($ids);
+
+			// Reuse the normal visibility checks and orphan cleanup. Explicitly
+			// set the limit so load() does not use the display setting.
+			$cached = array_intersect_key(self::$loaded, array_flip($ids));
+			$alerts = self::load($ids, [
+				'where' => $where,
+				'params' => $params,
+				'limit' => $batch_size,
+			], true);
+
+			$count += \count($alerts);
+
+			// Counting must not populate the display cache with every alert.
+			// Preserve previously loaded visible objects, including formatted
+			// content, but never restore alerts that were removed as invisible.
+			foreach ($ids as $id) {
+				if (isset($alerts[$id], $cached[$id])) {
+					self::$loaded[$id] = $cached[$id];
+				} else {
+					unset(self::$loaded[$id]);
+				}
+			}
+
+			unset($alerts, $cached);
+		} while (\count($ids) === $batch_size);
 
 		return $count;
 	}
@@ -1020,7 +1065,7 @@ class Alert implements \ArrayAccess
 		$members = User::load($members, dataset: UserDataset::None);
 
 		foreach ($members as $member) {
-			$member->alerts = self::count($member->id);
+			$member->alerts = self::count($member->id, true);
 		}
 
 		User::saveBatch($members);
@@ -1066,7 +1111,7 @@ class Alert implements \ArrayAccess
 			$members = User::load($members, dataset: UserDataset::None);
 
 			foreach ($members as $member) {
-				$member->alerts = $read ? 0 : self::count($member->id);
+				$member->alerts = $read ? 0 : self::count($member->id, true);
 			}
 
 			User::saveBatch($members);
@@ -1129,7 +1174,7 @@ class Alert implements \ArrayAccess
 		Db::$db->query(
 			'DELETE FROM {db_prefix}user_alerts
 			WHERE id_alert IN ({array_int:ids})
-				AND id_member IN ({array_int:members}',
+				AND id_member IN ({array_int:members})',
 			[
 				'members' => $members,
 				'ids' => $ids,
@@ -1144,7 +1189,7 @@ class Alert implements \ArrayAccess
 		$members = User::load($members, dataset: UserDataset::None);
 
 		foreach ($members as $member) {
-			$member->alerts = self::count($member->id);
+			$member->alerts = self::count($member->id, true);
 		}
 
 		User::saveBatch($members);
