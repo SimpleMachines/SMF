@@ -9,7 +9,7 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  */
 
 if (!defined('SMF'))
@@ -75,13 +75,6 @@ function RemindPick()
 	if (empty($where))
 		fatal_lang_error('username_no_exist', false);
 
-	// Make sure we are not being slammed
-	// Don't call this if you're coming from the "Choose a reminder type" page - otherwise you'll likely get an error
-	if (!isset($_POST['reminder_type']) || !in_array($_POST['reminder_type'], array('email', 'secret')))
-	{
-		spamProtection('remind');
-	}
-
 	// Find the user!
 	$request = $smcFunc['db_query']('', '
 		SELECT id_member, real_name, member_name, email_address, is_activated, validation_code, lngfile, secret_question
@@ -103,7 +96,10 @@ function RemindPick()
 			$where_params
 		);
 		if ($smcFunc['db_num_rows']($request) == 0)
+		{
+			spamProtection('remind');
 			fatal_lang_error('no_user_with_email', false);
+		}
 	}
 
 	$row = $smcFunc['db_fetch_assoc']($request);
@@ -112,6 +108,8 @@ function RemindPick()
 	// If the user isn't activated/approved, give them some feedback on what to do next.
 	if ($row['is_activated'] != 1)
 	{
+		spamProtection('remind');
+
 		// Awaiting approval...
 		if (trim($row['validation_code']) == '')
 			fatal_error(sprintf($txt['registration_not_approved'], $scripturl . '?action=activate;user=' . $_POST['user']), false);
@@ -122,11 +120,17 @@ function RemindPick()
 	// You can't get emailed if you have no email address.
 	$row['email_address'] = trim($row['email_address']);
 	if ($row['email_address'] == '')
+	{
+		spamProtection('remind');
+
 		fatal_error($txt['no_reminder_email'] . '<br>' . $txt['send_email_to'] . ' <a href="mailto:' . $webmaster_email . '">' . $txt['webmaster'] . '</a> ' . $txt['to_ask_password']);
+	}
 
 	// If they have no secret question then they can only get emailed the item, or they are requesting the email, send them an email.
 	if (empty($row['secret_question']) || (isset($_POST['reminder_type']) && $_POST['reminder_type'] == 'email'))
 	{
+		spamProtection('remind');
+
 		// Randomly generate a new password, with only alpha numeric characters that is a max length of 10 chars.
 		require_once($sourcedir . '/Subs-Members.php');
 		$password = generateValidationCode();
@@ -177,7 +181,7 @@ function setPassword()
 	loadLanguage('Login');
 
 	// You need a code!
-	if (!isset($_REQUEST['code']))
+	if (!isset($_REQUEST['code']) || preg_match('~^([A-Za-z0-9]{10})$~', $_REQUEST['code']) === 0)
 		fatal_lang_error('no_access', false);
 
 	// Fill the context array.
@@ -258,13 +262,13 @@ function setPassword2()
 	if (empty($_POST['code']) || substr($realCode, 0, 10) !== substr(md5($_POST['code']), 0, 10) || $issuedTime + 3600 < time())
 	{
 		// Stop brute force attacks like this.
-		validatePasswordFlood($_POST['u'], $flood_value, false);
+		validatePasswordFlood($_POST['u'], $username, $flood_value, false);
 
 		fatal_error($txt['invalid_activation_code'], false);
 	}
 
 	// Just in case, flood control.
-	validatePasswordFlood($_POST['u'], $flood_value, true);
+	validatePasswordFlood($_POST['u'], $username, $flood_value, true);
 
 	// User validated.  Update the database!
 	updateMemberData($_POST['u'], array('validation_code' => '', 'passwd' => hash_password($username, $_POST['passwrd1'])));
@@ -339,6 +343,7 @@ function SecretAnswer2()
 
 	checkSession();
 	validateToken('remind-sai');
+	spamProtection('remind');
 
 	// Hacker?  How did you get this far without an email or username?
 	if (empty($_REQUEST['uid']))

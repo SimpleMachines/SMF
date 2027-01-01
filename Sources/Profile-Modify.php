@@ -12,7 +12,7 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  */
 
 if (!defined('SMF'))
@@ -323,6 +323,11 @@ function loadProfileFields($force_reload = false)
 				// Do the two entries for the password even match?
 				if (!isset($_POST['passwrd2']) || $value != $_POST['passwrd2'])
 					return 'bad_new_password';
+
+				// Not even you have this power.
+				if ($cur_profile['id_member'] != $user_info['id'] && !allowedTo('admin_forum') && ($cur_profile['id_group'] == 1 || in_array(1, explode(',', $cur_profile['additional_groups'])))) {
+					return false;
+				}
 
 				// Let's get the validation function into play...
 				require_once($sourcedir . '/Subs-Auth.php');
@@ -1286,7 +1291,7 @@ function makeCustomFieldChanges($memID, $area, $sanitize = true, $returnErrors =
 				if (empty($value) && !is_numeric($value))
 					$value = '';
 
-				if ($row['mask'] == 'nohtml' && $value !== strip_tags($value))
+				if ($row['mask'] == 'nohtml' && ($value !== strip_tags($value) || strpos($value, '"') !== false))
 				{
 					if ($returnErrors)
 						$errors[] = 'custom_field_nohtml_fail';
@@ -4517,6 +4522,11 @@ function tfadisable($memID)
 			// They belong to a membergroup that requires tfa.
 			if (!empty($tfa_required_groups))
 				fatal_lang_error('cannot_disable_tfa2', false);
+		}
+
+		// Can't disable TFA for an admin if your not an admin.
+		if ($cur_profile['id_member'] != $user_info['id'] && !allowedTo('admin_forum') && ($cur_profile['id_group'] == 1 || in_array(1, explode(',', $cur_profile['additional_groups'])))) {
+			fatal_lang_error('cannot_disable_tfa', false);
 		}
 	}
 	else

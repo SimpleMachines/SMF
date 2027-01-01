@@ -2382,7 +2382,7 @@ function template_issueWarning()
 	foreach ($context['notification_templates'] as $k => $type)
 		echo '
 			if (index == ', $k, ')
-				document.getElementById(\'warn_body\').value = ', JavaScriptEscape($type['body']), ';';
+				document.getElementById(\'warn_body\').value = ', json_encode($type['body'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), ';';
 
 	echo '
 		}

@@ -15,7 +15,7 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  */
 
 if (!defined('SMF'))
@@ -282,6 +282,9 @@ function checkSvgContents($fileName)
 	rewind($fp);
 
 	$patterns = array(
+		// Excessive whitespace is uncessary.
+		'/\s{100,}/',
+
 		// No external or embedded scripts allowed.
 		'/<(\S*:)?script\b/i',
 		'/\b(\S:)?href\s*=\s*["\']\s*javascript:/i',
@@ -329,7 +332,7 @@ function checkSvgContents($fileName)
 
 		foreach ($patterns as $pattern)
 		{
-			if (preg_match($pattern, $test_chunk))
+			if (preg_match($pattern, $prev_chunk . $cur_chunk) || ($prev_chunk . $cur_chunk) !== html_entity_decode($prev_chunk . $cur_chunk))
 			{
 				fclose($fp);
 				return false;

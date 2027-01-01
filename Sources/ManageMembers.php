@@ -7,10 +7,10 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2022 Simple Machines and individual contributors
+ * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.0
+ * @version 2.1.9
  */
 
 if (!defined('SMF'))
@@ -405,6 +405,7 @@ function ViewMemberlist()
 		if (!empty($search_params['membergroups'][2]) && (empty($search_params['membergroups'][1]) || count($context['membergroups']) != count($search_params['membergroups'][1])))
 			foreach ($search_params['membergroups'][2] as $mg)
 			{
+				$mg = (int) $mg;
 				$mg_query_parts[] = 'FIND_IN_SET({int:add_group_' . $mg . '}, mem.additional_groups) != 0';
 				$where_params['add_group_' . $mg] = $mg;
 			}
@@ -1075,13 +1076,21 @@ function AdminApprove()
 			AND id_member IN ({array_int:members})';
 	}
 
+	// Needs to be an approved filter.
+	if (!in_array($current_filter, array(0, 2, 3, 4, 5))) {
+		redirectexit('action=admin;area=viewmembers;sa=browse;type=' . $_REQUEST['type'] . ';sort=' . $_REQUEST['sort'] . ';filter=' . $current_filter . ';start=' . $_REQUEST['start']);
+	}
+
 	// Get information on each of the members, things that are important to us, like email address...
 	$request = $smcFunc['db_query']('', '
 		SELECT id_member, member_name, real_name, email_address, validation_code, lngfile
 		FROM {db_prefix}members
 		WHERE is_activated = {int:activated_status}' . $condition . '
+			AND id_group != {int:admin_group}
+			AND FIND_IN_SET({int:admin_group}, additional_groups) = 0
 		ORDER BY lngfile',
 		array(
+			'admin_group' => 1,
 			'activated_status' => $current_filter,
 			'time_before' => empty($timeBefore) ? 0 : $timeBefore,
 			'members' => empty($members) ? array() : $members,

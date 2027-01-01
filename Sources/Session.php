@@ -14,7 +14,7 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  */
 
 if (!defined('SMF'))
@@ -286,6 +286,24 @@ class SmfSessionHandler extends SessionHandler implements SessionHandlerInterfac
 	private function isValidSessionID(/*PHP 8.0 string */$id): bool
 	{
 		return preg_match('~^[A-Za-z0-9,-]{16,64}$~', $id) === 1;
+	}
+
+	/**
+	 *  Creates a session ID. This simply wraps up to PHP's session_create_id.
+	 *
+	 * @interface SessionIdInterface
+	 * @return string The session ID.
+	 */
+	public function create_sid(): string
+	{
+		$id = session_create_id();
+
+		if ($id === false)
+		{
+			throw new \RuntimeException('Unable to create a session ID.');
+		}
+
+		return $id;
 	}
 
 	/**

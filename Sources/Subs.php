@@ -10,7 +10,7 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  */
 
 if (!defined('SMF'))
@@ -2095,6 +2095,7 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 				{
 					$url = iri_to_url(strtr(trim($data), array('<br>' => '', ' ' => '%20')));
 
+					//  This comment exists to ensure we match the right change during a patch.
 					if (parse_iri($url, PHP_URL_SCHEME) === null)
 						$url = '//' . ltrim($url, ':/');
 					else
@@ -3126,6 +3127,9 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 							{
 								$url = array_shift($matches);
 
+								// Keep the original text in case we have to refuse this URL below.
+								$original_url = $url;
+
 								// If this isn't a clean URL, bail out
 								if ($url != sanitize_iri($url))
 									return $url;
@@ -3162,7 +3166,7 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 
 								// Make sure that $fullUrl really is valid
 								if (in_array($parsedurl['scheme'], $schemes['forbidden']) || (!in_array($parsedurl['scheme'], $schemes['no_authority']) && validate_iri((strpos($fullUrl, '//') === 0 ? 'http:' : '') . $fullUrl) === false))
-									return $url;
+									return $original_url;
 
 								return '[url=&quot;' . str_replace(array('[', ']'), array('&#91;', '&#93;'), iri_to_url($fullUrl)) . '&quot;]' . $url . '[/url]';
 							},
@@ -3225,7 +3229,7 @@ function parse_bbc($message, $smileys = true, $cache_id = '', $parse_tags = arra
 		if ($tag_character == '/' && !empty($open_tags))
 		{
 			$pos2 = strpos($message, ']', $pos + 1);
-			if ($pos2 == $pos + 2)
+			if ($pos2 === false || $pos2 == $pos + 2)
 				continue;
 
 			$look_for = strtolower(substr($message, $pos + 2, $pos2 - $pos - 2));
@@ -4541,7 +4545,7 @@ function setMemoryLimit($needed, $in_use = false)
  */
 function memoryReturnBytes($val)
 {
-	if (is_integer($val))
+	if (is_int($val))
 		return $val < 0 ? PHP_INT_MAX : $val;
 
 	// Separate the number from the designator
@@ -6231,16 +6235,31 @@ function fetch_web_data($url, $post_data = '', $keep_alive = false, $redirection
 			$fp = $keep_alive_fp;
 		if (empty($fp))
 		{
+			$ips = get_ips_for_url($url);
+			$port = empty($match[5]) ? ($match[2] ? 443 : 80) : $match[5];
+			$protocol = $match[2] ? 'ssl://' : 'tcp://';
+			$ip = strpos($ips[0], ':') !== false ? '[' . $ips[0] . ']' : $ips[0];
+
 			// Open the socket on the port we want...
-			$fp = @fsockopen(($match[2] ? 'ssl://' : '') . $match[3], empty($match[5]) ? ($match[2] ? 443 : 80) : $match[5], $err, $err, 5);
+			$stream_context = stream_context_create(array('ssl' => array('peer_name' => $match[3])));
+			$fp = @stream_socket_client($protocol . $ip . ':' . $port, $err, $err, 5, STREAM_CLIENT_CONNECT, $stream_context);
+
+			if (!$fp)
+				$fp = @fsockopen(($match[2] ? 'ssl://' : '') . $match[3], empty($match[5]) ? ($match[2] ? 443 : 80) : $match[5], $err, $err, 5);
 		}
 		if (!empty($fp))
 		{
 			// Double check that we connected to the expected IP and port.
 			// If the connection was successful, name will be "<IP address>:<port>"
 			$socket_name = @stream_socket_get_name($fp, true);
+			$socket_port = substr($socket_name, ($match[2] ? -4 : -3));
+			$socket_ip = substr($socket_name, 0, ($match[2] ? -4 : -3));
 
-			if (!is_string($socket_name) || substr($socket_name, ($match[2] ? -4 : -3)) !== ($match[2] ? ':443' : ':80') || !url_resolves_to($url, substr($socket_name, 0, ($match[2] ? -4 : -3))))
+			if (
+				!is_string($socket_name)
+				|| $socket_port !== ($match[2] ? ':443' : ':80')
+				|| !url_resolves_to($url, $socket_ip)
+			)
 			{
 				fclose($fp);
 				loadLanguage('Errors');
@@ -8172,7 +8191,26 @@ function sanitize_iri($iri)
 }
 
 /**
- * Performs Unicode normalization on IRIs.
+ * Checks that a host name is still safe to use after Unicode normalization or IDNA mapping.
+ *
+ * Both mappings turn compatibility characters into ASCII ones, e.g. U+FF1C into
+ * "<" and U+FF02 into a double quote. That happens after the text was escaped.
+ *
+ * @param string $original The host name before the mapping.
+ * @param string|bool $mapped The host name after the mapping.
+ * @return bool Whether the mapped host name can be used.
+ */
+function is_mapped_host_safe($original, $mapped)
+{
+	// A host name that was pure ASCII to begin with can't gain any new characters.
+	if (!preg_match('~[^\x00-\x7F]~', $original))
+		return true;
+
+	// The only ASCII characters allowed are letters, digits, "-", ".", and "_".
+	return is_string($mapped) && !preg_match('~[\x00-\x2C\x2F\x3A-\x40\x5B-\x5E\x60\x7B-\x7F]~', $mapped);
+}
+
+/** * Performs Unicode normalization on IRIs.
  *
  * Internally calls sanitize_iri(), then performs Unicode normalization on the
  * IRI as a whole, using NFKC normalization for the domain name (see RFC 3491)
@@ -8198,6 +8236,11 @@ function normalize_iri($iri)
 	if (!empty($host))
 	{
 		$normalized_host = utf8_normalize_kc_casefold($host);
+
+		// Don't let compatibility characters become HTML or BBC syntax.
+		if (!is_mapped_host_safe($host, $normalized_host))
+			$normalized_host = $host;
+
 		$pos = strpos($iri, $host);
 	}
 	else
@@ -8243,6 +8286,10 @@ function iri_to_url($iri)
 
 		// Convert the host using the Punycode algorithm
 		$encoded_host = idn_to_ascii($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
+
+		// Don't let compatibility characters become HTML or BBC syntax.
+		if ($encoded_host !== false && !is_mapped_host_safe($host, $encoded_host))
+			$encoded_host = rawurlencode($host);
 
 		$pos = strpos($iri, $host);
 	}

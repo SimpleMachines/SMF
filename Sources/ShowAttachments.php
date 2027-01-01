@@ -93,7 +93,7 @@ function showAttachment()
 				SELECT
 					{string:source} AS source,
 					a.id_folder, a.filename, a.file_hash, a.fileext, a.id_attach,
-					a.id_thumb, a.attachment_type, a.mime_type, a.approved, a.id_msg,
+					a.id_thumb, a.attachment_type, a.mime_type, LEAST(a.approved, m.approved) AS approved, a.id_msg,
 					m.id_board
 				FROM {db_prefix}attachments AS a
 					LEFT JOIN {db_prefix}messages AS m ON (m.id_msg = a.id_msg)
@@ -311,6 +311,9 @@ function showAttachment()
 	header('accept-ranges: bytes');
 	header('connection: close');
 	header('etag: "' . $file['etag'] . '"');
+	if (strpos($file['mime_type'], 'image/svg') === 0) {	
+		header('content-security-policy: sandbox');
+	}
 
 	// Make sure the mime type warrants an inline display.
 	if (isset($_REQUEST['image']) && !empty($file['mime_type']) && strpos($file['mime_type'], 'image/') !== 0)

@@ -8,11 +8,11 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  */
 
 // Version information...
-define('SMF_VERSION', '2.1.8');
+define('SMF_VERSION', '2.1.9');
 define('SMF_FULL_VERSION', 'SMF ' . SMF_VERSION);
 define('SMF_SOFTWARE_YEAR', '2026');
 define('SMF_LANG_VERSION', '2.1.5');
@@ -1463,7 +1463,7 @@ function UpgradeOptions()
 		{
 			// Attempt to register the site etc.
 			$data = fetch_web_data('https://www.simplemachines.org/smf/stats/register_stats.php?site=' . base64_encode($boardurl));
-	
+
 			// Try one more time, this time without https.
 			if (empty($data)) {
 				$data = fetch_web_data('http://www.simplemachines.org/smf/stats/collect_stats.php?site=' . base64_encode($boardurl));
@@ -3362,7 +3362,7 @@ function ConvertUtf8()
 						list($charset) = explode('_', $collation);
 
 						// Build structure of columns to operate on organized by charset; only operate on columns not yet utf8
-						if ($charset != 'utf8')
+						if (!in_array($charset, array('utf8', 'utf8mb3', 'utf8mb4')))
 						{
 							if (!isset($table_charsets[$charset]))
 								$table_charsets[$charset] = array();

@@ -11,7 +11,7 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  */
 
 if (!defined('SMF'))
@@ -1413,8 +1413,14 @@ function prepareAttachsByMsg($msgIDs)
 			$msg_or_att .= 'a.id_msg IN ({array_int:message_id}) ';
 		if (!empty($msgIDs) && !empty($_SESSION['attachments_can_preview']))
 			$msg_or_att .= 'OR ';
-		if (!empty($_SESSION['attachments_can_preview']))
+		if (!empty($_SESSION['attachments_can_preview'])) {
 			$msg_or_att .= 'a.id_attach IN ({array_int:preview_attachments})';
+			$preview_attachments = array_filter(array_map('intval', array_keys(array_filter($_SESSION['attachments_can_preview']))), 'is_int');
+			
+			if (empty($preview_attachments)) {
+				$preview_attachments = array(0);
+			}
+		}
 
 		// This tries to get all attachments for the page being displayed, to build a cache of attach info.
 		// This is also being used by POST, so it may need to grab attachs known only in the session.
@@ -1431,7 +1437,7 @@ function prepareAttachsByMsg($msgIDs)
 			array(
 				'message_id' => $msgIDs,
 				'attachment_type' => 0,
-				'preview_attachments' => !empty($_SESSION['attachments_can_preview']) ? array_keys(array_filter($_SESSION['attachments_can_preview'])) : array(0),
+				'preview_attachments' => !empty($preview_attachments) ? $preview_attachments : array(0),
 			)
 		);
 		$rows = $smcFunc['db_fetch_all']($request);

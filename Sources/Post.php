@@ -11,7 +11,7 @@
  * @copyright 2026 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
- * @version 2.1.8
+ * @version 2.1.9
  */
 
 if (!defined('SMF'))
@@ -314,6 +314,8 @@ function Post($post_errors = array())
 
 			// Get the current event information.
 			$eventProperties = getEventProperties($context['event']['id']);
+			if ($eventProperties === false)
+				fatal_lang_error('no_access', false);
 			$context['event'] = array_merge($context['event'], $eventProperties);
 		}
 		else
@@ -1092,6 +1094,7 @@ function Post($post_errors = array())
 				'name' => $smcFunc['htmlspecialchars']($row['filename']),
 				'size' => $row['filesize'],
 				'attachID' => $row['id_attach'],
+				'unchecked' => isset($_POST['attach_del']) && !in_array($row['id_attach'], (array) $_POST['attach_del']),
 				'approved' => $row['approved'],
 				'mime_type' => $row['mime_type'],
 				'thumb' => $row['id_thumb'],
@@ -1704,46 +1707,8 @@ function Post2()
 	if (!empty($modSettings['drafts_post_enabled']) && (isset($_POST['save_draft']) || isset($_POST['id_draft'])))
 		require_once($sourcedir . '/Drafts.php');
 
-	// First check to see if they are trying to delete any current attachments.
-	if (isset($_POST['attach_del']))
-	{
-		$keep_temp = array();
-		$keep_ids = array();
-		foreach ($_POST['attach_del'] as $dummy)
-			if (strpos($dummy, 'post_tmp_' . $user_info['id']) !== false)
-				$keep_temp[] = $dummy;
-			else
-				$keep_ids[] = (int) $dummy;
-
-		if (isset($_SESSION['temp_attachments']))
-			foreach ($_SESSION['temp_attachments'] as $attachID => $attachment)
-			{
-				if ((isset($_SESSION['temp_attachments']['post']['files'], $attachment['name']) && in_array($attachment['name'], $_SESSION['temp_attachments']['post']['files'])) || in_array($attachID, $keep_temp) || strpos($attachID, 'post_tmp_' . $user_info['id']) === false)
-					continue;
-
-				unset($_SESSION['temp_attachments'][$attachID]);
-				unlink($attachment['tmp_name']);
-			}
-
-		if (!empty($_REQUEST['msg']))
-		{
-			require_once($sourcedir . '/ManageAttachments.php');
-			$attachmentQuery = array(
-				'attachment_type' => 0,
-				'id_msg' => (int) $_REQUEST['msg'],
-				'not_id_attach' => $keep_ids,
-			);
-			removeAttachments($attachmentQuery);
-		}
-	}
-
 	// Then try to upload any attachments.
 	$context['can_post_attachment'] = !empty($modSettings['attachmentEnable']) && $modSettings['attachmentEnable'] == 1 && (allowedTo('post_attachment') || ($modSettings['postmod_active'] && allowedTo('post_unapproved_attachments')));
-	if ($context['can_post_attachment'] && empty($_POST['from_qr']))
-	{
-		require_once($sourcedir . '/Subs-Attachments.php');
-		processAttachments();
-	}
 
 	// They've already uploaded some attachments, but they don't have permission to post them
 	// This can sometimes happen when they came from ?action=calendar;sa=post
@@ -2163,6 +2128,46 @@ function Post2()
 	{
 		$_POST['guestname'] = $user_info['name'];
 		$_POST['email'] = $user_info['email'];
+	}
+
+	// First check to see if they are trying to delete any current attachments.
+	if (isset($_POST['attach_del']))
+	{
+		$keep_temp = array();
+		$keep_ids = array();
+		foreach ($_POST['attach_del'] as $dummy)
+			if (strpos($dummy, 'post_tmp_' . $user_info['id']) !== false)
+				$keep_temp[] = $dummy;
+			else
+				$keep_ids[] = (int) $dummy;
+
+		if (isset($_SESSION['temp_attachments']))
+			foreach ($_SESSION['temp_attachments'] as $attachID => $attachment)
+			{
+				if ((isset($_SESSION['temp_attachments']['post']['files'], $attachment['name']) && in_array($attachment['name'], $_SESSION['temp_attachments']['post']['files'])) || in_array($attachID, $keep_temp) || strpos($attachID, 'post_tmp_' . $user_info['id']) === false)
+					continue;
+
+				unset($_SESSION['temp_attachments'][$attachID]);
+				unlink($attachment['tmp_name']);
+			}
+
+		// First check to see if they are trying to delete any current attachments.
+		if (!empty($keep_ids) && !empty($_REQUEST['msg']))
+		{
+			require_once($sourcedir . '/ManageAttachments.php');
+			$attachmentQuery = array(
+				'attachment_type' => 0,
+				'id_msg' => (int) $_REQUEST['msg'],
+				'not_id_attach' => $keep_ids,
+			);
+			removeAttachments($attachmentQuery);
+		}
+	}
+
+	if ($context['can_post_attachment'] && empty($_POST['from_qr']))
+	{
+		require_once($sourcedir . '/Subs-Attachments.php');
+		processAttachments();
 	}
 
  	call_integration_hook('integrate_post2_pre', array(&$post_errors));
@@ -3005,10 +3010,11 @@ function QuoteFast()
 
 		// Add a quote string on the front and end.
 		$context['quote']['xml'] = '[quote author=' . $row['poster_name'] . ' link=msg=' . (int) $_REQUEST['quote'] . ' date=' . $row['poster_time'] . ']' . $lb . $row['body'] . $lb . '[/quote]';
-		$context['quote']['text'] = strtr(un_htmlspecialchars($context['quote']['xml']), array('\'' => '\\\'', '\\' => '\\\\', "\n" => '\\n', '</script>' => '</\' + \'script>'));
+		$quoted_text = un_htmlspecialchars($context['quote']['xml']);
+		$context['quote']['text'] = $smcFunc['json_encode']($quoted_text, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 		$context['quote']['xml'] = strtr($context['quote']['xml'], array('&nbsp;' => '&#160;', '<' => '&lt;', '>' => '&gt;'));
 
-		$context['quote']['mozilla'] = strtr($smcFunc['htmlspecialchars']($context['quote']['text']), array('&quot;' => '"'));
+		$context['quote']['mozilla'] = $smcFunc['json_encode'](strtr($smcFunc['htmlspecialchars']($quoted_text), array('&quot;' => '"')), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 	}
 	//@todo Needs a nicer interface.
 	// In case our message has been removed in the meantime.
@@ -3029,8 +3035,8 @@ function QuoteFast()
 	else
 		$context['quote'] = array(
 			'xml' => '',
-			'mozilla' => '',
-			'text' => '',
+			'mozilla' => '""',
+			'text' => '""',
 		);
 }
 
