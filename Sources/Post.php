@@ -3010,10 +3010,11 @@ function QuoteFast()
 
 		// Add a quote string on the front and end.
 		$context['quote']['xml'] = '[quote author=' . $row['poster_name'] . ' link=msg=' . (int) $_REQUEST['quote'] . ' date=' . $row['poster_time'] . ']' . $lb . $row['body'] . $lb . '[/quote]';
-		$context['quote']['text'] = strtr(un_htmlspecialchars($context['quote']['xml']), array('\'' => '\\\'', '\\' => '\\\\', "\n" => '\\n', '</script>' => '</\' + \'script>'));
+		$quoted_text = un_htmlspecialchars($context['quote']['xml']);
+		$context['quote']['text'] = $smcFunc['json_encode']($quoted_text, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 		$context['quote']['xml'] = strtr($context['quote']['xml'], array('&nbsp;' => '&#160;', '<' => '&lt;', '>' => '&gt;'));
 
-		$context['quote']['mozilla'] = strtr($smcFunc['htmlspecialchars']($context['quote']['text']), array('&quot;' => '"'));
+		$context['quote']['mozilla'] = $smcFunc['json_encode'](strtr($smcFunc['htmlspecialchars']($quoted_text), array('&quot;' => '"')), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 	}
 	//@todo Needs a nicer interface.
 	// In case our message has been removed in the meantime.
@@ -3034,8 +3035,8 @@ function QuoteFast()
 	else
 		$context['quote'] = array(
 			'xml' => '',
-			'mozilla' => '',
-			'text' => '',
+			'mozilla' => '""',
+			'text' => '""',
 		);
 }
 
