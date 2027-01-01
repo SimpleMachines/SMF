@@ -20,6 +20,7 @@ use SMF\ActionRouter;
 use SMF\Actions\MessageIndex;
 use SMF\Actions\Notify;
 use SMF\ActionTrait;
+use SMF\AreaRoutable;
 use SMF\Cache\CacheApi;
 use SMF\Config;
 use SMF\Db\DatabaseApi as Db;
@@ -31,7 +32,6 @@ use SMF\Mail;
 use SMF\Menu;
 use SMF\PackageManager\PackageManager;
 use SMF\Parser;
-use SMF\Routable;
 use SMF\Sapi;
 use SMF\SecurityToken;
 use SMF\Theme;
@@ -42,7 +42,7 @@ use SMF\Utils;
 /**
  * This class, unpredictable as this might be, handles basic administration.
  */
-class ACP implements ActionInterface, Routable
+class ACP implements ActionInterface, AreaRoutable
 {
 	use ActionRouter;
 	use ActionTrait;
