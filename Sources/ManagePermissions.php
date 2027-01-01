@@ -223,7 +223,13 @@ function PermissionIndex()
 			)
 		);
 		while ($row = $smcFunc['db_fetch_assoc']($query))
-			$context['groups'][$row['id_group']]['num_members'] += $row['num_members'];
+		{
+			// Some special groups use text labels instead of numeric member counts.
+			$cur = &$context['groups'][$row['id_group']]['num_members'];
+			if (is_numeric($cur))
+				$cur += (int) $row['num_members'];
+			unset($cur);
+		}
 		$smcFunc['db_free_result']($query);
 	}
 
@@ -240,7 +246,13 @@ function PermissionIndex()
 			)
 		);
 		while ($row = $smcFunc['db_fetch_assoc']($query))
-			$context['groups'][$row['id_group']]['num_members'] += $row['num_members'];
+		{
+			// Some special groups use text labels instead of numeric member counts.
+			$cur = &$context['groups'][$row['id_group']]['num_members'];
+			if (is_numeric($cur))
+				$cur += (int) $row['num_members'];
+			unset($cur);
+		}
 		$smcFunc['db_free_result']($query);
 
 		// This one is slower, but it's okay... careful not to count twice!
@@ -258,7 +270,13 @@ function PermissionIndex()
 			)
 		);
 		while ($row = $smcFunc['db_fetch_assoc']($query))
-			$context['groups'][$row['id_group']]['num_members'] += $row['num_members'];
+		{
+			// Some special groups use text labels instead of numeric member counts.
+			$cur = &$context['groups'][$row['id_group']]['num_members'];
+			if (is_numeric($cur))
+				$cur += (int) $row['num_members'];
+			unset($cur);
+		}
 		$smcFunc['db_free_result']($query);
 	}
 
@@ -299,7 +317,13 @@ function PermissionIndex()
 		while ($row = $smcFunc['db_fetch_assoc']($request))
 		{
 			if (isset($context['groups'][(int) $row['id_group']]) && (!empty($row['add_deny']) || $row['id_group'] != -1))
-				$context['groups'][(int) $row['id_group']]['num_permissions'][empty($row['add_deny']) ? 'denied' : 'allowed'] += $row['num_permissions'];
+			{
+				// Preserve special labels such as the administrator group's "all" and "none" values.
+				$cur = &$context['groups'][(int) $row['id_group']]['num_permissions'][empty($row['add_deny']) ? 'denied' : 'allowed'];
+				if (is_numeric($cur))
+					$cur += (int) $row['num_permissions'];
+				unset($cur);
+			}
 		}
 		$smcFunc['db_free_result']($request);
 	}
@@ -325,7 +349,13 @@ function PermissionIndex()
 		while ($row = $smcFunc['db_fetch_assoc']($request))
 		{
 			if (isset($context['groups'][(int) $row['id_group']]) && (!empty($row['add_deny']) || $row['id_group'] != -1))
-				$context['groups'][(int) $row['id_group']]['num_permissions'][empty($row['add_deny']) ? 'denied' : 'allowed'] += $row['num_permissions'];
+			{
+				// Preserve special labels such as the administrator group's "all" and "none" values.
+				$cur = &$context['groups'][(int) $row['id_group']]['num_permissions'][empty($row['add_deny']) ? 'denied' : 'allowed'];
+				if (is_numeric($cur))
+					$cur += (int) $row['num_permissions'];
+				unset($cur);
+			}
 		}
 		$smcFunc['db_free_result']($request);
 
