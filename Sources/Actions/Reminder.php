@@ -191,7 +191,7 @@ class Reminder implements ActionInterface, Routable
 	public function setPassword(): void
 	{
 		// You need a code!
-		if (!isset($_REQUEST['code'])) {
+		if (!isset($_REQUEST['code']) || preg_match('~^([A-Za-z0-9]{10})$~', $_REQUEST['code']) === 0) {
 			ErrorHandler::fatalLang('no_access', false);
 		}
 
