@@ -19,11 +19,12 @@ use SMF\Config;
 use SMF\Db\DatabaseApi as Db;
 use SMF\EmailAddress;
 use SMF\Lang;
+use SMF\Subscriptions\PaymentInterface;
 
 /**
  * Class of functions to validate a IPN response and provide details of the payment
  */
-class Payment
+class Payment implements PaymentInterface
 {
 	/*********************
 	 * Internal properties
@@ -76,9 +77,9 @@ class Payment
 	 *
 	 * If valid returns the subscription and member IDs we are going to process if it passes
 	 *
-	 * @return string A string containing the subscription ID and member ID, separated by a +
+	 * @return array An array containing the subscription ID and member ID
 	 */
-	public function precheck(): string
+	public function precheck(): array
 	{
 		// Put this to some default value.
 		if (!isset($_POST['txn_type'])) {
@@ -187,7 +188,7 @@ class Payment
 		}
 
 		// Return the id_sub and id_member
-		return (string) explode('+', $_POST['item_number']);
+		return explode('+', $_POST['item_number']);
 	}
 
 	/**
@@ -236,11 +237,11 @@ class Payment
 	/**
 	 * Things to do in the event of a cancellation
 	 *
-	 * @param string $subscription_id
+	 * @param int $subscription_id
 	 * @param int $member_id
 	 * @param array $subscription_info
 	 */
-	public function performCancel(string $subscription_id, int $member_id, array $subscription_info): void
+	public function performCancel(int $subscription_id, int $member_id, array $subscription_info): void
 	{
 		// PayPal doesn't require SMF to notify it every time the subscription is up for renewal.
 		// A cancellation should not cause the user to be immediately dropped from their subscription, but
