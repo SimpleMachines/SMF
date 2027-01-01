@@ -254,7 +254,7 @@ function template_main()
 			foreach (Utils::$context['current_attachments'] as $attachment) {
 				echo '
 									<div class="attached">
-										<input type="checkbox" id="attachment_', $attachment['attachID'], '" name="attach_del[]" value="', $attachment['attachID'], '"', empty($attachment['unchecked']) ? ' checked' : '', '>';
+										<input type="checkbox" id="attachment_', $attachment['attachID'], '" name="attach_del[]" value="', $attachment['attachID'], '"', empty(Utils::$context['unchecked_attachments'][$attachment['attachID']]) ? ' checked' : '', '>';
 
 				if (!empty(Config::$modSettings['attachmentShowImages'])) {
 					if (str_starts_with($attachment['mime_type'], 'image')) {
