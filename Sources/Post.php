@@ -314,6 +314,8 @@ function Post($post_errors = array())
 
 			// Get the current event information.
 			$eventProperties = getEventProperties($context['event']['id']);
+			if ($eventProperties === false)
+				fatal_lang_error('no_access', false);
 			$context['event'] = array_merge($context['event'], $eventProperties);
 		}
 		else
