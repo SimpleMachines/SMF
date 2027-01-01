@@ -4803,7 +4803,7 @@ class User implements \ArrayAccess
 					'id_msg' => self::$profiles[self::$my_id]['id_msg_last_visit'],
 				],
 			);
-			list($visitTime) = Db::$db->fetch_row($result);
+			$visitTime = Db::$db->fetch_row($result)[0] ?? 0;
 			Db::$db->free_result($result);
 
 			$_SESSION['id_msg_last_visit'] = self::$profiles[self::$my_id]['id_msg_last_visit'];
