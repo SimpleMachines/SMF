@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -793,8 +793,9 @@ class Security
 		);
 
 		// Add a new entry, deleting the old if necessary.
+		// Do not use InsertType::Replace here as MYSQLI_CLIENT_FOUND_ROWS will report a false result.
 		Db::$db->insert(
-			InsertType::Replace,
+			InsertType::Ignore,
 			'{db_prefix}log_floodcontrol',
 			[
 				'ip' => 'inet',

@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -1138,6 +1138,7 @@ class Post implements ActionInterface, Routable
 
 			if (!empty(Config::$modSettings['attachmentEnable'])) {
 				Utils::$context['current_attachments'] = Attachment::loadByMsg($_REQUEST['msg'], Attachment::APPROVED_ANY);
+				Utils::$context['unchecked_attachments'] = array_map(fn($row) => (isset($_POST['attach_del']) && \is_array($_POST['attach_del']) && !\in_array($row['id_attach'], $_POST['attach_del'])), Utils::$context['current_attachments']);
 			}
 
 			// Allow moderators to change names....
@@ -1536,7 +1537,6 @@ class Post implements ActionInterface, Routable
 						'size' => $attachment['size'],
 						'attachID' => $attachID,
 						'href' => Config::$scripturl . '?action=dlattach;attach=' . $attachID,
-						'unchecked' => false,
 						'approved' => 1,
 						'mime_type' => '',
 						'thumb' => 0,
@@ -1568,6 +1568,7 @@ class Post implements ActionInterface, Routable
 		// We need to make sure *all* of these are in Utils::$context['current_attachments'], otherwise they won't show in dropzone during edits.
 		if (!empty($_SESSION['already_attached'])) {
 			Utils::$context['current_attachments'] = Attachment::load($_SESSION['already_attached'], Attachment::APPROVED_ANY, Attachment::TYPE_STANDARD);
+			Utils::$context['unchecked_attachments'] = array_map(fn($row) => (isset($_POST['attach_del']) && \is_array($_POST['attach_del']) && !\in_array($row['id_attach'], $_POST['attach_del'])), Utils::$context['current_attachments']);
 		}
 
 		// If the user can post attachments prepare the warning labels.
@@ -1626,6 +1627,7 @@ class Post implements ActionInterface, Routable
 			size: ' . $mock['size'] . ',
 			attachID: ' . $mock['attachID'] . ',
 			approved: ' . $mock['approved'] . ',
+			unchecked: ' . (isset(Utils::$context['unchecked_attachments'][$attachment['attachID']]) ? 'true' : 'false') . ',
 			type: ' . Utils::escapeJavaScript(!empty($mock['mime_type']) ? $mock['mime_type'] : '') . ',
 			thumbID: ' . (!empty($mock['thumb']) ? $mock['thumb'] : 0) . '
 		});');

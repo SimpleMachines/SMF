@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -649,10 +649,8 @@ class Posts implements ActionInterface
 
 		$_REQUEST['msg'] = (int) $_REQUEST['msg'];
 
-		User::$me->isAllowedTo('approve_posts');
-
 		$request = Db::$db->query(
-			'SELECT t.id_member_started, t.id_first_msg, m.id_member, m.subject, m.approved
+			'SELECT t.id_member_started, t.id_first_msg, m.id_member, m.subject, m.approved, m.id_board
 			FROM {db_prefix}messages AS m
 				INNER JOIN {db_prefix}topics AS t ON (t.id_topic = {int:current_topic})
 			WHERE m.id_msg = {int:id_msg}
@@ -663,8 +661,10 @@ class Posts implements ActionInterface
 				'id_msg' => $_REQUEST['msg'],
 			],
 		);
-		list($starter, $first_msg, $poster, $subject, $approved) = Db::$db->fetch_row($request);
+		list($starter, $first_msg, $poster, $subject, $approved, $board) = Db::$db->fetch_row($request);
 		Db::$db->free_result($request);
+
+		User::$me->isAllowedTo('approve_posts', $board);
 
 		// If it's the first in a topic then the whole topic gets approved!
 		if ($first_msg == $_REQUEST['msg']) {
@@ -693,11 +693,13 @@ class Posts implements ActionInterface
 	 */
 	public static function approveAllData(): void
 	{
+		$approve_boards = User::$me->boardsAllowedTo('approve_posts');
+
 		// Start with messages and topics.
 		$msgs = [];
 
 		$request = Db::$db->query(
-			'SELECT id_msg
+			'SELECT id_msg, id_board
 			FROM {db_prefix}messages
 			WHERE approved = {int:not_approved}',
 			[
@@ -706,7 +708,9 @@ class Posts implements ActionInterface
 		);
 
 		while ($row = Db::$db->fetch_row($request)) {
-			$msgs[] = $row[0];
+			if (\in_array($row[1], $approve_boards)) {
+				$msgs[] = $row[0];
+			}
 		}
 		Db::$db->free_result($request);
 
@@ -718,16 +722,19 @@ class Posts implements ActionInterface
 		$attachments = [];
 
 		$request = Db::$db->query(
-			'SELECT id_attach
-			FROM {db_prefix}attachments
-			WHERE approved = {int:not_approved}',
+			'SELECT a.id_attach, m.id_board
+			FROM {db_prefix}attachments AS a
+				LEFT JOIN {db_prefix}messages AS b ON (a.id_msg = m.id_msg)
+			WHERE a.approved = {int:not_approved}',
 			[
 				'not_approved' => 0,
 			],
 		);
 
 		while ($row = Db::$db->fetch_row($request)) {
-			$attachments[] = $row[0];
+			if (\in_array($row[1], $approve_boards)) {
+				$attachments[] = $row[0];
+			}
 		}
 		Db::$db->free_result($request);
 
@@ -870,7 +877,15 @@ class Posts implements ActionInterface
 	 */
 	protected function approveMessages(array $messages, array $messageDetails, string $current_view = 'replies'): void
 	{
+		$approve_boards = User::$me->boardsAllowedTo('approve_posts');
+
 		if ($current_view == 'topics') {
+			foreach ($messages as $key => $topic) {
+				if (!isset($messageDetails[$topic]['board']) || !\in_array($messageDetails[$topic]['board'], $approve_boards)) {
+					unset($messages[$key]);
+				}
+			}
+
 			Topic::approve($messages);
 
 			// and tell the world about it
@@ -878,6 +893,12 @@ class Posts implements ActionInterface
 				Logging::logAction('approve_topic', ['topic' => $topic, 'subject' => $messageDetails[$topic]['subject'], 'member' => $messageDetails[$topic]['member'], 'board' => $messageDetails[$topic]['board']]);
 			}
 		} else {
+			foreach ($messages as $key => $post) {
+				if (!isset($messageDetails[$post]['board']) || !\in_array($messageDetails[$post]['board'], $approve_boards)) {
+					unset($messages[$key]);
+				}
+			}
+
 			Msg::approve($messages);
 
 			// and tell the world about it again
@@ -896,8 +917,16 @@ class Posts implements ActionInterface
 	 */
 	protected function removeMessages(array $messages, array $messageDetails, string $current_view = 'replies'): void
 	{
+		$approve_boards = User::$me->boardsAllowedTo('approve_posts');
+
 		// @todo something's not right, Msg::remove() checks permissions, Topic::remove() doesn't
 		if ($current_view == 'topics') {
+			foreach ($messages as $key => $topic) {
+				if (!isset($messageDetails[$topic]['board']) || !\in_array($messageDetails[$topic]['board'], $approve_boards)) {
+					unset($messages[$key]);
+				}
+			}
+
 			Topic::remove($messages);
 
 			// and tell the world about it
@@ -914,6 +943,10 @@ class Posts implements ActionInterface
 			}
 		} else {
 			foreach ($messages as $post) {
+				if (!isset($messageDetails[$post]['board']) || !\in_array($messageDetails[$post]['board'], $approve_boards)) {
+					continue;
+				}
+
 				Msg::remove($post);
 
 				$topic_key = empty(Config::$modSettings['recycle_enable']) || Config::$modSettings['recycle_board'] != $messageDetails[$post]['board'] ? 'topic' : 'old_topic_id';

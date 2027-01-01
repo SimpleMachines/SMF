@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -41,6 +41,7 @@ class LicenseTest extends TestCase
 		'\./cache/',
 		'\./tests/',
 		'\./vendor/',
+		'\./test.php',
 
 		// Everything in other except install.php, upgrade.php, Settings.php and Settings_bak.php.
 		'\./other/(?!install|upgrade|Settings)\w+\.php',
@@ -49,6 +50,9 @@ class LicenseTest extends TestCase
 		'\./Settings\.php',
 		'\./Settings_bak\.php',
 		'\./db_last_error\.php',
+
+		// Mac OS creates resource forks
+		'\._\w+.php',
 	];
 	private const VERSION_AND_YEAR_FILES = [
 		'\./index\.php',

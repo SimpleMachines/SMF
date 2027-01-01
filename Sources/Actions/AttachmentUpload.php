@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -183,7 +183,25 @@ class AttachmentUpload implements ActionInterface, Routable
 		$can_modify = false;
 
 		if ($msgInfo !== [] && $msgInfo['msg'] > 0) {
-			$can_modify = $msgInfo !== [] && !User::$me->is_guest && (!$msgInfo['is_locked'] || allowedTo('moderate_board')) && (allowedTo('modify_any') || (allowedTo('modify_replies') && $msgInfo['id_member_started'] == User::$me->id) || (allowedTo('modify_own') && $msgInfo['id_member'] == User::$me->id && (empty($modSettings['edit_disable_time']) || !$msgInfo['approved'] || $msgInfo['poster_time'] + Config::$modSettings['edit_disable_time'] * 60 > time())));
+			$can_modify =
+				!User::$me->is_guest && (
+					!$msgInfo['is_locked']
+					|| allowedTo('moderate_board', $msgInfo['board'])
+				) && (
+					allowedTo('modify_any', $msgInfo['board'])
+					|| (
+						allowedTo('modify_replies', $msgInfo['board'])
+						&& $msgInfo['id_member_started'] == User::$me->id
+					) || (
+						allowedTo('modify_own', $msgInfo['board'])
+						&& $msgInfo['id_member'] == User::$me->id
+						&& (
+							empty($modSettings['edit_disable_time'])
+							|| !$msgInfo['approved']
+							|| $msgInfo['poster_time'] + Config::$modSettings['edit_disable_time'] * 60 > time()
+						)
+					)
+				);
 		} elseif ($msgInfo !== [] && $msgInfo['msg'] == 0) {
 			$can_modify = !empty($_SESSION['already_attached']) && isset($_SESSION['already_attached'][$attachID]);
 		}
@@ -619,7 +637,7 @@ class AttachmentUpload implements ActionInterface, Routable
 	protected function canModifyMsg(int $id_msg, int $id_board): bool
 	{
 		// No message or a guest, you can't modify a message
-		if ($this->msg === 0 || empty(User::$me->id)) {
+		if ($id_msg === 0 || empty(User::$me->id)) {
 			return false;
 		}
 

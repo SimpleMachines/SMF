@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -504,7 +504,7 @@ class Attachment implements \ArrayAccess
 				'COALESCE (m.id_topic, 0) AS id_topic',
 				'COALESCE (m.id_board, 0) AS id_board',
 				'COALESCE (m.id_member, 0) AS id_member',
-				'COALESCE (m.approved, 0) AS approved',
+				'LEAST(a.approved, COALESCE (m.approved, 0)) AS approved',
 				'COALESCE (m.poster_time, 0) AS poster_time',
 				'COALESCE (t.locked, 0) AS is_locked',
 				'COALESCE (t.id_member_started, 0) AS id_member_started',
@@ -1099,7 +1099,7 @@ class Attachment implements \ArrayAccess
 			}
 
 			// If there's no errors to this point. We still do need to apply some additional checks before we are finished.
-			if (empty($_SESSION['temp_attachments'][$attachID]['errors'])) {
+			if (empty($_SESSION['temp_attachments'][$attachID]['errors']) && \is_int($attachID)) {
 				self::check((int) $attachID);
 			}
 		}
@@ -2280,7 +2280,7 @@ class Attachment implements \ArrayAccess
 			}
 
 			if (!empty($_SESSION['attachments_can_preview'])) {
-				$loaded = self::load(array_keys(array_filter($_SESSION['attachments_can_preview'])), self::APPROVED_TRUE, self::TYPE_STANDARD, $get_thumbs);
+				$loaded = self::load(array_filter(array_map('intval', array_keys(array_filter($_SESSION['attachments_can_preview'])))), self::APPROVED_TRUE, self::TYPE_STANDARD, $get_thumbs);
 
 				foreach ($loaded as $id => $attachment) {
 					Utils::$context['loaded_attachments'][$attachment->msg][$id] = $attachment;

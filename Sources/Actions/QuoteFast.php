@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -146,10 +146,11 @@ class QuoteFast implements ActionInterface, Routable
 
 			// Add a quote string on the front and end.
 			Utils::$context['quote']['xml'] = '[quote author=' . $row['poster_name'] . ' link=msg=' . (int) $_REQUEST['quote'] . ' date=' . $row['poster_time'] . ']' . $lb . $body . $lb . '[/quote]';
-			Utils::$context['quote']['text'] = strtr(Utils::htmlspecialcharsDecode(Utils::$context['quote']['xml']), ['\'' => '\\\'', '\\' => '\\\\', "\n" => '\\n', '</script>' => '</\' + \'script>']);
+			$quoted_text = Utils::htmlspecialcharsDecode(Utils::$context['quote']['xml']);
+			Utils::$context['quote']['text'] = Utils::jsonEncode($quoted_text, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 			Utils::$context['quote']['xml'] = strtr(Utils::$context['quote']['xml'], ['&nbsp;' => '&#160;', '<' => '&lt;', '>' => '&gt;']);
 
-			Utils::$context['quote']['mozilla'] = strtr(Utils::htmlspecialchars(Utils::$context['quote']['text']), ['&quot;' => '"']);
+			Utils::$context['quote']['mozilla'] = Utils::jsonEncode(strtr(Utils::htmlspecialchars($quoted_text), ['&quot;' => '"']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 		}
 		// @todo Needs a nicer interface.
 		// In case our message has been removed in the meantime.
@@ -168,8 +169,8 @@ class QuoteFast implements ActionInterface, Routable
 		} else {
 			Utils::$context['quote'] = [
 				'xml' => '',
-				'mozilla' => '',
-				'text' => '',
+				'mozilla' => '""',
+				'text' => '""',
 			];
 		}
 

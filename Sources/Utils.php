@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -1073,23 +1073,72 @@ class Utils
 			}
 		}
 
-		// Create the trie from the strings.
+		// Build a radix tree directly from the input strings.
 		$trie = [];
 
 		foreach ($strings as $string) {
-			$chars = mb_str_split($string, 1, $encoding);
-
 			$node = &$trie;
+			$remaining = $string;
 
-			foreach ($chars as $char) {
-				if (!isset($node[$char])) {
-					$node[$char] = [];
+			while ($remaining !== '') {
+				$branch_found = false;
+
+				foreach ($node as $edge => &$child) {
+					// PHP converts numeric keys to integers, so the XOR
+					// would operate on integers instead of raw bytes.
+					$edge = (string) $edge;
+
+					// Equal bytes XOR to NUL, so count the common byte prefix.
+					$common_bytes = strspn($edge ^ $remaining, "\0");
+
+					if ($common_bytes === 0) {
+						continue;
+					}
+
+					// Truncate to a complete character boundary.
+					$prefix = mb_strcut($edge, 0, $common_bytes, $encoding);
+
+					if ($prefix === '') {
+						continue;
+					}
+
+					$prefix_bytes = \strlen($prefix);
+
+					// Find the common prefix.
+					$edge_remainder = substr($edge, $prefix_bytes);
+					$string_remainder = substr($remaining, $prefix_bytes);
+
+					// Split the existing branch if only part of it matched.
+					if ($edge_remainder !== '') {
+						unset($node[$edge]);
+
+						$node[$prefix] = [$edge_remainder => $child];
+						$child = &$node[$prefix];
+					}
+
+					if ($string_remainder === '') {
+						// Create a leaf node.  This is the end of a matching path.
+						$child[''] = '';
+						$remaining = '';
+					} else {
+						$node = &$child;
+						$remaining = $string_remainder;
+					}
+
+					$branch_found = true;
+					break;
 				}
 
-				$node = &$node[$char];
+				unset($child);
+
+				if (!$branch_found) {
+					// No matching branch: insert the remaining string.
+					$node[$remaining] = ['' => ''];
+					break;
+				}
 			}
 
-			$node[''] = '';
+			unset($node);
 		}
 
 		// This recursive closure turns the trie into a regular expression.
@@ -2023,6 +2072,10 @@ class Utils
 
 		if (isset($file['etag'])) {
 			header('ETag: "' . $file['etag'] . '"');
+		}
+
+		if (strpos($file['mime_type'], 'image/svg') === 0) {
+			header('content-security-policy: sandbox');
 		}
 
 		// If this has an "image extension" - but isn't actually an image - then ensure it isn't cached cause of silly IE.

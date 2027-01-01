@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -489,6 +489,7 @@ class Members implements ActionInterface
 				)
 			) {
 				foreach ($search_params['membergroups'][2] as $mg) {
+					$mg = (int) $mg;
 					$mg_query_parts[] = 'FIND_IN_SET({int:add_group_' . $mg . '}, mem.additional_groups) != 0';
 					$where_params['add_group_' . $mg] = $mg;
 				}
@@ -1165,16 +1166,24 @@ class Members implements ActionInterface
 				AND id_member IN ({array_int:members})';
 		}
 
+		// Needs to be an approved filter.
+		if (!\in_array($current_filter, [User::NOT_ACTIVATED, User::UNVALIDATED, User::UNAPPROVED, User::REQUESTED_DELETE, User::NEED_COPPA])) {
+			redirectexit('action=admin;area=viewmembers;sa=browse;type=' . $_REQUEST['type'] . ';sort=' . $_REQUEST['sort'] . ';filter=' . $current_filter . ';start=' . $_REQUEST['start']);
+		}
+
 		// Get information on each of the members, things that are important to us, like email address...
 		$request = Db::$db->query(
 			'SELECT id_member, member_name, real_name, email_address, validation_code, lngfile
 			FROM {db_prefix}members
 			WHERE is_activated = {int:activated_status}' . $condition . '
+				AND id_group != {int:admin_group}
+				AND FIND_IN_SET({int:admin_group}, additional_groups) = 0
 			ORDER BY lngfile',
 			[
 				'activated_status' => $current_filter,
 				'time_before' => empty($timeBefore) ? 0 : $timeBefore,
 				'members' => empty($members) ? [] : $members,
+				'admin_group' => Group::ADMIN,
 			],
 		);
 

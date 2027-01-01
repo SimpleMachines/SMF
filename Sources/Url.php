@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -231,6 +231,11 @@ class Url implements \Stringable
 			// Convert the host using the Punycode algorithm
 			$encoded_host = idn_to_ascii($this->host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
 
+			// Don't let compatibility characters become HTML or BBC syntax.
+			if ($encoded_host !== false && !self::isMappedHostSafe($this->host, $encoded_host)) {
+				$encoded_host = rawurlencode($this->host);
+			}
+
 			$pos = strpos($this->url, $this->host);
 		} else {
 			$encoded_host = '';
@@ -329,6 +334,12 @@ class Url implements \Stringable
 
 		if (!empty($this->host)) {
 			$normalized_host = Utils::normalize($this->host, 'kc_casefold');
+
+			// Don't let compatibility characters become HTML or BBC syntax.
+			if (!self::isMappedHostSafe($this->host, $normalized_host)) {
+				$normalized_host = $this->host;
+			}
+
 			$pos = strpos($this->url, $this->host);
 		} else {
 			$normalized_host = '';
@@ -534,7 +545,7 @@ class Url implements \Stringable
 	 * Gets instances of SMF\IP for the IP address(es) that this URL's host
 	 * resolves to.
 	 *
-	 * @return array Zero or more instances of SMF\IP.
+	 * @return IP[] Zero or more instances of SMF\IP.
 	 */
 	public function getIPs(): array
 	{
@@ -914,5 +925,32 @@ class Url implements \Stringable
 	protected function checkIfAscii(): void
 	{
 		$this->is_ascii = mb_check_encoding($this->url, 'ASCII');
+	}
+
+	/*************************
+	 * Internal static methods
+	 *************************/
+
+	/**
+	 * Checks that a host name is still safe to use after Unicode normalization
+	 * or IDNA mapping.
+	 *
+	 * Both mappings turn compatibility characters into ASCII ones, e.g. U+FF1C
+	 * into "<" and U+FF02 into a double quote. That happens after the text was
+	 * escaped.
+	 *
+	 * @param string $original The host name before the mapping.
+	 * @param string $mapped The host name after the mapping.
+	 * @return bool Whether the mapped host name can be used.
+	 */
+	protected static function isMappedHostSafe(string $original, string $mapped): bool
+	{
+		// A host name that was pure ASCII to begin with can't gain any new characters.
+		if (!preg_match('~[^\x00-\x7F]~', $original)) {
+			return true;
+		}
+
+		// The only ASCII characters allowed are letters, digits, "-", ".", and "_".
+		return !preg_match('~[\x00-\x2C\x2F\x3A-\x40\x5B-\x5E\x60\x7B-\x7F]~', $mapped);
 	}
 }

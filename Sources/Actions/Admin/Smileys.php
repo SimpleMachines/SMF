@@ -7,7 +7,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -26,6 +26,7 @@ use SMF\Db\DatabaseApi as Db;
 use SMF\Db\InsertType;
 use SMF\Db\ReturnMode;
 use SMF\ErrorHandler;
+use SMF\Graphics\Image;
 use SMF\IntegrationHook;
 use SMF\ItemList;
 use SMF\Lang;
@@ -1529,14 +1530,15 @@ class Smileys implements ActionInterface
 		$testing = false;
 
 		if (isset($_REQUEST['set_gz'])) {
+			$url = urldecode($_REQUEST['set_gz']);
 			$base_name = strtr(basename($_REQUEST['set_gz']), ':/', '-_');
 			$name = Utils::htmlspecialchars(strtok(basename($_REQUEST['set_gz']), '.'));
 			Utils::$context['filename'] = $base_name;
 
 			// Check that the smiley is from simplemachines.org, for now... maybe add mirroring later.
 			if (
-				!preg_match('~^https://[\w_\-]+\.simplemachines\.org/~', $_REQUEST['set_gz'])
-				|| str_contains($_REQUEST['set_gz'], 'dlattach')
+				!preg_match('~^https://[\w_\-]+\.simplemachines\.org/~', $url)
+				|| str_contains($url, 'dlattach')
 			) {
 				ErrorHandler::fatalLang('not_on_simplemachines', false);
 			}
@@ -2636,6 +2638,13 @@ class Smileys implements ActionInterface
 		// Make sure they aren't trying to upload a nasty file - for their own good here!
 		if (\in_array(strtolower($destination_name), self::$illegal_files)) {
 			ErrorHandler::fatalLang('smileys_upload_error_illegal', false);
+		}
+
+		// It has to be a good image.
+		$mime_valid = Utils::checkMimeType($tmp_name, 'image/', true, $mime_type);
+
+		if (!$mime_valid || ($mime_type === 'image/svg+xml' && (new Image($tmp_name))->check() === false)) {
+			fatal_lang_error('smileys_upload_error_illegal', false);
 		}
 
 		$source_file = $tmp_name;

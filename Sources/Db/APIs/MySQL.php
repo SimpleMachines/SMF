@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -1300,25 +1300,59 @@ class MySQL extends DatabaseApi implements DatabaseApiInterface
 	{
 		$db = $db == false ? $this->name : $db;
 		$db = trim($db);
-		$filter = $filter == false ? '' : ' LIKE \'' . $filter . '\'';
 
 		$request = $this->query(
-			'SHOW TABLES
+			'SHOW FULL TABLES
 			FROM {identifier:db}
-			{raw:filter}',
+			WHERE Table_type != {literal:VIEW}' . (!\is_string($filter) ? '' : '
+				AND {identifier:tables_in_db} LIKE {string:filter}'),
 			[
 				'db' => strtr($db, ['`' => '']),
+				'tables_in_db' => 'Tables_in_' . strtr($db, ['`' => '']),
 				'filter' => $filter,
 			],
 		);
+
 		$tables = [];
 
 		while ($row = $this->fetch_row($request)) {
 			$tables[] = $row[0];
 		}
+
 		$this->free_result($request);
 
 		return $tables;
+	}
+
+	/**
+	 *
+	 */
+	public function list_views(string|bool $db = false, string|bool $filter = false): array
+	{
+		$db = $db == false ? $this->name : $db;
+		$db = trim($db);
+
+		$request = $this->query(
+			'SHOW FULL TABLES
+			FROM {identifier:db}
+			WHERE Table_type = {literal:VIEW}' . (!\is_string($filter) ? '' : '
+				AND {identifier:tables_in_db} LIKE {string:filter}'),
+			[
+				'db' => strtr($db, ['`' => '']),
+				'tables_in_db' => 'Tables_in_' . strtr($db, ['`' => '']),
+				'filter' => $filter,
+			],
+		);
+
+		$views = [];
+
+		while ($row = $this->fetch_row($request)) {
+			$views[] = $row[0];
+		}
+
+		$this->free_result($request);
+
+		return $views;
 	}
 
 	/**
@@ -1511,7 +1545,18 @@ class MySQL extends DatabaseApi implements DatabaseApiInterface
 			$c .= '(191)';
 		}
 
-		$columns = implode(',', $index_info['columns']);
+		$index_columns = [];
+
+		foreach ($index_info['columns'] as $index_column) {
+			// Quote the name, but leave any prefix length outside the quotes.
+			if (preg_match('~^(.+)\((\d+)\)$~', $index_column, $matches) === 1) {
+				$index_columns[] = '`' . $matches[1] . '`(' . $matches[2] . ')';
+			} else {
+				$index_columns[] = '`' . $index_column . '`';
+			}
+		}
+
+		$columns = implode(',', $index_columns);
 
 		// No name - make it up!
 		if (empty($index_info['name'])) {
@@ -1858,6 +1903,31 @@ class MySQL extends DatabaseApi implements DatabaseApiInterface
 	/**
 	 *
 	 */
+	public function create_view(string $view_name, string $select, array $db_values = []): bool
+	{
+		$result = Db::$db->query(
+			'CREATE OR REPLACE VIEW ' . str_replace('{db_prefix}', $this->prefix, $view_name) . ' AS (
+				' . $select . '
+			)',
+			$db_values,
+		);
+
+		return $result !== false;
+	}
+
+	/**
+	 *
+	 */
+	public function drop_view(string $view_name): bool
+	{
+		$result = Db::$db->query('DROP VIEW IF EXISTS ' . str_replace('{db_prefix}', $this->prefix, $view_name));
+
+		return $result !== false;
+	}
+
+	/**
+	 *
+	 */
 	public function create_table(string $table_name, array $columns, array $indexes = [], array $parameters = [], string $if_exists = 'ignore', string $error = 'fatal'): bool
 	{
 		$old_table_exists = false;
@@ -1939,11 +2009,22 @@ class MySQL extends DatabaseApi implements DatabaseApiInterface
 				$c .= '(191)';
 			}
 
-			$idx_columns = implode(',', $index['columns']);
+			$idx_columns = [];
+
+			foreach ($index['columns'] as $index_column) {
+				// Quote the name, but leave any prefix length outside the quotes.
+				if (preg_match('~^(.+)\((\d+)\)$~', $index_column, $matches) === 1) {
+					$idx_columns[] = '`' . $matches[1] . '`(' . $matches[2] . ')';
+				} else {
+					$idx_columns[] = '`' . $index_column . '`';
+				}
+			}
+
+			$idx_columns = implode(',', $idx_columns);
 
 			// Is it the primary?
 			if (isset($index['type']) && $index['type'] == 'primary') {
-				$table_query .= "\n\t" . 'PRIMARY KEY (' . implode(',', $index['columns']) . '),';
+				$table_query .= "\n\t" . 'PRIMARY KEY (' . $idx_columns . '),';
 			} else {
 				if (empty($index['name'])) {
 					$index['name'] = trim(implode('_', preg_replace('~(\(\d+\))~', '', $index['columns'])));

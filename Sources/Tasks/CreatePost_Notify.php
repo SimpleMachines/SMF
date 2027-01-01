@@ -5,7 +5,7 @@
  *
  * @package SMF
  * @author Simple Machines https://www.simplemachines.org
- * @copyright 2026 Simple Machines and individual contributors
+ * @copyright 2027 Simple Machines and individual contributors
  * @license https://www.simplemachines.org/about/smf/license.php BSD
  *
  * @version 3.0 Alpha 5-dev
@@ -158,10 +158,11 @@ class CreatePost_Notify extends BackgroundTask
 			'denied' => [],
 		];
 
+		// MariaDB 13.1 has a new keyword, DENY.  Do not remove the table alias
 		$request = Db::$db->query(
-			'SELECT id_group, deny
-			FROM {db_prefix}board_permissions_view
-			WHERE id_board = {int:current_board}',
+			'SELECT bpv.id_group, bpv.deny
+			FROM {db_prefix}board_permissions_view AS bpv
+			WHERE bpv.id_board = {int:current_board}',
 			[
 				'current_board' => $topicOptions['board'],
 			],
