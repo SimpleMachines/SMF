@@ -1449,14 +1449,7 @@ function getSvgSize($filepath)
 		}
 	}
 
-	// Viewport undefined, so call it infinite.
-	if (!isset($width) && !isset($height))
-	{
-		$width = INF;
-		$height = INF;
-	}
-
-	return array('width' => round($width), 'height' => round($height));
+	return array('width' => round($width ?? INF), 'height' => round($height ?? INF));
 }
 
 ?>
